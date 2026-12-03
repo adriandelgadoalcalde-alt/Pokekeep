@@ -61,9 +61,34 @@ public sealed class Metro5 : InstalacionDesafio
             Campo("serie", "campo.serie", RolCampo.Contador, null, s => d.GetSet(B(s)), (s, v) => d.SetSet(B(s), (int)Math.Clamp(v, 0, TopesJuego.MetroSerie)), TopesJuego.MetroSerie),
         };
         if (d.GetSuper is { } gs && d.SetSuper is { } ss)
+        {
             campos.Add(Campo("super_desbloqueado", "campo.super_desbloqueado", RolCampo.Bandera, 1, s => gs(B(s)) ? 1 : 0, (s, v) => ss(B(s), v != 0)));
+            var bit = BitJefeSuper(d.Modo);
+            campos.Add(Campo("jefe_super_vencido", "campo.jefe_super_vencido", RolCampo.Bandera, 1, s => LeerBit(B(s), bit) ? 1 : 0, (s, v) => EscribirBit(B(s), bit, v != 0)));
+        }
         var tren = Textos.Doble(d.Super ? "modo.tren_super" : "modo.tren_normal");
         return new ModoDesafio(d.Clave, Frente3Esmeralda.Combinar(tren, Textos.Doble("modo." + d.Modo)), NivelDesafio.NoAplica, campos);
+    }
+
+    /// <summary>
+    /// Bit de «jefe del tren Súper vencido» en el u32 de <c>+4</c> del bloque (los bits 4-6 son «tren normal superado», que es lo que desbloquea el Súper).
+    /// Leído en el código (3-dic-2026): la tabla modo → bit de Negro (ov21 <c>0x21DACFA</c>) y Negro 2 (ov50 <c>0x21E6FDA</c>) vale 4, 5, 6, 6 para los
+    /// trenes normales y 7, 8, 9, 9 para los Súper; el juego la escribe al vencer al jefe (Negro ov21 <c>0x21CAC30</c>). La ficha de entrenador de Negro y
+    /// Blanco (ov10 <c>0x216F7E0</c>) da una estrella con los bits 7 y 8 (Súper Individual y Súper Dobles). PKHeX no tiene casilla para el 8 ni el 9.
+    /// </summary>
+    internal static int BitJefeSuper(string modo) => modo switch
+    {
+        "individual" => 7,
+        "dobles" => 8,
+        _ => 9, // Multi PNJ y Multi amigo comparten el bit, igual que el 6
+    };
+
+    private static bool LeerBit(BattleSubway5 b, int bit) => (b.Data[4 + bit / 8] >> (bit % 8) & 1) != 0;
+
+    private static void EscribirBit(BattleSubway5 b, int bit, bool valor)
+    {
+        var i = 4 + bit / 8;
+        b.Data[i] = (byte)(valor ? b.Data[i] | 1 << (bit % 8) : b.Data[i] & ~(1 << (bit % 8)));
     }
 
     protected override void Coherencia(SaveFile sav, ModoDesafio modo)

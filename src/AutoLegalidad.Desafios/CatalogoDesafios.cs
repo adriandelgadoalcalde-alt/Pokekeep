@@ -10,6 +10,7 @@ public static class CatalogoDesafios
     /// <summary>Todas las instalaciones que conoce la biblioteca, tenga o no la partida.</summary>
     public static IReadOnlyList<InstalacionDesafio> Todas { get; } =
     [
+        Torre3RS.Instancia,
         .. Frente3Esmeralda.Todas,
         ColinaEntrenador3.Instancia,
         .. Frente4.DeDp,
@@ -19,6 +20,7 @@ public static class CatalogoDesafios
         Metro5.Instancia,
         PuntosMetro5.Instancia,
         Pwt5.Instancia,
+        .. Pokewood5.Todas,
         Maison6.Instancia,
         Arbol7.Instancia,
         Torre8.Instancia,

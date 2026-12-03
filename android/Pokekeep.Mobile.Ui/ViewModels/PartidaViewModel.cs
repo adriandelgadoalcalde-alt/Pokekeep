@@ -166,6 +166,8 @@ public sealed partial class PartidaViewModel : ObservableObject
         var l = new List<EntradaEditorVm>();
         var abrir = new RelayCommand<string>(id => AbrirEditor(id));
         EntradaEditorVm E(string id, string titulo, string desc, string glifo, string? motivo = null) => new(id, titulo, desc, glifo, motivo, abrir);
+        // «Hacia el 100 %» va primero (2-dic-2026: lo que acerca al 100 %, fácil de encontrar).
+        l.Add(E("cien", IdiomaInterfaz.T("Partida.Editor.cien.Titulo"), IdiomaInterfaz.T("Partida.Editor.cien.Descripcion"), "Star", Partida.Catalogos.HaciaCienP.NoAplica(sav)));
         l.Add(E("entrenador", IdiomaInterfaz.T("Partida.Editor.entrenador.Titulo"), IdiomaInterfaz.T("Partida.Editor.entrenador.Descripcion"), "User", CatalogoPartida.NoAplicaEntrenador(sav)));
         l.Add(E("pokedex", IdiomaInterfaz.T("Partida.Editor.pokedex.Titulo"), IdiomaInterfaz.T("Partida.Editor.pokedex.Descripcion"), "BookOpen", CatalogoPartida.NoAplicaPokedex(sav)));
         l.Add(E("cartas", IdiomaInterfaz.T("Partida.Editor.cartas.Titulo"), IdiomaInterfaz.T("Partida.Editor.cartas.Descripcion"), "ScrollText", CatalogoPartida.NoAplicaCartas(sav)));
@@ -217,6 +219,7 @@ public sealed partial class PartidaViewModel : ObservableObject
         }
         EditorDefP? CrearDefinicion() => id.StartsWith("esp:", StringComparison.Ordinal) ? CatalogoEspecificos.Editor(id[4..], _sesion.Guardado) : id switch
         {
+            "cien" => Partida.Catalogos.HaciaCienP.Crear(_sesion.Guardado),
             "entrenador" => CatalogoPartida.Entrenador(_sesion.Guardado),
             "pokedex" => CatalogoPartida.Pokedex(_sesion.Guardado),
             "cartas" => CatalogoPartida.Cartas(_sesion.Guardado),

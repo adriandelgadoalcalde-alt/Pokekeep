@@ -1,0 +1,78 @@
+From 4b6a6174c0a0ea34e57366aa9e7b7b49883d5bbc Mon Sep 17 00:00:00 2001
+From: Pokekeep <pokekeep@invalid>
+Date: Thu, 3 Dec 2026 14:37:43 +0100
+Subject: [PATCH] =?UTF-8?q?Pokekeep:=20bot=C3=B3n=20=C2=ABHacia=20el=20100?=
+ =?UTF-8?q?=20%=C2=BB=20en=20el=20editor=20de=20partidas=20(1.2.0)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+---
+ .../Controls/SAV Editor/SAVEditor.cs          | 20 +++++++++++++++++++
+ PKHeX.WinForms/Pokekeep/PokekeepDesafios.cs   |  7 +++++++
+ 2 files changed, 27 insertions(+)
+
+diff --git a/PKHeX.WinForms/Controls/SAV Editor/SAVEditor.cs b/PKHeX.WinForms/Controls/SAV Editor/SAVEditor.cs
+index 124a138a7..e70965dea 100644
+--- a/PKHeX.WinForms/Controls/SAV Editor/SAVEditor.cs	
++++ b/PKHeX.WinForms/Controls/SAV Editor/SAVEditor.cs	
+@@ -72,6 +72,8 @@ public SAVEditor()
+         InitializeComponent();
+         B_PokekeepDesafios.Click += B_PokekeepDesafios_Click;
+         FLP_SAVtools.Controls.Add(B_PokekeepDesafios);
++        B_PokekeepCien.Click += B_PokekeepCien_Click;
++        FLP_SAVtools.Controls.Add(B_PokekeepCien);
+ 
+         L_SlotOccupied = [L_DC1, L_DC2];
+         TB_SlotEXP = [TB_Daycare1XP, TB_Daycare2XP];
+@@ -663,6 +665,22 @@ private void B_PokekeepDesafios_Click(object? sender, EventArgs e)
+         if (PokekeepDesafios.CrearFormulario(SAV) is { } form)
+             OpenDialog(form);
+     }
++
++    // Pokekeep (3-dic-2026): «Hacia el 100 %», las estrellas de la ficha y el resto de lo que completa el juego, con un botón para cumplir cada cosa.
++    private readonly Button B_PokekeepCien = new()
++    {
++        Name = "B_PokekeepCien",
++        Size = new System.Drawing.Size(128, 44),
++        Margin = new Padding(2),
++        UseVisualStyleBackColor = true,
++        Visible = false,
++    };
++
++    private void B_PokekeepCien_Click(object? sender, EventArgs e)
++    {
++        if (PokekeepDesafios.CrearFormularioCien(SAV) is { } form)
++            OpenDialog(form);
++    }
+     private void B_OpenTrainerInfo_Click(object sender, EventArgs e) => OpenDialog(GetTrainerEditor(SAV));
+     private void B_OpenOPowers_Click(object sender, EventArgs e) => OpenDialog(new SAV_OPower((ISaveBlock6Main)SAV));
+     private void B_OpenHoneyTreeEditor_Click(object sender, EventArgs e) => OpenDialog(new SAV_HoneyTree((SAV4Sinnoh)SAV));
+@@ -1380,6 +1398,8 @@ private void ToggleViewSubEditors(SaveFile sav)
+         B_OpenPokeathlon.Visible = sav is SAV4HGSS;
+         B_PokekeepDesafios.Visible = PokekeepDesafios.Disponible(sav); // Pokekeep (R-013)
+         B_PokekeepDesafios.Text = PokekeepDesafios.TextoBoton;
++        B_PokekeepCien.Visible = PokekeepDesafios.DisponibleCien(sav);
++        B_PokekeepCien.Text = PokekeepDesafios.TextoBotonCien;
+         B_OpenRTCEditor.Visible = (sav.Generation == 2 && sav is not SAV2Stadium) || sav is SAV3 { SmallBlock: ISaveBlock3SmallHoenn };
+         B_MailBox.Visible = sav is SAV2 or SAV2Stadium or SAV3 or SAV4 or SAV5;
+ 
+diff --git a/PKHeX.WinForms/Pokekeep/PokekeepDesafios.cs b/PKHeX.WinForms/Pokekeep/PokekeepDesafios.cs
+index 7b68012ae..04c9b53d3 100644
+--- a/PKHeX.WinForms/Pokekeep/PokekeepDesafios.cs
++++ b/PKHeX.WinForms/Pokekeep/PokekeepDesafios.cs
+@@ -43,4 +43,11 @@ internal static class PokekeepDesafios
+     public static bool Disponible(SaveFile sav) => FormDesafios.Aplica(sav);
+ 
+     public static string TextoBoton => TextosDesafiosUi.DesafiosPuntos(Espanol);
++
++    /// <summary>Abre «Hacia el 100 %» (3-dic-2026): lo que falta para el 100 % de la partida y un botón para cumplirlo.</summary>
++    public static Form? CrearFormularioCien(SaveFile sav) => FormHaciaCien.Aplica(sav) ? new FormHaciaCien(sav, Espanol) : null;
++
++    public static bool DisponibleCien(SaveFile sav) => FormHaciaCien.Aplica(sav);
++
++    public static string TextoBotonCien => TextosDesafiosUi.HaciaCienPuntos(Espanol);
+ }
+-- 
+2.55.0.windows.5
+

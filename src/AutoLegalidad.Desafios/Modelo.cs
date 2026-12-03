@@ -8,7 +8,8 @@ namespace AutoLegalidad.Desafios;
 public enum JefeDesafio { Plata, Oro, Repetido }
 
 /// <summary>Qué representa un campo de una instalación (para que la interfaz sepa cuál es la racha y cuál el récord).</summary>
-public enum RolCampo { RachaActual, Record, Contador, Bandera, Otro }
+/// <remarks><see cref="Casilla"/> es un sí o no (0 o 1) y la interfaz lo pinta como casilla; <see cref="Bandera"/> puede ser un campo de bits entero (Pokéathlon). <see cref="Especie"/> es un número de especie: la interfaz enseña su nombre (Pokéwood).</remarks>
+public enum RolCampo { RachaActual, Record, Contador, Bandera, Otro, Casilla, Especie }
 
 /// <summary>Nivel de combate del modo, donde el juego distingue entre Nv. 50 y Abierto.</summary>
 public enum NivelDesafio { NoAplica, Nv50, Abierto }
@@ -36,7 +37,7 @@ public readonly record struct TextoDoble(string Es, string En)
 /// (1.1.5): el propio <c>Maximo</c> si lo tiene y, si no, el <c>tope</c> declarado aparte (campos que «Máximo» no toca porque los deriva de otro, como las rondas de la Torre de
 /// Gen 4, o porque llevarlos al tope rompería la partida, como la suspensión de la Torre de BDSP). Un campo sin ninguno de los dos recortaría en silencio lo que se le pide.
 /// </summary>
-public sealed class CampoDesafio(string clave, TextoDoble nombre, RolCampo rol, long? maximo, Func<SaveFile, long> leer, Action<SaveFile, long> escribir, long? tope = null)
+public sealed class CampoDesafio(string clave, TextoDoble nombre, RolCampo rol, long? maximo, Func<SaveFile, long> leer, Action<SaveFile, long> escribir, long? tope = null, long minimo = 0)
 {
     public string Clave { get; } = clave;
     public TextoDoble Nombre { get; } = nombre;
@@ -44,6 +45,8 @@ public sealed class CampoDesafio(string clave, TextoDoble nombre, RolCampo rol, 
     public long? Maximo { get; } = maximo;
     /// <summary>Lo más alto que admite el campo: su <see cref="Maximo"/> o, si «Máximo» no lo toca, el tope declarado aparte. <c>null</c> = sin tope conocido.</summary>
     public long? Tope { get; } = maximo ?? tope;
+    /// <summary>Lo más bajo que admite el campo. Casi siempre 0; la recaudación de Pokéwood puede ser negativa.</summary>
+    public long Minimo { get; } = minimo;
     public long Leer(SaveFile sav) => leer(sav);
     public void Escribir(SaveFile sav, long valor) => escribir(sav, valor);
 }

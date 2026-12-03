@@ -26,6 +26,29 @@ public static class TextosDesafiosUi
     public static string Desafios(bool es) => T(es, "Desafíos", "Challenges");
     public static string DesafiosPuntos(bool es) => T(es, "Desafíos…", "Challenges…");
     public static string TituloEditor(bool es) => T(es, "Desafíos y rachas", "Challenges and streaks");
+    public static string HaciaCien(bool es) => T(es, "Hacia el 100 %", "Towards 100%");
+    public static string HaciaCienPuntos(bool es) => T(es, "Hacia el 100 %…", "Towards 100%…");
+    public static string CienObjetivo(bool es) => T(es, "Objetivo", "Goal");
+    public static string CienEstado(bool es) => T(es, "Estado", "Status");
+    public static string CienRegla(bool es) => T(es, "Qué pide el juego", "What the game checks");
+    public static string CienDonde(bool es) => T(es, "Dónde se edita", "Where to edit it");
+    public static string CienCumplir(bool es) => T(es, "Cumplir", "Complete");
+    public static string CienCumplirTodo(bool es) => T(es, "Cumplir todo", "Complete all");
+    public static string CienCumplido(bool es) => T(es, "Cumplido", "Done");
+    public static string CienFalta(bool es) => T(es, "Falta", "Missing");
+    public static string CienEstrellas(bool es) => T(es, "Estrellas de la ficha", "Trainer card stars");
+    public static string CienResto(bool es) => T(es, "Resto del 100 %", "Rest of 100%");
+    public static string CienAyuda(bool es) => T(es, "Elegid una o varias filas y pulsad «Cumplir», o «Cumplir todo». Los cambios se quedan en la partida al pulsar «Guardar».",
+        "Pick one or more rows and press \"Complete\", or \"Complete all\". Changes stay in the save when you press \"Save\".");
+    public static string CienResumen(bool es, int cumplidos, int total) => es ? $"{cumplidos} de {total} cumplidos." : $"{cumplidos} of {total} done.";
+
+    public static string CienHecho(bool es, IReadOnlyList<string> hechos, int soloEnSuEditor)
+    {
+        var lista = hechos.Count == 0 ? (es ? "nada que cumplir" : "nothing to complete") : string.Join(", ", hechos);
+        var resto = soloEnSuEditor == 0 ? "" : es ? $" {Plural(soloEnSuEditor, "objetivo se edita", "objetivos se editan")} en su propio editor o en el juego." : $" {soloEnSuEditor} {(soloEnSuEditor == 1 ? "goal is" : "goals are")} edited in its own editor or in the game.";
+        return (es ? "Cumplido: " : "Completed: ") + lista + "." + resto;
+    }
+
     public static string Guardar(bool es) => T(es, "Guardar", "Save");
     public static string Cancelar(bool es) => T(es, "Cancelar", "Cancel");
     public static string Racha(bool es) => T(es, "Racha", "Streak");

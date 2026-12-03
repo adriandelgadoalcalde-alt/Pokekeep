@@ -103,6 +103,7 @@ public static partial class CatalogoEspecificos
         E("pwt", "Partida.Especifico.pwt.Titulo", "Partida.Especifico.pwt.Descripcion", "Swords", "R-013", [], "Solo Pokekeep (R-013): SAV5B2W2, PWTBlock5 no tiene formulario en PKHeX", sav => sav is SAV5B2W2),
         E("torredbpr", "Partida.Especifico.torredbpr.Titulo", "Partida.Especifico.torredbpr.Descripcion", "Swords", "R-013", [], "Solo Pokekeep (R-013): SAV8BS, la Torre de Batalla de DBPR no tiene formulario en PKHeX", sav => sav is SAV8BS),
         E("royale", "Partida.Especifico.royale.Titulo", "Partida.Especifico.royale.Descripcion", "Swords", "R-013", [], "Solo Pokekeep (R-013): SAV9ZA, la Royale de Z-A no tiene formulario en PKHeX", sav => sav is SAV9ZA),
+        E("pokewood", "Partida.Especifico.pokewood.Titulo", "Partida.Especifico.pokewood.Descripcion", "Star", "R-013", [], "Solo Pokekeep (2-dic-2026): SAV5B2W2, el bloque de Pokéwood (71) no tiene formulario en PKHeX", sav => sav is SAV5B2W2),
         // «Adaptar» (no es un boton de Especificos: vive en Mas > Herramientas > Bloques del guardado, avanzado).
         E("bloques8", "Partida.Especifico.bloques8.Titulo", "Partida.Especifico.bloques8.Descripcion", "Layers", "8b-2", ["PK-SAV-150", "PK-SAV-151", "PK-SAV-152"], $"SAVEditor.cs B_Blocks_Click: ISCBlockArray => SAV_BlockDump8", sav => sav is ISCBlockArray, enPartida: false),
     ];

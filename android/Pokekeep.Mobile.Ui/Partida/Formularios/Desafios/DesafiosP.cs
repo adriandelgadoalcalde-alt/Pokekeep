@@ -17,7 +17,8 @@ internal static class DesafiosP
     /// <summary>Cómo se pinta el apartado de desafíos de un formulario.</summary>
     /// <param name="PorModo">Un par de botones por instalación y modo (Torre, Metro…). Con <c>false</c> solo los de «Todo» del formulario (Pokéathlon, PWT, PB del Metro: un único dato por modo).</param>
     /// <param name="ConCampos">Los datos de cada modo se editan en el mismo apartado (los formularios nuevos de lo que no tenía editor).</param>
-    public sealed record Opciones(bool PorModo = true, bool ConCampos = false);
+    /// <param name="ClaveElemento">Clave del texto que nombra cada elemento de la lista cuando hay varias instalaciones («Instalación»; en Pokéwood, «Serie»).</param>
+    public sealed record Opciones(bool PorModo = true, bool ConCampos = false, string ClaveElemento = "Desafios.Instalacion");
 
     /// <summary>El id de la lista de instalaciones (no puede ser «instalaciones»: la pestaña «Frente» de Gen. 3 y 4 ya tiene una colección con ese id).</summary>
     internal const string IdColeccion = "desafios_inst";
@@ -30,7 +31,7 @@ internal static class DesafiosP
     private static string Tx(string clave) => IdiomaInterfaz.T(clave);
 
     /// <summary>Instalaciones con un jefe al que ir. La Colina Entrenador, los PB del Metro, la PWT y el Pokéathlon son marcadores sin combate final: no ofrecen «Ir al jefe» y no se finge un botón sin sentido.</summary>
-    internal static bool TieneJefe(InstalacionDesafio i) => i is not (ColinaEntrenador3 or PuntosMetro5 or Pwt5 or Pokeathlon4Maximo);
+    internal static bool TieneJefe(InstalacionDesafio i) => i.TieneJefe && i is not (ColinaEntrenador3 or PuntosMetro5 or Pwt5 or Pokeathlon4Maximo);
 
     /// <summary>La Frontera de Esmeralda y las instalaciones de Gen. 4 tienen jefe de plata, de oro y repetido; en el resto el jefe lo fija el modo (Metro normal = plata, Super = oro) y basta un botón.</summary>
     private static bool JefesExplicitos(InstalacionDesafio i) => i is Frente3Esmeralda or Frente4;
@@ -50,7 +51,8 @@ internal static class DesafiosP
         var pestanas = new List<PestanaP>();
         if (o.PorModo && insts.Count == 1)
             foreach (var modo in insts[0].Modos(sav)) secciones.AddRange(SeccionesDeModo(insts[0], sav, modo, clave => $"{insts[0].Clave}.{modo.Clave}.{clave}", o, soloUnModo: insts[0].Modos(sav).Count == 1));
-        else if (o.ConCampos)
+        // Con varias instalaciones y botones por modo, los campos van en la lista (abajo): repetirlos aquí haría una página interminable (Pokéwood: 40 películas).
+        else if (o.ConCampos && !(o.PorModo && insts.Count > 1))
             foreach (var inst in insts) foreach (var modo in inst.Modos(sav)) secciones.AddRange(SeccionesDeModo(inst, sav, modo, clave => $"{inst.Clave}.{modo.Clave}.{clave}", o, soloUnModo: inst.Modos(sav).Count == 1));
         pestanas.Add(new PestanaP("desafios", Tx("Desafios.Pestana"), secciones));
         if (o.PorModo && insts.Count > 1)
@@ -58,7 +60,7 @@ internal static class DesafiosP
             ColeccionDefP? col = null;
             col = new ColeccionDefP
             {
-                Id = IdColeccion, Elemento = Tx("Desafios.Instalacion"), Cantidad = _ => insts.Count, Titulo = (_, i) => T(insts[i].Nombre),
+                Id = IdColeccion, Elemento = Tx(o.ClaveElemento), Cantidad = _ => insts.Count, Titulo = (_, i) => T(insts[i].Nombre),
                 Resumen = (c, i) => T(insts[i].Juego),
                 Secciones = (c, i) => [.. insts[i].Modos(c.Sav).SelectMany(m => SeccionesDeModo(insts[i], c.Sav, m, clave => col!.IdCampo(i, $"{m.Clave}.{clave}"), o, soloUnModo: false))],
             };
@@ -135,7 +137,13 @@ internal static class DesafiosP
     }
 
     private static string Ahora(InstalacionDesafio inst, SaveFile sav, ModoDesafio modo)
-        => string.Join(" · ", inst.Leer(sav, modo).Valores.Where(v => v.Rol is RolCampo.RachaActual or RolCampo.Record or RolCampo.Bandera).Select(v => $"{T(v.Nombre)}: {v.Valor}"));
+        => string.Join(" · ", inst.Leer(sav, modo).Valores.Where(v => v.Rol is RolCampo.RachaActual or RolCampo.Record or RolCampo.Bandera || v.Clave == CampoSimbolos).Select(v => $"{T(v.Nombre)}: {v.Valor}"));
+
+    /// <summary>
+    /// Los símbolos del Frente de Esmeralda (0, 1 o 2) entran en «Ahora» aunque no sean racha ni bandera (3-dic-2026): con los catorce sale la estrella de la ficha, y el aviso de «Máximo» solo enseña
+    /// los tres primeros cambios, así que sin esto la pantalla no dejaría ver si se ganaron. El resto de campos <c>Otro</c> (canjes, PC) sigue fuera para no alargar el resumen.
+    /// </summary>
+    private const string CampoSimbolos = "simbolos";
 
     // ---------------------------------------------------------------------------------------------- campos editables (formularios nuevos)
     private static CampoP Campo(InstalacionDesafio inst, ModoDesafio modo, CampoDesafio campo, string id, int k)
@@ -143,7 +151,12 @@ internal static class DesafiosP
         var colina = inst is ColinaEntrenador3;
         // El tope de lo que se puede escribir a mano: el tope de la biblioteca cuando lo tiene (su «Máximo» o, en los campos que «Máximo» no toca, el declarado aparte: es el del juego o el del dato); la Colina admite hasta el valor de «sin récord» del juego; sin tope conocido, el de un entero.
         long max = colina ? ColinaEntrenador3.SinRecord : campo.Tope ?? uint.MaxValue;
-        return P.Entero(id, T(campo.Nombre), c => campo.Leer(c.Sav), (c, v) => campo.Escribir(c.Sav, v), 0, max, prioridad: k,
+        if (campo.Rol == RolCampo.Casilla)
+            return P.Marca(id, T(campo.Nombre), c => campo.Leer(c.Sav) != 0, (c, v) => campo.Escribir(c.Sav, v ? 1 : 0), prioridad: k);
+        if (campo.Rol == RolCampo.Especie)
+            return P.Opcion(id, T(campo.Nombre), c => campo.Leer(c.Sav), (c, v) => campo.Escribir(c.Sav, v), c => [.. Gen1a3.AyudasGen3.Especies(c).Where(e => e.Id <= max)],
+                titulo: T(campo.Nombre), prioridad: k, especie: true);
+        return P.Entero(id, T(campo.Nombre), c => campo.Leer(c.Sav), (c, v) => campo.Escribir(c.Sav, v), campo.Minimo, max, prioridad: k,
             detalle: colina ? c => TiempoDeColina(campo.Leer(c.Sav)) : null,
             ayuda: colina ? Tx("Desafios.AyudaTiempoColina") : null);
     }

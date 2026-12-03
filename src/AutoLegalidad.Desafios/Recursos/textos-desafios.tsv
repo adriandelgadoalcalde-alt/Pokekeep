@@ -2,6 +2,7 @@
 # En español, «vosotros» cuando el texto habla a los jugadores. «Insignias» (no «medallas») para las del Pokéathlon.
 # --- Juegos ---
 juego.esmeralda	Esmeralda	Emerald
+juego.rs	Rubí y Zafiro	Ruby and Sapphire
 juego.platino	Platino	Platinum
 juego.hgss	HeartGold y SoulSilver	HeartGold and SoulSilver
 juego.dp	Diamante y Perla	Diamond and Pearl
@@ -21,6 +22,7 @@ inst.e.fabrica	Fábrica Batalla	Battle Factory
 inst.e.foso	Foso Batalla	Battle Pike
 inst.e.piramide	Pirámide Batalla	Battle Pyramid
 inst.e.colina	Colina Entrenador	Trainer Hill
+inst.3.torre_rs	Torre Batalla	Battle Tower
 inst.4.sala	Sala Batalla	Battle Hall
 inst.4.castillo	Castillo Batalla	Battle Castle
 inst.4.arcade	Arcade Batalla	Battle Arcade
@@ -59,6 +61,7 @@ modo.royale_infinita	Royale infinita	Infinite Royale
 modo.royale	Royale	Royale
 nivel.nv50	Nv. 50	Lv. 50
 nivel.abierto	Abierto	Open
+nivel.nv100	Nv. 100	Lv. 100
 colina.normal	Normal	Normal
 colina.variety	Variedad	Variety
 colina.unique	Único	Unique
@@ -81,9 +84,12 @@ campo.pc_record	Récord de puntos de Castillo	Record Castle Points
 campo.rondas	Rondas completadas	Rounds completed
 campo.serie	Serie	Set
 campo.super_desbloqueado	Tren Super desbloqueado	Super train unlocked
+campo.jefe_super_vencido	Jefe del tren Súper vencido	Super train boss beaten
+campo.simbolos	Símbolos (1 plata, 2 oro)	Symbols (1 silver, 2 gold)
 campo.pb	Puntos de Batalla	Battle Points
 campo.registro	Registro	Record
 campo.victorias	Victorias	Wins
+campo.mejor_racha_ficha	Mejor racha (la de la ficha de entrenador)	Best streak (the one on the Trainer Card)
 campo.rango	Rango	Rank
 campo.rango_maestro	Rango máximo de la Clase Maestra	Highest Master Class rank
 campo.retos	Retos realizados	Challenges taken
@@ -103,6 +109,9 @@ campo.primero_prueba	Primeros puestos de la prueba	Event first places
 campo.puntos_atleta	Puntos de atleta	Athlete Points
 campo.tarjetas_datos	Tarjetas de datos obtenidas	Data Cards obtained
 campo.tienda_diaria	Tienda diaria (compras de hoy)	Daily shop (today's purchases)
+campo.bandera_cursos	Récord en los cinco cursos (marca del juego)	Record in all five courses (game flag)
+campo.bandera_insignias	Un Pokémon con las cinco insignias (marca del juego)	A Pokémon with all five medals (game flag)
+campo.bandera_estrella	Las diez pruebas por encima de su marca (estrella de la ficha)	All ten events above their target (Trainer Card star)
 campo.contador_tiempo	Tiempo en el Pokéathlon (minutos)	Time spent in the Pokéathlon (minutes)
 campo.contador_sesiones	Participaciones	Sessions joined
 campo.contador_primero	Primeros puestos	Placed first
@@ -181,6 +190,7 @@ motivo.super_solo_50	En el modo Súper el jefe sale en el combate 50 (jefe de or
 motivo.galar_plata_pasada	Ya habéis pasado los tres jefes que suben de bola: el siguiente es el de la entrada en la Master Ball (jefe de oro).	You are past the three bosses that move you up a tier: the next one is the Master Ball entry boss (gold boss).
 motivo.galar_ya_en_master	Ya estáis en la Master Ball: allí el jefe sale cada diez victorias seguidas (jefe repetido).	You are already in the Master Ball tier: there the boss appears every ten wins in a row (repeat boss).
 motivo.royale_por_historia	En la Royale no hay jefe por racha: el combate con Taunie o Urbain depende de cómo vais en la historia, no de las victorias.	There is no streak boss in the Royale: the battle with Taunie or Urbain depends on your progress in the story, not on your wins.
+motivo.rs_sin_jefe	La Torre Batalla de Rubí y Zafiro no tiene jefe: los rivales salen de una tabla por reto.	The Ruby and Sapphire Battle Tower has no boss: opponents come from a table for each challenge.
 motivo.dbpr_solo_individual_normal	Palmer sale por la racha en el modo Individual normal (la clase 1). En esta clase no se ha comprobado de qué depende el jefe, así que no se toca nada.	Palmer depends on the streak in normal Singles (class 1). For this class it has not been checked what the boss depends on, so nothing is changed.
 motivo.dbpr_general_sin_jefe	Estos datos son generales de la Torre: no tienen racha ni jefe.	These are general Tower stats: they have no streak or boss.
 motivo.dbpr_maestra_sin_comprobar	En la Clase Maestra hay un jefe en cada rango, pero no se ha comprobado qué rango y racha exige: no se toca nada.	In Master Class there is a boss at every rank, but it has not been checked which rank and streak it needs: nothing is changed.
@@ -194,3 +204,68 @@ explic.dbpr_palmer	La clase se ha dejado como al volver al vestíbulo tras ganar
 expl.plata_repetida	Ya tenéis los dos símbolos, así que el jefe de plata se repite y la racha se ha dejado en su aparición repetida.	You already have both symbols, so the silver boss repeats and the streak was set to its repeat appearance.
 expl.plata_ya_tenida_va_oro	Ya tenéis el símbolo de plata: el siguiente jefe es el de oro, así que la racha se ha dejado para el de oro.	You already have the silver symbol: the next boss is the gold one, so the streak was set for the gold boss.
 expl.oro_repetido	Ya tenéis los dos símbolos, así que el jefe de oro se repite y la racha se ha dejado en su aparición repetida.	You already have both symbols, so the gold boss repeats and the streak was set to its repeat appearance.
+# Pokéwood (Negro 2 y Blanco 2). Títulos en español: los del juego; en inglés: los oficiales (Bulbapedia, páginas de cada serie).
+inst.5.pokewood	Pokéwood	Pokéstar Studios
+juego.pokewood	Pokéwood, Negro 2 y Blanco 2	Pokéstar Studios, Black 2 and White 2
+pokewood.modo.general	Cineasta	Filmmaker
+pokewood.campo.puntos	Puntos de estrella (0-99)	Star points (0-99)
+pokewood.campo.disponible	Disponible	Available
+pokewood.campo.estrenada	Estrenada	Premiered
+pokewood.campo.final_feliz	Final feliz	Good ending
+pokewood.campo.final_culto	Final de culto	Cult ending
+pokewood.campo.final_malo	Final malo	Bad ending
+pokewood.campo.rodada	Rodada	Filmed
+pokewood.campo.recaudacion	Recaudación (millones)	Box office (millions)
+pokewood.serie.juncoman	Serie Juncomán	Brycen-Man series
+pokewood.serie.juncoman_contraataca	Serie Juncomán contraataca	Brycen-Man Strikes Back series
+pokewood.serie.juncobot	Serie Juncobot	Full Metal Cop series
+pokewood.serie.invasores	Serie Los invasores	Invaders series
+pokewood.serie.amorfus	Serie Amorfus	Big Monster series
+pokewood.serie.cronodisea	Serie Cronodisea	Timegate Traveler series
+pokewood.serie.amor	Serie Amor a primera vista	Love and Battles series
+pokewood.serie.puerta	Serie La puerta al mundo mágico	Mystery Doors of the Magical Land series
+pokewood.serie.oficinista	Serie ¡Qué pedazo de oficinista!	The Giant Woman! series
+pokewood.serie.niebla	Serie La niebla roja	Red Fog of Terror series
+pokewood.serie.recuerdo	Serie Un recuerdo inolvidable	Everlasting Memories series
+pokewood.serie.antifantasmas	Serie Antifantasmas	Ghost Eraser series
+pokewood.serie.retorno	Serie El retorno de Juncomán	Brycen-Man Strikes Back Harder series
+pokewood.pelicula.00	Juncomán	Brycen-Man
+pokewood.pelicula.01	Juncomán contraataca	Brycen-Man Strikes Back
+pokewood.pelicula.02	Juncomán contraataca 2	Brycen-Man Strikes Back 2
+pokewood.pelicula.03	Juncobot	Full Metal Cop
+pokewood.pelicula.04	Juncobot 2	Full Metal Cop 2
+pokewood.pelicula.05	Juncobot 3	Full Metal Cop 3
+pokewood.pelicula.06	Juncobot 4	Full Metal Cop 4
+pokewood.pelicula.07	Los invasores	Invaders
+pokewood.pelicula.08	Los invasores 2	Invaders 2
+pokewood.pelicula.09	Los invasores 3	Invaders 3
+pokewood.pelicula.10	Los invasores 4	Invaders 4
+pokewood.pelicula.11	Amorfus	Big Monster
+pokewood.pelicula.12	Amorfus 2	Big Monster 2
+pokewood.pelicula.13	Amorfus 3	Big Monster 3
+pokewood.pelicula.14	Amorfus 4	Big Monster 4
+pokewood.pelicula.15	Cronodisea	Timegate Traveler
+pokewood.pelicula.16	Cronodisea 2	Timegate Traveler 2
+pokewood.pelicula.17	Cronodisea 3	Timegate Traveler 3
+pokewood.pelicula.18	Amor a primera vista	Love and Battles
+pokewood.pelicula.19	Amor a primera vista 2	Love and Battles 2
+pokewood.pelicula.20	Amor a primera vista 3	Love and Battles 3
+pokewood.pelicula.21	La puerta al mundo mágico	Mystery Doors of the Magical Land
+pokewood.pelicula.22	La puerta al mundo mágico 2	Mystery Doors of the Magical Land 2
+pokewood.pelicula.23	La puerta al mundo mágico 3	Mystery Doors of the Magical Land 3
+pokewood.pelicula.24	¡Qué pedazo de oficinista!	The Giant Woman!
+pokewood.pelicula.25	¡Qué pedazo de oficinista! 2	The Giant Woman 2
+pokewood.pelicula.26	¡Qué pedazo de oficinista! 3	The Giant Woman 3
+pokewood.pelicula.27	¡Qué pedazo de oficinista! 4	The Giant Woman 4
+pokewood.pelicula.28	La niebla roja	Red Fog of Terror
+pokewood.pelicula.29	La niebla roja 2	Red Fog of Terror 2
+pokewood.pelicula.30	La niebla roja 3	Red Fog of Terror 3
+pokewood.pelicula.31	Un recuerdo inolvidable	Everlasting Memories
+pokewood.pelicula.32	Un recuerdo inolvidable 2	Everlasting Memories 2
+pokewood.pelicula.33	Un recuerdo inolvidable 3	Everlasting Memories 3
+pokewood.pelicula.34	Un recuerdo inolvidable 4	Everlasting Memories 4
+pokewood.pelicula.35	Antifantasmas	Ghost Eraser
+pokewood.pelicula.36	Antifantasmas 2	Ghost Eraser 2
+pokewood.pelicula.37	Antifantasmas 3	Ghost Eraser 3
+pokewood.pelicula.38	Antifantasmas 4	Ghost Eraser 4
+pokewood.pelicula.39	El retorno de Juncomán	Brycen-Man Strikes Back Harder

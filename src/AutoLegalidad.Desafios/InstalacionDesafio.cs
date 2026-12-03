@@ -16,6 +16,9 @@ public abstract class InstalacionDesafio(string clave, TextoDoble nombre, TextoD
     /// <summary>Juego o juegos a los que pertenece, para los títulos de la interfaz (por ejemplo «Esmeralda»).</summary>
     public TextoDoble Juego { get; } = juego;
 
+    /// <summary>Si la instalación tiene un combate final al que llevar la racha. Las que no (Pokéwood) no enseñan «Ir al jefe».</summary>
+    public virtual bool TieneJefe => true;
+
     /// <summary>Si esta partida tiene la instalación.</summary>
     public abstract bool Aplica(SaveFile sav);
 
@@ -115,11 +118,11 @@ public abstract class InstalacionDesafio(string clave, TextoDoble nombre, TextoD
         return new ResultadoDesafio(Clave, modo.Clave, cambios.Count == 0 ? EstadoResultado.SinCambios : EstadoResultado.Aplicado, null, explicacion, jefe, cambios);
     }
 
-    protected static CampoDesafio Campo(string clave, TextoDoble nombre, RolCampo rol, long? max, Func<SaveFile, long> leer, Action<SaveFile, long> escribir, long? tope = null)
-        => new(clave, nombre, rol, max, leer, escribir, tope);
+    protected static CampoDesafio Campo(string clave, TextoDoble nombre, RolCampo rol, long? max, Func<SaveFile, long> leer, Action<SaveFile, long> escribir, long? tope = null, long minimo = 0)
+        => new(clave, nombre, rol, max, leer, escribir, tope, minimo);
 
-    protected static CampoDesafio Campo(string clave, string claveTexto, RolCampo rol, long? max, Func<SaveFile, long> leer, Action<SaveFile, long> escribir, long? tope = null)
-        => new(clave, Textos.Doble(claveTexto), rol, max, leer, escribir, tope);
+    protected static CampoDesafio Campo(string clave, string claveTexto, RolCampo rol, long? max, Func<SaveFile, long> leer, Action<SaveFile, long> escribir, long? tope = null, long minimo = 0)
+        => new(clave, Textos.Doble(claveTexto), rol, max, leer, escribir, tope, minimo);
 
     public override string ToString() => $"{Clave}: {Nombre.Es}";
 }

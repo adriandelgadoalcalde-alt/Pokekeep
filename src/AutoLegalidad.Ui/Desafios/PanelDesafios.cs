@@ -141,7 +141,8 @@ public sealed class PanelDesafios : UserControl
             jefe.Click += (_, _) => AccionInstalacion(inst, esJefe: true);
             max.Click += (_, _) => AccionInstalacion(inst, esJefe: false);
             var cab = new FlowLayoutPanel { FlowDirection = FlowDirection.LeftToRight, WrapContents = true, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink };
-            cab.Controls.AddRange([jefe, max]);
+            if (inst.TieneJefe) cab.Controls.Add(jefe);   // Pokéwood no tiene jefe: sin botón que no haría nada
+            cab.Controls.Add(max);
             interior.Controls.Add(cab);
             _botonesInstalacion[inst] = (jefe, max);
         }
@@ -177,9 +178,12 @@ public sealed class PanelDesafios : UserControl
         _ayuda.SetToolTip(f.Maximo, T("Lleva todos los campos de este modo al tope que admite el juego.", "Takes every field of this mode to the highest value the game accepts."));
 
         f.Fila.Controls.Add(nombre);
-        f.Fila.Controls.Add(f.EtiquetaJefe);
-        f.Fila.Controls.Add(f.Jefe);
-        f.Fila.Controls.Add(f.IrAlJefe);
+        if (f.Instalacion.TieneJefe)
+        {
+            f.Fila.Controls.Add(f.EtiquetaJefe);
+            f.Fila.Controls.Add(f.Jefe);
+            f.Fila.Controls.Add(f.IrAlJefe);
+        }
         f.Fila.Controls.Add(f.Maximo);
         f.Fila.SetFlowBreak(f.Maximo, true);
 
@@ -190,12 +194,24 @@ public sealed class PanelDesafios : UserControl
             {
                 var par = new FlowLayoutPanel { FlowDirection = FlowDirection.LeftToRight, WrapContents = false, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, Margin = new Padding(0, 0, 10, 2) };
                 var cid = $"{id}_{campo.Clave}";
-                if (campo.Rol == RolCampo.Bandera)
+                if (campo.Rol is RolCampo.Bandera or RolCampo.Casilla)
                 {
                     var chk = new CheckBox { Name = "CHK_" + cid, Text = campo.Nombre.Para(_es), AutoSize = true, Margin = new Padding(3, 5, 3, 0) };
                     chk.CheckedChanged += (_, _) => { if (!_cargando) EscribirCampo(f, campo, chk.Checked ? 1 : 0); };
                     par.Controls.Add(chk);
                     f.Editores.Add((campo, chk));
+                }
+                else if (campo.Rol == RolCampo.Especie)
+                {
+                    // Número de especie (Pokéwood): desplegable con los nombres del idioma de PKHeX, de «ninguno» (0) al tope del campo.
+                    var etiqueta = new Label { Name = "L_" + cid, Text = campo.Nombre.Para(_es) + ":", AutoSize = true, Margin = new Padding(3, 7, 3, 0) };
+                    var nombres = GameInfo.Strings.Species;
+                    var tope = (int)Math.Min(campo.Tope ?? nombres.Count - 1, nombres.Count - 1);
+                    var cb = new ComboBox { Name = "CB_" + cid, DropDownStyle = ComboBoxStyle.DropDownList, Width = 130 };
+                    cb.Items.AddRange([.. Enumerable.Range(0, tope + 1).Select(i => (object)(i == 0 ? "—" : nombres[i]))]);
+                    cb.SelectedIndexChanged += (_, _) => { if (!_cargando && cb.SelectedIndex >= 0) EscribirCampo(f, campo, cb.SelectedIndex); };
+                    par.Controls.AddRange([etiqueta, cb]);
+                    f.Editores.Add((campo, cb));
                 }
                 else
                 {
@@ -203,7 +219,7 @@ public sealed class PanelDesafios : UserControl
                     var nud = new NumericUpDown
                     {
                         Name = "NUD_" + cid,
-                        Minimum = 0,
+                        Minimum = campo.Minimo,
                         Maximum = campo.Tope is { } m ? Math.Max(m, 0) : uint.MaxValue,
                         ThousandsSeparator = false,
                         Width = 100,
@@ -269,6 +285,7 @@ public sealed class PanelDesafios : UserControl
                     {
                         case NumericUpDown nud: nud.Value = Math.Min(nud.Maximum, Math.Max(nud.Minimum, v)); break;
                         case CheckBox chk: chk.Checked = v != 0; break;
+                        case ComboBox cb: cb.SelectedIndex = (int)Math.Clamp(v, 0, cb.Items.Count - 1); break;
                     }
                 }
                 f.Resumen.Text = ResumenLectura(lectura);

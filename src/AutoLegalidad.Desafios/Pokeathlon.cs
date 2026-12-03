@@ -102,7 +102,50 @@ public sealed class Pokeathlon4Maximo : InstalacionDesafio
         }
         AnadirContador(campos, "ultimo_pruebas", PokeathlonGlobalCounters4.MaxStat, c => c.TotalEventLast, (ref PokeathlonGlobalCounters4 c, uint v) => c.TotalEventLast = v);
         AnadirContador(campos, "fama", PokeathlonGlobalCounters4.MaxFame, c => c.Fame, (ref PokeathlonGlobalCounters4 c, uint v) => c.Fame = v);
+        foreach (var (clave, bandera) in Banderas)
+            campos.Add(Campo(clave, "campo." + clave, RolCampo.Bandera, 1, s => ((SAV4)s).GetEventFlag(bandera) ? 1 : 0, (s, v) => ((SAV4)s).SetEventFlag(bandera, v != 0)));
         return new ModoDesafio("todo", Textos.Doble("modo.todo"), NivelDesafio.NoAplica, campos);
+    }
+
+    /// <summary>
+    /// Banderas que el juego pone al terminar un recorrido (pokeheartgold <c>asm/overlay_96.s</c>, la rutina que llama a <c>ov96_021E8060</c>, <c>ov96_021E8084</c> y <c>ov96_021E80C4</c>), leídas el 3-dic-2026:
+    /// 0xEF, los cinco cursos con récord (<c>ScoreMax</c> distinto de 0); 0xF0, algún participante con las cinco insignias; 0xF1, las diez pruebas con un récord en solitario que supera su marca
+    /// (<see cref="MarcasEstrella"/>). La ficha de entrenador cuenta la 0xF1 como una estrella (<c>asm/unk_02068FC8.s</c>, <c>sub_020691E8</c>). Como solo se ponen al acabar un recorrido, «Máximo» las
+    /// escribe él: si no, la estrella no sale hasta volver a jugar.
+    /// </summary>
+    private static readonly (string Clave, int Bandera)[] Banderas = [("bandera_cursos", 0xEF), ("bandera_insignias", 0xF0), ("bandera_estrella", 0xF1)];
+
+    /// <summary>
+    /// Marca de cada prueba para la bandera 0xF1 (tabla <c>ov96_0221A894</c>, en el orden de <see cref="PokeathlonEvent4"/>), comparada con el primer récord en solitario (<see cref="PokeathlonEventData4"/>, registro 0)
+    /// por <c>ov96_021E7D30</c>: en Vallas (modo 1 de <c>_0221A7D8</c>, tiempo en fotogramas) el récord tiene que ser menor; en el resto, mayor. 0xFFFF es «sin récord» y no cuenta.
+    /// </summary>
+    internal static readonly ushort[] MarcasEstrella = [3000, 35, 40, 80, 40, 350, 12288, 70, 30, 3];
+
+    internal static bool SuperaMarca(PokeathlonEvent4 prueba, ushort record) =>
+        record != ushort.MaxValue && (prueba == PokeathlonEvent4.HurdleDash ? record < MarcasEstrella[(int)prueba] : record > MarcasEstrella[(int)prueba]);
+
+    /// <summary>
+    /// Deja el primer récord en solitario de cada prueba por encima de su marca, como lo tendría quien ha conseguido la estrella, sin rebajar uno que ya era mejor. Si el récord no tenía equipo, se
+    /// le pone el de los tres primeros Pokémon del equipo que existan en la 4.ª generación, para que la pantalla de récords no salga en blanco.
+    /// </summary>
+    protected override void Coherencia(SaveFile sav, ModoDesafio modo)
+    {
+        var equipo = sav.PartyData.Where(p => p.Species is >= 1 and <= (int)Species.Arceus && !p.IsEgg).Take(3)
+            .Select(p => new SpeciesForm10 { Species = p.Species, Form = p.Form }).ToList();
+        for (var i = 0; i < (int)PokeathlonEvent4.Count; i++)
+        {
+            var prueba = (PokeathlonEvent4)i;
+            var r = P(sav).GetEventSelf(prueba).GetRecord(0);
+            if (SuperaMarca(prueba, r.Record))
+                continue;
+            r.Record = (ushort)(prueba == PokeathlonEvent4.HurdleDash ? MarcasEstrella[i] - 1 : MarcasEstrella[i] + 1);
+            if (r.Entry0.Value == 0 && r.Entry1.Value == 0 && r.Entry2.Value == 0 && equipo.Count > 0)
+            {
+                r.Entry0 = equipo[0];
+                r.Entry1 = equipo.Count > 1 ? equipo[1] : default;
+                r.Entry2 = equipo.Count > 2 ? equipo[2] : default;
+            }
+        }
     }
 
     private delegate void Escribe(ref PokeathlonGlobalCounters4 c, uint v);

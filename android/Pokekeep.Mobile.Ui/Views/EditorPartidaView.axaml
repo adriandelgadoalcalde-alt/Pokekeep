@@ -33,7 +33,7 @@
     <!-- Contenido: secciones de campos o una tabla -->
     <Panel Grid.Row="1" Margin="0,8,0,0">
       <ScrollViewer VerticalScrollBarVisibility="Auto" IsVisible="{Binding HaySecciones}">
-        <ItemsControl ItemsSource="{Binding Secciones}" Margin="0,0,0,16">
+        <ItemsControl ItemsSource="{Binding Secciones}" Margin="0,0,0,24">
           <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="12" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
           <ItemsControl.ItemTemplate>
             <DataTemplate x:DataType="vm:SeccionPVm">

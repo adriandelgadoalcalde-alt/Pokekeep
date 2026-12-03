@@ -90,6 +90,11 @@ public sealed class Frente3Esmeralda : InstalacionDesafio
                 campos.Add(Campo("continuar", "campo.continuar", RolCampo.Bandera, 1,
                     sav => Marco(sav).GetContinueFlag(_f, modo, nivel) ? 1 : 0,
                     (sav, v) => { var bf = Marco(sav); bf.SetContinueFlag(_f, modo, nivel, v != 0); }));
+                // Símbolos de la instalación (3-dic-2026): 0 ninguno, 1 plata, 2 plata y oro. Se ganan venciendo al jefe, que solo sale en Individual (GetFrontierBrainStatus),
+                // y son de la instalación, no del nivel: el mismo valor en Nv. 50 y en Abierto. La ficha de entrenador da una estrella con los catorce (trainer_card.c,
+                // HasAllFrontierSymbols); sin este campo «Máximo» dejaba la racha en 9999 sin ningún símbolo.
+                if (modo == BattleFrontierBattleMode3.Singles)
+                    campos.Add(Campo("simbolos", "campo.simbolos", RolCampo.Otro, 2, s => Simbolos(s), EscribirSimbolos));
                 lista.Add(new ModoDesafio($"{nombres[m]}.{(l == 0 ? "nv50" : "abierto")}",
                     Combinar(Textos.Doble("modo." + nombres[m]), Textos.Doble(l == 0 ? "nivel.nv50" : "nivel.abierto")),
                     l == 0 ? NivelDesafio.Nv50 : NivelDesafio.Abierto, campos));
@@ -106,6 +111,14 @@ public sealed class Frente3Esmeralda : InstalacionDesafio
         var s = (SAV3E)sav;
         return (s.GetEventFlag(BattleFrontier3.GetSymbolSilverFlagIndex(_f)) ? 1 : 0)
              + (s.GetEventFlag(BattleFrontier3.GetSymbolGoldFlagIndex(_f)) ? 1 : 0);
+    }
+
+    /// <summary>Escribe los símbolos: 1 = solo plata, 2 = plata y oro (el oro sin la plata no existe en el juego: se gana después).</summary>
+    private void EscribirSimbolos(SaveFile sav, long n)
+    {
+        var s = (SAV3E)sav;
+        s.SetEventFlag(BattleFrontier3.GetSymbolSilverFlagIndex(_f), n >= 1);
+        s.SetEventFlag(BattleFrontier3.GetSymbolGoldFlagIndex(_f), n >= 2);
     }
 
     internal override PlanJefe Planificar(SaveFile sav, ModoDesafio modo, JefeDesafio jefe)
