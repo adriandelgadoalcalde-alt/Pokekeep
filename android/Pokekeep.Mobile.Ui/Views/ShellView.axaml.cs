@@ -12,10 +12,14 @@ public partial class ShellView : UserControl
 {
     private IInsetsManager? _insets;
 
+    /// <summary>Los gestos de navegación de toda la app (Atrás desde el borde, cerrar la hoja hacia abajo, pestañas y Pokémon vecinos): ver <see cref="Design.DetectorGestos"/>.</summary>
+    internal Design.DetectorGestos Gestos { get; }
+
     public ShellView()
     {
         InitializeComponent();
         ActualThemeVariantChanged += (_, _) => AjustarIconosDeBarras();
+        Gestos = new Design.DetectorGestos(Raiz, PanelHoja, () => DataContext as ViewModels.ShellViewModel);
         AplicarMovimiento();
         Teclado.PropertyChanged += (_, e) => { if (e.Property == Design.KeyboardAwareLayout.TecladoVisibleProperty) Aplicar(); };
         Design.Movimiento.Cambiado += AplicarMovimiento;

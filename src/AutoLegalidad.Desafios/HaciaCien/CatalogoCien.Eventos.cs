@@ -93,6 +93,9 @@ public static partial class CatalogoCien
                 break;
         }
 
+        foreach (var o in Ampliacion(sav))
+            yield return o;
+
         if (Amuletos(sav) is { } amuletos)
             yield return amuletos;
     }
@@ -211,20 +214,22 @@ public static partial class CatalogoCien
             },
             null);
 
-    /// <summary>Amuleto Iris (632) y, donde existe, Amuleto Oval (631), en los juegos que los tienen de verdad (X e Y no, aunque estén en su lista de objetos clave).</summary>
+    /// <summary>Amuleto Iris (632) y, donde existe, Amuleto Oval (631), en los juegos que los tienen de verdad (X e Y no, aunque estén en su lista de objetos clave; Escarlata y Púrpura tampoco tienen el Oval: está en su lista «Event»).</summary>
     private static ObjetivoCien? Amuletos(SaveFile sav)
     {
         ushort[]? ids = sav switch
         {
-            SAV5B2W2 or SAV6AO or SAV7SM or SAV7USUM or SAV8SWSH or SAV8BS or SAV9SV => [632, 631],
-            SAV7b or SAV8LA or SAV9ZA => [632],
+            SAV5B2W2 or SAV6AO or SAV7SM or SAV7USUM or SAV8SWSH or SAV8BS => [632, 631],
+            // Escarlata y Púrpura no tienen Amuleto Oval: el 631 solo está en la lista «Event» de ItemStorage9SV (4-dic-2026, medido en Eden: la bolsa no lo enseña).
+            SAV7b or SAV8LA or SAV9SV or SAV9ZA => [632],
             _ => null,
         };
         if (ids is null)
             return null;
         var nombre = ids.Length == 2 ? T("Amuletos Iris y Oval", "Shiny and Oval Charms") : T("Amuleto Iris", "Shiny Charm");
         return new ObjetivoCien("resto.amuletos", NivelCien.Resto, nombre,
-            T("Los amuletos que el juego da al completar la Pokédex (y, el Oval, por su combate).", "The charms the game gives for completing the Pokédex (and the Oval for its battle)."),
+            ids.Length == 2 ? T("Los amuletos que el juego da al completar la Pokédex (y, el Oval, por su combate).", "The charms the game gives for completing the Pokédex (and the Oval for its battle).")
+                : T("El Amuleto Iris que el juego da al completar la Pokédex.", "The Shiny Charm the game gives for completing the Pokédex."),
             EditorCien.Mochila, EnMochila,
             s =>
             {

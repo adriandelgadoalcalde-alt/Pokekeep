@@ -155,10 +155,13 @@ internal static class DesafiosP
             return P.Marca(id, T(campo.Nombre), c => campo.Leer(c.Sav) != 0, (c, v) => campo.Escribir(c.Sav, v ? 1 : 0), prioridad: k);
         if (campo.Rol == RolCampo.Especie)
             return P.Opcion(id, T(campo.Nombre), c => campo.Leer(c.Sav), (c, v) => campo.Escribir(c.Sav, v), c => [.. Gen1a3.AyudasGen3.Especies(c).Where(e => e.Id <= max)],
-                titulo: T(campo.Nombre), prioridad: k, especie: true);
+                // El selector se titula «Especie», como el resto de selectores con sprite de la app (Hall de la Fama…); la etiqueta del campo sigue diciendo cuál es («Pokémon 1»).
+                titulo: EtiquetasLang.Requerir("SAV_HallOfFame1", "Label_Species"), prioridad: k, especie: true);
         return P.Entero(id, T(campo.Nombre), c => campo.Leer(c.Sav), (c, v) => campo.Escribir(c.Sav, v), campo.Minimo, max, prioridad: k,
             detalle: colina ? c => TiempoDeColina(campo.Leer(c.Sav)) : null,
-            ayuda: colina ? Tx("Desafios.AyudaTiempoColina") : null);
+            ayuda: colina ? Tx("Desafios.AyudaTiempoColina") : null,
+            // La mejor racha de la Torre de Rubí y Zafiro va con su estadística de juego (GAME_STAT_BATTLE_TOWER_BEST_STREAK, la fila 32 de «Registros»), como en SaveCurrentWinStreak.
+            afectaA: inst is Torre3RS && campo.Clave == "mejor_racha" ? _ => [$"registro:{Torre3RS.EstadisticaMejorRacha}"] : null);
     }
 
     /// <summary>Un tiempo de la Colina Entrenador (fotogramas de 1/60 s) como minutos, segundos y centésimas.</summary>

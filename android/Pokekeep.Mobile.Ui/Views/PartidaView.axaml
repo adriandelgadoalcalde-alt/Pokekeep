@@ -18,6 +18,25 @@
         <ItemsControl ItemsSource="{Binding ResultadosBusqueda}"><ItemsControl.ItemTemplate><DataTemplate x:DataType="vm:ResultadoPartida">
           <Button Classes="fila" Command="{Binding Abrir}" AutomationProperties.Name="{Binding Titulo}"><StackPanel><TextBlock Text="{Binding Titulo}" FontWeight="Bold" TextWrapping="Wrap" /><TextBlock Classes="sec" Text="{Binding Descripcion}" TextWrapping="Wrap" /></StackPanel></Button>
         </DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
+        <!-- 1.3.0: el progreso hacia el 100 % a la vista (abre «Hacia el 100 %») y el buscador «¿Dónde se edita…?» -->
+        <Border Name="TarjetaCien" Classes="tarjeta" Padding="14" IsVisible="{Binding HayCien}">
+          <StackPanel Spacing="10">
+            <Button Name="BotonCien" Classes="fila" HorizontalContentAlignment="Stretch" Padding="0" Command="{Binding AbrirCienCommand}" AutomationProperties.Name="{Binding AccesibleCien}" AutomationProperties.HelpText="{DynamicResource Loc.Cien.Portada.Ayuda}">
+              <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                <d:Icono Glifo="Star" Width="24" Height="24" Foreground="{DynamicResource Dorado}" VerticalAlignment="Center" />
+                <StackPanel Grid.Column="1" Spacing="6" VerticalAlignment="Center">
+                  <TextBlock Text="{Binding TextoCien}" FontWeight="Bold" TextWrapping="Wrap" />
+                  <ProgressBar Minimum="0" Maximum="100" Value="{Binding PorcentajeCien}" Height="8" AutomationProperties.AccessibilityView="Raw" />
+                  <TextBlock Classes="sec" Text="{Binding DetalleCien}" TextWrapping="Wrap" />
+                </StackPanel>
+                <d:Icono Grid.Column="2" Glifo="ChevronRight" Width="20" Height="20" VerticalAlignment="Center" />
+              </Grid>
+            </Button>
+          </StackPanel>
+        </Border>
+        <Button Name="BotonDonde" Classes="secundario" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Command="{Binding AbrirDondeSeEdita}" IsVisible="{Binding HaySesion}" MinHeight="48" AutomationProperties.Name="{DynamicResource Loc.Donde.Titulo}" AutomationProperties.HelpText="{DynamicResource Loc.Donde.Ayuda}">
+          <StackPanel Orientation="Horizontal" Spacing="8"><d:Icono Glifo="Search" Width="20" Height="20" /><TextBlock Text="{DynamicResource Loc.Donde.Titulo}" TextWrapping="Wrap" VerticalAlignment="Center" /></StackPanel>
+        </Button>
         <!-- Cambios sin guardar (cabecera de Partida) -->
         <Border Classes="tarjeta-pendiente" Padding="14" IsVisible="{Binding HayCambios}">
           <StackPanel Spacing="10">

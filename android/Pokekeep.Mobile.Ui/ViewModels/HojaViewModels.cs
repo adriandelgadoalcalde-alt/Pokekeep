@@ -23,8 +23,10 @@ public abstract partial class HojaViewModel : ObservableObject
 
 /// <summary>Una opcion de un selector con buscador.</summary>
 public sealed record OpcionSelector(int Id, string Texto, string? Detalle = null, int Especie = 0, int Forma = 0,
-    Func<Avalonia.Media.Imaging.Bitmap?>? ObtenerIcono = null, int Tipo = -1, string? TipoTexto = null)
+    Func<Avalonia.Media.Imaging.Bitmap?>? ObtenerIcono = null, int Tipo = -1, string? TipoTexto = null, string? Claves = null)
 {
+    /// <summary>Palabras que también encuentran la opción aunque no estén en su texto (los sinónimos de «¿Dónde se edita…?»). Con ellas el buscador exige TODAS las palabras escritas, en cualquier orden, sobre texto, detalle y claves.</summary>
+    public bool BuscaPorPalabras => Claves is not null;
     /// <summary>La opcion es un movimiento (u otra cosa con tipo): lleva la etiqueta de color del tipo; el resto del detalle («Legal»...) va a su lado.</summary>
     public bool HayTipo => Tipo >= 0 && !string.IsNullOrEmpty(TipoTexto);
     public string? DetalleSinTipo => !HayTipo ? Detalle : Detalle is null || Detalle == TipoTexto ? null : Detalle.StartsWith(TipoTexto + " · ", StringComparison.Ordinal) ? Detalle[(TipoTexto!.Length + 3)..] : Detalle;
@@ -107,9 +109,16 @@ public sealed partial class SelectorHojaViewModel : HojaViewModel
     private void Filtrar()
     {
         var f = Normalizar(Filtro.Trim());
-        var coinciden = f.Length == 0 ? _opciones : [.. _opciones.Where(o => Normalizar(o.Texto).Contains(f))];
+        var palabras = f.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        bool Coincide(OpcionSelector o)
+        {
+            if (!o.BuscaPorPalabras) return Normalizar(o.Texto).Contains(f);
+            var todo = Normalizar(o.Texto + " " + o.Detalle + " " + o.Claves);
+            return palabras.All(todo.Contains);
+        }
+        var coinciden = f.Length == 0 ? _opciones : [.. _opciones.Where(Coincide)];
         // Primero las que EMPIEZAN por lo escrito: en una lista de 700 objetos es lo que el usuario espera ver arriba.
-        if (f.Length > 0) coinciden = [.. coinciden.OrderBy(o => Normalizar(o.Texto).StartsWith(f) ? 0 : 1)];
+        if (f.Length > 0) coinciden = [.. coinciden.OrderBy(o => Normalizar(o.Texto).StartsWith(o.BuscaPorPalabras && palabras.Length > 0 ? palabras[0] : f) ? 0 : 1)];
         // ListBox virtualiza los controles. No ocultar objetos válidos detrás de un tope arbitrario.
         Visibles = [.. coinciden.Select(o => new FilaSelector(o, o.Id == _elegidaActual))];
         Resumen = coinciden.Count == 0 ? IdiomaInterfaz.T("Selector.SinResultados") : IdiomaInterfaz.P("Selector.Cantidad", coinciden.Count);

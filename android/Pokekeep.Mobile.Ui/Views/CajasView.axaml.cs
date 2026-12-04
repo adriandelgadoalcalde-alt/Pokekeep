@@ -51,6 +51,7 @@ public partial class CajasView : UserControl
     public CajasView()
     {
         InitializeComponent();
+        GestosVista.SetReclama(this, true);   // el carrusel y el arrastre de casillas son de esta pestaña: el detector general de gestos no los toca (solo el borde izquierdo, que es Atrás)
         CapaActual.RenderTransform = _transActual;
         CapaVecina.RenderTransform = _transVecina;
         AddHandler(InputElement.HoldingEvent, AlMantener, RoutingStrategies.Bubble);

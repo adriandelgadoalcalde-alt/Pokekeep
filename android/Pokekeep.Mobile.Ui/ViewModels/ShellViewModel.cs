@@ -91,10 +91,12 @@ public sealed partial class ShellViewModel : ObservableObject, IAnfitrionCajas, 
         PartidaVm = new PartidaViewModel(sesion, MenuPartida, HaySesion ? GuardarCommand : null, HaySesion ? ExportarCopiaCommand : null, AbrirHoja, Informar, () => Documentos, () => Portapapeles, BorradoresSinAplicar, () => Cajas?.DeshacerCommand);
         PartidaVm.AbrirHerramienta = id => { Destino = Destino.Mas; NavegarF10("herramienta=" + id, out _); };
         PartidaVm.CambiarRanura = CambiarRanuraBr;
+        PartidaVm.AbrirDondeSeEdita = HaySesion ? AbrirDondeSeEditaCommand : null;
         if (MochilaVm is not null) MochilaVm.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(MochilaViewModel.HayCambios)) PartidaVm.ActualizarBorradores(); };
         PartidaVm.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(PartidaViewModel.EnEditor)) { OnPropertyChanged(nameof(MostrarCabecera)); OnPropertyChanged(nameof(PartidaEditando)); } };
         MenuMas = ConEntradaBanco(ConEntradasHerramientas(
         [
+            EntradaMenu.Localizada("Menu.Mas.Donde.Titulo", "Menu.Mas.Donde.Descripcion", "Search", "F6", HaySesion ? AbrirDondeSeEditaCommand : null),
             EntradaMenu.Localizada("Menu.Mas.Completar.Titulo", "Menu.Mas.Completar.Descripcion", "Sparkles", "F9", masivas is ICompletarJuego ? AbrirCompletarJuegoCommand : null),
             EntradaMenu.Localizada("Menu.Mas.Masivas.Titulo", "Menu.Mas.Masivas.Descripcion", "Layers", "F9", masivas is not null ? AbrirEdicionMasivaTodoCommand : null),
             EntradaMenu.Localizada("Menu.Mas.Historial.Titulo", "Menu.Mas.Historial.Descripcion", "History", "F6", AbrirHistorialCommand),

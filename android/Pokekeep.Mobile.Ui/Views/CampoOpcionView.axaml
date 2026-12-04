@@ -1,0 +1,30 @@
+<v:CampoBaseView xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="clr-namespace:Pokekeep.Mobile.Ui.Design"
+             xmlns:vm="clr-namespace:Pokekeep.Mobile.Ui.ViewModels"
+             xmlns:v="clr-namespace:Pokekeep.Mobile.Ui.Views"
+             x:Class="Pokekeep.Mobile.Ui.Views.CampoOpcionView"
+             x:DataType="vm:CampoPVm">
+  <!-- Lista: toda la fila abre el selector con buscador. -->
+  <StackPanel>
+    <Button Classes="fila" Command="{Binding ElegirCommand}" IsVisible="{Binding EsEditable}" MinHeight="52" AutomationProperties.Name="{Binding Accesible}" AutomationProperties.HelpText="{Binding Ayuda}">
+      <d:EtiquetaYValor Separacion="0">
+        <StackPanel VerticalAlignment="Center">
+          <TextBlock Classes="sec" Text="{Binding Etiqueta}" />
+          <TextBlock Text="{Binding Valor}" FontWeight="Medium" Foreground="{DynamicResource Dorado}" TextWrapping="Wrap" IsVisible="{Binding ValorLargo}" Margin="0,2,0,0" />
+        </StackPanel>
+        <Grid ColumnDefinitions="Auto,*,Auto" HorizontalAlignment="Stretch">
+          <d:SpritePokemon UnSoloPokemon="True" Width="48" Height="44" Margin="8,0,0,0" VerticalAlignment="Center" IsVisible="{Binding HayEspecieSprite}" Especie="{Binding EspecieSprite}" VersionJuego="{Binding VersionJuego}" Foreground="{DynamicResource TextoSecundario}" />
+          <d:TextoEntero Grid.Column="1" Text="{Binding Valor}" FontWeight="Medium" Foreground="{DynamicResource Dorado}" VerticalAlignment="Center" TextAlignment="Right" TextWrapping="Wrap" MaxWidth="180" Margin="8,0,0,0" IsVisible="{Binding ValorCorto}" />
+          <d:Icono Grid.Column="2" Glifo="ChevronRight" Width="18" Height="18" Margin="6,0,0,0" Foreground="{DynamicResource TextoSecundario}" VerticalAlignment="Center" />
+        </Grid>
+      </d:EtiquetaYValor>
+    </Button>
+    <!-- Fijo: texto normal (un boton desactivado deja el texto casi sin contraste) -->
+    <StackPanel IsVisible="{Binding EsFijo}" Margin="0,6" Spacing="2" AutomationProperties.Name="{Binding Accesible}">
+      <TextBlock Classes="sec" Text="{Binding Etiqueta}" />
+      <TextBlock Text="{Binding Valor}" FontWeight="Medium" TextWrapping="Wrap" />
+      <TextBlock Classes="sec" Text="{Binding Motivo}" />
+    </StackPanel>
+  </StackPanel>
+</v:CampoBaseView>

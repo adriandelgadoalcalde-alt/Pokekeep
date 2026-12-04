@@ -28,9 +28,9 @@ public static partial class CatalogoHerramientas
             Crear: (ctx, volver) => new EdicionLotesViewModel(ctx, volver), ConCampos: true,
             Estados:
             [
-                new EstadoPantalla("con-instrucciones", vm => ((EdicionLotesViewModel)vm).Instrucciones = "=Species=25\n.IsShiny=true"),
-                new EstadoPantalla("ejecutado", vm => { var e = (EdicionLotesViewModel)vm; e.Instrucciones = "=Species=25\n.IsShiny=true"; e.MostrarResultado(IdiomaInterfaz.T("CatalogoHerramientas.ModificadosArchivos")); }),
-                new EstadoPantalla("error", vm => { var e = (EdicionLotesViewModel)vm; e.Instrucciones = "=Species=\n.IsShiny=true"; e.MostrarResultado(PKHeX.Core.MessageStrings.MsgBEFilterEmpty, error: true); }),
+                new EstadoPantalla("con-instrucciones", vm => { var e = (EdicionLotesViewModel)vm; e.Instrucciones = "=Species=25\n.IsShiny=true"; e.ContarSincrono(); }),
+                new EstadoPantalla("ejecutado", vm => { var e = (EdicionLotesViewModel)vm; e.Instrucciones = "=Species=25\n.IsShiny=true"; e.ContarSincrono(); e.MostrarResultado(IdiomaInterfaz.T("CatalogoHerramientas.ModificadosArchivos")); }),
+                new EstadoPantalla("error", vm => { var e = (EdicionLotesViewModel)vm; e.Instrucciones = "=Species=\n.IsShiny=true"; e.ContarSincrono(); e.MostrarResultado(PKHeX.Core.MessageStrings.MsgBEFilterEmpty, error: true); }),
             ]));
     }
 }

@@ -351,6 +351,22 @@ public sealed partial class LibreriaViewModel : ObservableObject
         new FichaLibreriaHojaViewModel(fila, _catalogo, _anfitrion, Sesion, DestinoEvento).AnadirCommand.Execute(null);
     }
 
+    /// <summary>Pulsación larga sobre una fila (1.3.0): el menú de acciones de esa entrada, con los mismos motivos que la ficha cuando no se puede añadir.</summary>
+    [RelayCommand]
+    public void AbrirAcciones(FilaLibreria? fila)
+    {
+        if (fila is null || _anfitrion is null) return;
+        var motivo = fila.Entrada.Ofrecible ? null : fila.Motivo ?? IdiomaInterfaz.T("Libreria.Acciones.NoOfrecible");
+        _anfitrion.AbrirHoja(new MenuHojaViewModel(fila.Titulo,
+        [
+            new SeccionHoja(null,
+            [
+                new(IdiomaInterfaz.T("Libreria.Acciones.Ficha"), IdiomaInterfaz.T("Libreria.Acciones.FichaAyuda"), "ScrollText", () => AbrirFicha(fila)),
+                new(IdiomaInterfaz.T("Libreria.Acciones.Anadir"), IdiomaInterfaz.T("Libreria.Acciones.AnadirAyuda"), "Plus", () => AnadirRapido(fila), Motivo: motivo),
+            ]),
+        ], subtitulo: fila.Detalle));
+    }
+
     [RelayCommand]
     public void AbrirFicha(FilaLibreria? fila)
     {

@@ -89,6 +89,7 @@ public sealed partial class PartidaViewModel : ObservableObject
 
     public void ActualizarIdioma()
     {
+        NotificarCien();
         if (_sesion is not null)
         {
             ActualizarEntradas(Editores, Construir(_sesion));
@@ -115,6 +116,28 @@ public sealed partial class PartidaViewModel : ObservableObject
                 if (antes != i) destino.Move(antes, i);
             }
         }
+    }
+
+    // ---- «Hacia el 100 %» a la vista en la portada de Partida (1.3.0) ----
+    private Buscador.ResumenCien? _cien;
+    private bool _cienSucio = true;
+    /// <summary>Lo que lleva la partida hacia el 100 %; se mide al pedirlo y otra vez tras cualquier cambio. Null si el juego no tiene objetivos.</summary>
+    public Buscador.ResumenCien? Cien
+    {
+        get { if (_cienSucio) { _cien = _sesion is null ? null : Buscador.ResumenCien.De(_sesion.Guardado); _cienSucio = false; } return _cien; }
+    }
+    public bool HayCien => Cien is not null;
+    public int PorcentajeCien => Cien?.Porcentaje ?? 0;
+    public string TextoCien => Cien is { } c ? IdiomaInterfaz.F("Cien.Portada.Titulo", c.Porcentaje) : string.Empty;
+    public string DetalleCien => Cien is not { } c ? string.Empty : c.Completo ? IdiomaInterfaz.T("Cien.Portada.Completo") : IdiomaInterfaz.F("Cien.Portada.Detalle", c.Cumplidos, c.Total, c.Faltan);
+    public string AccesibleCien => Cien is null ? string.Empty : $"{TextoCien}. {DetalleCien}";
+    [RelayCommand] private void AbrirCien() => AbrirEditor("cien");
+    /// <summary>«¿Dónde se edita…?»: lo pone la Shell (abre la hoja del buscador).</summary>
+    public ICommand? AbrirDondeSeEdita { get; set; }
+    private void NotificarCien()
+    {
+        OnPropertyChanged(nameof(Cien)); OnPropertyChanged(nameof(HayCien)); OnPropertyChanged(nameof(PorcentajeCien));
+        OnPropertyChanged(nameof(TextoCien)); OnPropertyChanged(nameof(DetalleCien)); OnPropertyChanged(nameof(AccesibleCien));
     }
 
     public IReadOnlyList<EntradaMenu> AccionesArchivo { get; }
@@ -147,7 +170,7 @@ public sealed partial class PartidaViewModel : ObservableObject
     public bool EnEventos => Eventos is not null;
     public bool EnEditorDeCampos => Editor is not null;
     public bool EnRegalos => Regalos is not null;
-    partial void OnEditorChanged(EditorPartidaViewModel? value) => NotificarPantalla();
+    partial void OnEditorChanged(EditorPartidaViewModel? value) { NotificarPantalla(); if (value is null) { _cienSucio = true; NotificarCien(); } }
     partial void OnRegalosChanged(RegalosViewModel? value) => NotificarPantalla();
     partial void OnEventosChanged(EventosViewModel? value) => NotificarPantalla();
     private void NotificarPantalla() { OnPropertyChanged(nameof(EnMenu)); OnPropertyChanged(nameof(EnEditor)); OnPropertyChanged(nameof(EnEditorDeCampos)); OnPropertyChanged(nameof(EnRegalos)); OnPropertyChanged(nameof(EnEventos)); OnPropertyChanged(nameof(EnGoPark)); OnPropertyChanged(nameof(EnImagenes)); }
@@ -156,6 +179,7 @@ public sealed partial class PartidaViewModel : ObservableObject
     {
         Avalonia.Threading.Dispatcher.UIThread.Post(() =>
         {
+            _cienSucio = true; NotificarCien();
             OnPropertyChanged(nameof(Cambios)); OnPropertyChanged(nameof(HayCambios)); OnPropertyChanged(nameof(NoHayCambios)); OnPropertyChanged(nameof(TextoCambios));
         });
     }

@@ -78,6 +78,7 @@
             <Border Classes="tarjeta" Padding="10" AutomationProperties.Name="{Binding Accesible}">
               <Grid ColumnDefinitions="Auto,*,Auto">
                 <Button Grid.ColumnSpan="2" Classes="fila" Padding="0" HorizontalContentAlignment="Stretch" Command="{Binding $parent[ListBox].((vm:LibreriaViewModel)DataContext).AbrirFichaCommand}" CommandParameter="{Binding}"
+                        d:GestosVista.PulsacionLarga="{Binding $parent[ListBox].((vm:LibreriaViewModel)DataContext).AbrirAccionesCommand}" d:GestosVista.ParametroPulsacionLarga="{Binding}"
                         AutomationProperties.Name="{Binding Accesible}" AutomationProperties.HelpText="{DynamicResource Loc.Libreria.Vista.10}" Background="Transparent" />
                 <Border Width="64" Height="64" Classes="casilla ocupada" Margin="0,0,12,0" Classes.atenuada="{Binding Atenuada}" IsHitTestVisible="False">
                   <d:SpritePokemon Margin="3" Especie="{Binding Entrada.Especie}" Forma="{Binding FormaSprite}" ArgumentoForma="{Binding ArgumentoForma}" VersionJuego="{Binding VersionJuego}" Genero="{Binding Entrada.Genero}" Brillante="{Binding Entrada.Brillante}" Contexto="{Binding Contexto}" Modo="{Binding Modo}" Foreground="{DynamicResource TextoSecundario}" />

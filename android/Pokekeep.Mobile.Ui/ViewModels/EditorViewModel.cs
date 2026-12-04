@@ -76,6 +76,8 @@ public sealed partial class EditorViewModel : ObservableObject, IAnfitrionEditor
     public int VersionJuego => (int)Design.Sprites.VersionDe(_sesion.Guardado);
     public Pokekeep.Sprites.ModoSprites Modo => _sesion.ModoSprites;
     public int Caja { get; }
+    /// <summary>La casilla del guardado que se está editando (para pasar al Pokémon vecino con el gesto de los lados).</summary>
+    public CasillaRef Casilla => _casilla;
     public bool PuedeAplicar { get; }
     public bool SoloLectura => !PuedeAplicar;
     public string TextoSoloLectura => IdiomaInterfaz.T("Editor.CasillaSoloLecturaCambios");

@@ -1,0 +1,18 @@
+<v:CampoBaseView xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="clr-namespace:Pokekeep.Mobile.Ui.Design"
+             xmlns:vm="clr-namespace:Pokekeep.Mobile.Ui.ViewModels"
+             xmlns:v="clr-namespace:Pokekeep.Mobile.Ui.Views"
+             x:Class="Pokekeep.Mobile.Ui.Views.CampoTextoView"
+             x:DataType="vm:CampoPVm">
+  <!-- Texto y fechas: etiqueta y campo en dos lineas. -->
+  <StackPanel Spacing="4" Margin="0,4">
+    <TextBlock Classes="etiqueta" Text="{Binding Etiqueta}" TextWrapping="Wrap" />
+    <TextBox Name="CajaLinea" Classes="campo" Text="{Binding Valor}" IsEnabled="{Binding EsEditable}" MaxLength="{Binding Longitud}" PlaceholderText="{Binding Marcador}" LostFocus="AlPerderFoco" IsVisible="{Binding EsTextoLinea}"
+             AutomationProperties.Name="{Binding Etiqueta}" AutomationProperties.HelpText="{Binding Ayuda}" />
+    <TextBox Name="CajaVarias" Classes="campo" Text="{Binding Valor}" IsEnabled="{Binding EsEditable}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="96" LostFocus="AlPerderFoco" IsVisible="{Binding EsTextoVarias}"
+             AutomationProperties.Name="{Binding Etiqueta}" AutomationProperties.HelpText="{Binding Ayuda}" />
+    <TextBlock Classes="sec" Text="{Binding Detalle}" IsVisible="{Binding HayDetalle}" />
+    <TextBlock Classes="sec" Text="{Binding Motivo}" IsVisible="{Binding EsFijo}" />
+  </StackPanel>
+</v:CampoBaseView>

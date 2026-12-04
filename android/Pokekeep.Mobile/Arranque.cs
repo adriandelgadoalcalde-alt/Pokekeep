@@ -193,6 +193,7 @@ internal static class Arranque
                 var gritos = new GritosAndroid();
                 var gritosIncluidos = GritosAndroid.CrearPaquete(contexto);   // X11: los gritos que trae el APK (null si se compiló sin ellos)
                 Pokekeep.Mobile.Ui.Design.Haptica.Proveedor = new VibracionAndroid();   // X10: toque háptico al levantar un Pokémon
+                Pokekeep.Mobile.Ui.Design.Haptica.Activa = new Pokekeep.Mobile.Ui.Ajustes.PreferenciasGestos(privada).LeerHaptica();   // 1.3.0: «Respuesta háptica» de Ajustes › Gestos
                 var compartidor = new CompartirAndroid(contexto);   // «Compartir» por la hoja del sistema (bloque 10-9); limpia lo que quedó de envíos anteriores
                 try { Pokekeep.Mobile.Ui.Cajas.ModeloCompartir.LimpiarCaducados(CompartirAndroid.RutaCarpeta(contexto)); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
                 var acercaDe = AcercaDeAndroid.Crear(contexto, almacenDatos);

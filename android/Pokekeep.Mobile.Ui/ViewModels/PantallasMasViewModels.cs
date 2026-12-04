@@ -224,6 +224,17 @@ public sealed partial class AjustesViewModel : PantallaMasViewModel
         try { new Ajustes.PreferenciasArrastre(_carpetaPreferencias).Guardar(value); }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { _informar(Localizacion.IdiomaInterfaz.T("Cajas.NoGuardarArrastre"), "aviso", "CircleAlert"); }
     }
+    /// <summary>«Respuesta háptica» (1.3.0): una vibración corta al completar un gesto. Se guarda en <c>gestos.json</c> y vale al momento.</summary>
+    [CommunityToolkit.Mvvm.ComponentModel.ObservableProperty] private bool _hapticaActiva = Design.Haptica.Activa;
+    public string TextoHaptica => Localizacion.IdiomaInterfaz.T(HapticaActiva ? "Comun.Si" : "Comun.No");
+    partial void OnHapticaActivaChanged(bool value)
+    {
+        OnPropertyChanged(nameof(TextoHaptica));
+        Design.Haptica.Activa = value;
+        if (_carpetaPreferencias is null) return;
+        try { new Ajustes.PreferenciasGestos(_carpetaPreferencias).GuardarHaptica(value); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { _informar(Localizacion.IdiomaInterfaz.T("Cajas.NoGuardarArrastre"), "aviso", "CircleAlert"); }
+    }
     private readonly Action<HojaViewModel> _abrirHoja;
     private readonly Action<string, string, string> _informar;
 
@@ -305,6 +316,7 @@ public sealed partial class AjustesViewModel : PantallaMasViewModel
     public override void ActualizarIdioma()
     {
         base.ActualizarIdioma(); OnPropertyChanged(nameof(Subtitulo)); OnPropertyChanged(nameof(Pronto));
+        OnPropertyChanged(nameof(TextoHaptica)); OnPropertyChanged(nameof(TextoCentrarArrastre));   // «Sí»/«No» de los interruptores de Pokekeep
         foreach (var fila in Filas) fila.ActualizarIdioma();
         foreach (var grupo in GruposPkhex) grupo.ActualizarIdioma();
         OnFiltroChanged(Filtro); // conserva el texto escrito y vuelve a buscar en los nombres actuales

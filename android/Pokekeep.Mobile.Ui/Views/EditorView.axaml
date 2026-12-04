@@ -124,12 +124,12 @@
           </Button>
           <Button Grid.Column="1" Classes="icono" Command="{Binding MenuCommand}" AutomationProperties.Name="{DynamicResource Loc.Cajas.Opciones}" AutomationProperties.HelpText="{DynamicResource Loc.Editor.ImportarExportarLegalidadModo}"><d:Icono Glifo="EllipsisVertical" Width="22" Height="22" /></Button>
         </Grid>
-        <StackPanel Spacing="2">
+        <StackPanel Spacing="2" d:GestosVista.EsCabeceraDePokemon="True">
           <TextBlock Classes="titulo" Text="{DynamicResource Loc.Editor.EditarPokemon}" />
           <TextBlock Classes="sec" Text="{DynamicResource Loc.Editor.EditorCompletoDentroPokekeep}" />
         </StackPanel>
 
-        <Grid ColumnDefinitions="Auto,*">
+        <Grid ColumnDefinitions="Auto,*" d:GestosVista.EsCabeceraDePokemon="True">
           <d:SpritePokemon UnSoloPokemon="True" Grande="True" Width="88" Height="88" Margin="0,0,16,0" Contexto="{Binding Contexto}" Especie="{Binding Especie}" Forma="{Binding Forma}" ArgumentoForma="{Binding ArgumentoForma}" VersionJuego="{Binding VersionJuego}" Modo="{Binding Modo}" Genero="{Binding Genero}" Brillante="{Binding Brillante}" Huevo="{Binding Huevo}" Foreground="{DynamicResource TextoSecundario}" />
           <StackPanel Grid.Column="1" Spacing="6" VerticalAlignment="Center">
             <TextBlock Classes="titulo2" Text="{Binding NombreEspecie}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" />

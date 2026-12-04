@@ -134,6 +134,20 @@ public sealed partial class EdicionLotesViewModel : HerramientaViewModel
         catch (OperationCanceledException) { }
     }
 
+    /// <summary>
+    /// El mismo conteo en el hilo de la interfaz, para los estados de pantalla de las pruebas (como <c>InformeViewModel.GenerarSincrono</c>): cancela el conteo
+    /// en segundo plano pendiente y deja «Coincidencias» puesto antes de medir. Sin esto, la pantalla «con-instrucciones» salía con o sin el contador según
+    /// llegara a tiempo el conteo de 250 ms (pasada completa de la 1.3.0: claro sin él, oscuro con «Coincidencias: 1 / 525»).
+    /// </summary>
+    public void ContarSincrono()
+    {
+        _conteo?.Cancel();
+        ++_generacion;
+        if (Sesion is null) { Coincidencias = string.Format(ModeloLotes.FormatoCoincidencias, 0, 0); return; }
+        var datos = Datos; var sav = Sesion.Guardado;
+        if (ModeloLotes.Coincidencias(datos, sav, Instrucciones, CancellationToken.None, ModeloLotes.Protegidas(datos, sav)) is { } r) Coincidencias = r;
+    }
+
     // ------------------------------------------------------------------------------------------------- constructor de líneas
     public IReadOnlyList<string> Formatos => ModeloLotes.Formatos;
     [ObservableProperty] private int _formato;

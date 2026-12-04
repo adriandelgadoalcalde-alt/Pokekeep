@@ -161,6 +161,8 @@ public sealed partial class FilaObjetoVm : ObservableObject
 
     [RelayCommand] private void Cambiar() => _vm.ElegirObjeto(this);
     [RelayCommand] private void Quitar() => _vm.QuitarFila(this);
+    /// <summary>Pulsación larga sobre la fila (1.3.0): el menú de acciones del objeto.</summary>
+    [RelayCommand] private void AbrirAcciones() => _vm.AbrirAccionesDeFila(this);
 }
 
 /// <summary>
@@ -346,6 +348,22 @@ public sealed partial class MochilaViewModel : ObservableObject
             Modelo.PonerObjeto(a.Bolsillo, fila.Fila, o.Id);
             Rellenar();
         }, actualizarOpciones: () => OpcionesDe(a.Bolsillo, fila.Objeto), tituloActual: () => IdiomaInterfaz.F("Mochila.SelectorObjeto", a.Titulo), marcadorActual: () => IdiomaInterfaz.T("Mochila.Buscar")));
+    }
+
+    /// <summary>El menú de la pulsación larga sobre un objeto de la mochila: cambiarlo, ponerlo al máximo o quitarlo (lo mismo que los botones de la fila, en un solo sitio).</summary>
+    internal void AbrirAccionesDeFila(FilaObjetoVm fila)
+    {
+        if (Actual is null) return;
+        var hayObjeto = fila.Objeto != 0;
+        _abrirHoja(new MenuHojaViewModel(fila.Nombre,
+        [
+            new SeccionHoja(null,
+            [
+                new(IdiomaInterfaz.T("Mochila.Fila.Cambiar"), IdiomaInterfaz.T("Mochila.Fila.CambiarAyuda"), "ArrowLeftRight", () => ElegirObjeto(fila)),
+                new(IdiomaInterfaz.T("Mochila.Fila.Maximo"), IdiomaInterfaz.F("Mochila.Fila.MaximoAyuda", fila.Maximo), "ChevronsUp", () => fila.Cantidad = fila.Maximo.ToString(System.Globalization.CultureInfo.InvariantCulture), Motivo: hayObjeto ? null : IdiomaInterfaz.T("Mochila.Fila.SinObjeto")),
+                new(IdiomaInterfaz.T("Mochila.Quitar"), IdiomaInterfaz.T("Mochila.QuitarAyuda"), "Trash2", () => QuitarFila(fila), Destructiva: true, Motivo: hayObjeto ? null : IdiomaInterfaz.T("Mochila.Fila.SinObjeto")),
+            ]),
+        ], subtitulo: fila.TextoMaximo));
     }
 
     internal void QuitarFila(FilaObjetoVm fila)

@@ -295,6 +295,10 @@ public static partial class CatalogoCien
     /// <summary>Medallas de gimnasio de los juegos que las guardan como bits (Gen 1-6 y Espada y Escudo).</summary>
     private static ObjetivoCien? Medallas(SaveFile sav)
     {
+        // Espada y Escudo guardan el NÚMERO de medallas (0 a 8) en un byte (Misc8.Badges, «Data[0x00]»), no una máscara de bits: antes se trataba como máscara y «Cumplir» escribía 255 (4-dic-2026).
+        if (sav is SAV8SWSH)
+            return new ObjetivoCien("resto.medallas", NivelCien.Resto, T("Medallas de gimnasio", "Gym badges"), T("Las 8 medallas (el juego guarda cuántas tienes, de 0 a 8).", "All 8 badges (the game stores how many you have, from 0 to 8)."),
+                EditorCien.Entrenador, EnEntrenador, s => new(Math.Clamp(((SAV8SWSH)s).Badges, 0, 8), 8), s => ((SAV8SWSH)s).Badges = 8);
         (Func<SaveFile, long> leer, Action<SaveFile> poner, int total)? m = sav switch
         {
             SAV1 => (s => ((SAV1)s).Badges, s => ((SAV1)s).Badges = 0xFF, 8),
@@ -304,7 +308,6 @@ public static partial class CatalogoCien
             SAV4 => (s => ((SAV4)s).Badges, s => ((SAV4)s).Badges = 0xFF, 8),
             SAV5 => (s => ((SAV5)s).Misc.Badges, s => ((SAV5)s).Misc.Badges = 0xFF, 8),
             SAV6 => (s => ((SAV6)s).Badges, s => ((SAV6)s).Badges = 0xFF, 8),
-            SAV8SWSH => (s => ((SAV8SWSH)s).Badges, s => ((SAV8SWSH)s).Badges = 0xFF, 8),
             _ => null,
         };
         if (m is not { } x)
@@ -319,13 +322,26 @@ public static partial class CatalogoCien
     /// Una instalación de combate (o el Pokéathlon, o Pokéwood) al máximo: cumplido si su «Máximo» ya no cambiaría nada. Se mide sobre una copia de la partida: cuenta los modos que
     /// quedan igual tras «Máximo», así la regla es la misma que aplica el editor de desafíos (topes del juego, coherencia de récords, banderas).
     /// </summary>
+    /// <summary>
+    /// Una copia de la partida que deja la original tal cual. <c>SaveFile.Clone()</c> pasa por <c>GetFinalData</c>, y en Gen 3 eso recalcula las sumas y vuelca los sectores
+    /// sobre la partida ORIGINAL (<c>SAV3.SetChecksums</c>, <c>WriteSectors</c>): medir dejaba cambiada la partida abierta fuera del historial. Las dos rutinas solo escriben en
+    /// <c>Data</c>, así que basta con devolverle sus bytes.
+    /// </summary>
+    internal static SaveFile CopiaSinTocar(SaveFile s)
+    {
+        var antes = s.Data.ToArray();
+        var copia = s.Clone();
+        antes.CopyTo(s.Data);
+        return copia;
+    }
+
     public static ObjetivoCien InstalacionAlMaximo(InstalacionDesafio inst)
         => new("resto.desafio." + inst.Clave, NivelCien.Resto, T($"{inst.Nombre.Es} al máximo", $"{inst.Nombre.En} maxed out"),
             T("Rachas, récords y contadores al tope del juego, con lo que el juego recalcula.", "Streaks, records and counters at the game's cap, with what the game recalculates."),
             EditorCien.Desafios, EnDesafios,
             s =>
             {
-                var copia = s.Clone();
+                var copia = CopiaSinTocar(s);
                 inst.MaximoTodo(copia);
                 var modos = inst.Modos(s);
                 var iguales = modos.Count(m => inst.Leer(s, m).Valores.Select(v => v.Valor).SequenceEqual(inst.Leer(copia, inst.Modo(copia, m.Clave)).Valores.Select(v => v.Valor)));

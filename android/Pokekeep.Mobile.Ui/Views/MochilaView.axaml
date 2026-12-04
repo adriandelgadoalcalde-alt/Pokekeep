@@ -55,7 +55,7 @@
 
         <!-- Un objeto -->
         <DataTemplate x:DataType="vm:FilaObjetoVm">
-          <Border Classes="tarjeta" Padding="10,6">
+          <Border Classes="tarjeta" Padding="10,6" d:GestosVista.PulsacionLarga="{Binding AbrirAccionesCommand}">
             <StackPanel Spacing="4">
               <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="8" MinHeight="56">
                 <Panel Width="36" Height="36" VerticalAlignment="Center">

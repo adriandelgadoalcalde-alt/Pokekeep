@@ -1,0 +1,25 @@
+<v:CampoBaseView xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="clr-namespace:Pokekeep.Mobile.Ui.Design"
+             xmlns:vm="clr-namespace:Pokekeep.Mobile.Ui.ViewModels"
+             xmlns:v="clr-namespace:Pokekeep.Mobile.Ui.Views"
+             x:Class="Pokekeep.Mobile.Ui.Views.CampoArchivoView"
+             x:DataType="vm:CampoPVm">
+  <!-- Archivo: importar (queda pendiente hasta aplicar) y, si se puede, exportar. -->
+  <StackPanel Spacing="6" Margin="0,4">
+    <TextBlock Text="{Binding Etiqueta}" TextWrapping="Wrap" />
+    <TextBlock Classes="sec" Text="{Binding ResumenArchivo}" TextWrapping="Wrap" />
+    <TextBlock Classes="sec" Text="{Binding Detalle}" TextWrapping="Wrap" IsVisible="{Binding HayDetalle}" />
+    <TextBlock Classes="sec" Text="{Binding Motivo}" IsVisible="{Binding EsFijo}" />
+    <TextBlock Classes="sec" Text="{Binding Detalle}" IsVisible="{Binding HayDetalle}" TextWrapping="Wrap" />
+    <WrapPanel>
+      <Button Classes="chip" Command="{Binding ImportarCommand}" IsEnabled="{Binding EsEditable}" IsVisible="{Binding PuedeImportar}" MinHeight="48" Margin="0,0,8,0" AutomationProperties.Name="{Binding TextoImportar}" AutomationProperties.HelpText="{Binding Ayuda}"><TextBlock Text="{Binding TextoImportar}" /></Button>
+      <Button Classes="chip" Command="{Binding QuitarCommand}" IsVisible="{Binding HayArchivoElegido}" MinHeight="48" Margin="0,0,8,0" AutomationProperties.Name="{DynamicResource Loc.Form.Vista.CampoPView.2}"><TextBlock Text="{DynamicResource Loc.Form.Vista.CampoPView.3}" /></Button>
+      <Button Classes="chip" Command="{Binding ExportarCommand}" IsVisible="{Binding PuedeExportar}" MinHeight="48" AutomationProperties.Name="{DynamicResource Loc.Form.Vista.CampoPView.4}" AutomationProperties.HelpText="{DynamicResource Loc.Form.Vista.CampoPView.5}"><TextBlock Text="{DynamicResource Loc.Form.Vista.CampoPView.6}" /></Button>
+    </WrapPanel>
+    <!-- Vista previa de la imagen del campo (skin del C-Gear): lo elegido o, si no hay nada, lo que hay en la partida -->
+    <Border IsVisible="{Binding HayVista}" HorizontalAlignment="Left" BorderThickness="1" BorderBrush="{DynamicResource Separacion}" CornerRadius="8" ClipToBounds="True" AutomationProperties.Name="{DynamicResource Loc.Form.Vista.CampoPView.7}" AutomationProperties.HelpText="{DynamicResource Loc.Form.Vista.CampoPView.8}">
+      <Image Source="{Binding Vista}" Width="256" Height="192" Stretch="Uniform" AutomationProperties.AccessibilityView="Raw" />
+    </Border>
+  </StackPanel>
+</v:CampoBaseView>

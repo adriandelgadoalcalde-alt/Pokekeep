@@ -1,0 +1,13 @@
+<v:CampoBaseView xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="clr-namespace:Pokekeep.Mobile.Ui.Design"
+             xmlns:vm="clr-namespace:Pokekeep.Mobile.Ui.ViewModels"
+             xmlns:v="clr-namespace:Pokekeep.Mobile.Ui.Views"
+             x:Class="Pokekeep.Mobile.Ui.Views.CampoInfoView"
+             x:DataType="vm:CampoPVm">
+  <!-- Solo lectura. -->
+  <d:EtiquetaYValor MinHeight="44" AutomationProperties.Name="{Binding Accesible}">
+    <TextBlock Classes="sec" Text="{Binding Etiqueta}" VerticalAlignment="Center" />
+    <TextBlock Text="{Binding Valor}" FontWeight="Medium" VerticalAlignment="Center" TextAlignment="Right" TextWrapping="Wrap" MaxWidth="220" />
+  </d:EtiquetaYValor>
+</v:CampoBaseView>

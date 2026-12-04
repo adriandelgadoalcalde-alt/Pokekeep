@@ -128,5 +128,7 @@ public interface IVibracion
 public static class Haptica
 {
     public static IVibracion? Proveedor { get; set; }
-    public static void PulsoCorto() { try { Proveedor?.PulsoCorto(); } catch (Exception) { /* la vibracion nunca debe romper el gesto */ } }
+    /// <summary>Ajuste «Respuesta háptica» (1.3.0, Ajustes › Gestos): apagado, ningún gesto ni el levantar un Pokémon hace vibrar el aparato. Encendido por defecto.</summary>
+    public static bool Activa { get; set; } = true;
+    public static void PulsoCorto() { if (!Activa) return; try { Proveedor?.PulsoCorto(); } catch (Exception) { /* la vibracion nunca debe romper el gesto */ } }
 }

@@ -46,13 +46,21 @@ public static class PokedexCien
             var dentro = sav.Personal[s] switch
             {
                 PersonalInfo8SWSH p8 => p8.IsInDex,
-                PersonalInfo9SV p9 => p9.IsInDex,
+                PersonalInfo9SV p9 => p9.IsInDex && EspecieAdmitidaSV(sav, s),
                 _ => sav.Personal.IsSpeciesInGame(s),
             };
             if (dentro)
                 yield return s;
         }
     }
+
+    /// <summary>
+    /// Escarlata y Púrpura, partida sin bloques de DLC (revisión 0): medido en Eden el 4-dic-2026 con la partida de RoC's PC completada por Pokekeep, el juego la convierte al formato con DLC y de las 648
+    /// especies que Pokekeep había marcado solo descarta una, Bulbasaur (n.º 1; las otras 157 del grupo de Arándano y las 93 de Noroteo se conservan). Esa especie no se pide ni se escribe en esa revisión.
+    /// Con la revisión 1 o 2 no se ha medido nada parecido (NOT_OBSERVED): se piden todas.
+    /// </summary>
+    private static bool EspecieAdmitidaSV(SaveFile sav, ushort especie)
+        => !(sav is SAV9SV { SaveRevision: 0 } && especie == (ushort)Species.Bulbasaur);
 
     public static long Capturados(SaveFile sav, IEnumerable<ushort> especies) => especies.Count(sav.GetCaught);
 
@@ -94,7 +102,14 @@ public static class PokedexCien
             case SAV7b s7b: s7b.Zukan.CompleteDex(false); break;
             case SAV8SWSH swsh: swsh.Zukan.CompleteDex(false); break;
             case SAV8BS bs: bs.Zukan.CompleteDex(false); break;
-            case SAV9SV sv: sv.Zukan.CompleteDex(false); break;
+            case SAV9SV sv:
+                // Como CompleteDex de PKHeX, pero solo con las especies que admite la revisión de la partida: las de un DLC que la partida no tiene el juego las descarta al guardar.
+                for (ushort s = 1; s <= sv.MaxSpeciesID; s++)
+                {
+                    if (sv.Personal.IsSpeciesInGame(s) && EspecieAdmitidaSV(sv, s))
+                        sv.Zukan.SetDexEntryAll(s, false);
+                }
+                break;
             case SAV9ZA za: za.Zukan.CompleteDex(false); break;
             default: throw new NotSupportedException($"Pokédex de {sav.GetType().Name}: solo en su editor.");
         }

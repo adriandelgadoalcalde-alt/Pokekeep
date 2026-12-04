@@ -1,0 +1,17 @@
+<v:CampoBaseView xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="clr-namespace:Pokekeep.Mobile.Ui.Design"
+             xmlns:vm="clr-namespace:Pokekeep.Mobile.Ui.ViewModels"
+             xmlns:v="clr-namespace:Pokekeep.Mobile.Ui.Views"
+             x:Class="Pokekeep.Mobile.Ui.Views.CampoMarcaView"
+             x:DataType="vm:CampoPVm">
+  <!-- Interruptor. -->
+  <d:EtiquetaYValor MinHeight="52">
+    <StackPanel VerticalAlignment="Center">
+      <TextBlock Text="{Binding Etiqueta}" TextWrapping="Wrap" />
+      <TextBlock Classes="sec" Text="{Binding Detalle}" IsVisible="{Binding HayDetalle}" />
+      <TextBlock Classes="sec" Text="{Binding Motivo}" IsVisible="{Binding EsFijo}" />
+    </StackPanel>
+    <ToggleButton Classes="chip" IsChecked="{Binding Marcado, Mode=TwoWay}" HorizontalAlignment="Left" IsEnabled="{Binding EsEditable}" MinWidth="64" MinHeight="48" Content="{Binding TextoMarca}" AutomationProperties.Name="{Binding Accesible}" AutomationProperties.HelpText="{Binding Ayuda}" />
+  </d:EtiquetaYValor>
+</v:CampoBaseView>

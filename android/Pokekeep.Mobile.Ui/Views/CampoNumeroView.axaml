@@ -1,0 +1,22 @@
+<v:CampoBaseView xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="clr-namespace:Pokekeep.Mobile.Ui.Design"
+             xmlns:vm="clr-namespace:Pokekeep.Mobile.Ui.ViewModels"
+             xmlns:v="clr-namespace:Pokekeep.Mobile.Ui.Views"
+             x:Class="Pokekeep.Mobile.Ui.Views.CampoNumeroView"
+             x:DataType="vm:CampoPVm">
+  <!-- Numeros: etiqueta a la izquierda, campo a la derecha (una pieza por tipo de campo: solo se construye la que el campo usa). -->
+  <d:EtiquetaYValor MinHeight="52">
+    <StackPanel VerticalAlignment="Center">
+      <TextBlock Text="{Binding Etiqueta}" TextWrapping="Wrap" />
+      <TextBlock Classes="sec" Text="{Binding Detalle}" IsVisible="{Binding HayDetalle}" />
+      <TextBlock Classes="sec" Text="{Binding Motivo}" IsVisible="{Binding EsFijo}" />
+    </StackPanel>
+    <Panel HorizontalAlignment="Left">
+      <TextBox Name="CajaEntera" Classes="campo numero" Width="132" Text="{Binding Valor}" IsEnabled="{Binding EsEditable}" MaxLength="{Binding Longitud}" LostFocus="AlPerderFoco"
+               IsVisible="{Binding EsEnteroSinSigno}" TextInputOptions.ContentType="Digits" AutomationProperties.Name="{Binding Etiqueta}" AutomationProperties.HelpText="{Binding Ayuda}" />
+      <TextBox Name="CajaLibre" Classes="campo numero" Width="132" Text="{Binding Valor}" IsEnabled="{Binding EsEditable}" LostFocus="AlPerderFoco"
+               IsVisible="{Binding EsNumeroLibre}" TextInputOptions.ContentType="Number" AutomationProperties.Name="{Binding Etiqueta}" AutomationProperties.HelpText="{Binding Ayuda}" />
+    </Panel>
+  </d:EtiquetaYValor>
+</v:CampoBaseView>
