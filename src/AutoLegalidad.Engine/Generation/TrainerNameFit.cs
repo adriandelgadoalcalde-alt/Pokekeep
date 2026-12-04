@@ -84,9 +84,11 @@ public static class TrainerNameFit
         // Solo un RECORTE real: el nombre del candidato es un prefijo estricto del nombre del jugador (el Core corta a la longitud del formato). Un nombre distinto que fija el propio encuentro (p. ej. el «????» del Bosque Entree) no es un recorte.
         if (player.Length == 0 || name.Length == 0 || name.Length >= player.Length || !player.StartsWith(name, StringComparison.Ordinal)) return false;
         if (string.Equals(name, original.OriginalTrainerName, StringComparison.Ordinal) && original.OriginalTrainerName.Length != 0) return false;   // identidad del usuario conservada
-        if (candidate.TID16 != dest.Trainer.TID16) return false;
+        // 1.3.1: el ID puede ser el de la partida o el de «tu otro cartucho» de la edición de origen (OtherCartridge).
+        var other = OtherCartridge.Id32(dest.Trainer.ID32, candidate.Version);
         var storesSid = candidate.Format > 3 && !(candidate.VC && candidate.Format >= 7);
-        return !storesSid || candidate.SID16 == dest.Trainer.SID16;
+        if (candidate.TID16 == dest.Trainer.TID16 && (!storesSid || candidate.SID16 == dest.Trainer.SID16)) return true;
+        return candidate.ID32 == other && OtherCartridge.Applies(candidate.Version, candidate.Version.Generation, dest);
     }
 
     /// <summary>Atajo con el destino: usa el nombre y el idioma de la partida.</summary>

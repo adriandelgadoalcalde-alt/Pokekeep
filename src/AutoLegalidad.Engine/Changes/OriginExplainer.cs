@@ -24,7 +24,15 @@ public static class OriginExplainer
                 $"Entrenador original conservado: «{original.OriginalTrainerName}». El Pokémon ya era de otro entrenador y su origen lo exige; no se ha pasado a tu entrenador.");
             return;
         }
-        if (origin.OwnerIsPlayer && origin.Rank == OriginRank.SameGame)
+        if (origin.OwnerIsPlayer && origin.OtherCartridge)
+        {
+            // 1.3.1 (OtherCartridge): nació en otra edición; lleva tu nombre con el ID fijo de ese cartucho, porque el mismo ID en dos ediciones de una generación es imposible.
+            var from = origin.EncounterVersion == GameVersion.GO ? "Pokémon GO" : GameName(OtherCartridge.Concrete(origin.EncounterVersion), origin.EncounterGeneration, catalog);
+            log.Origin(ReasonCodes.OriginTransferred, "otro cartucho", origin.Rank == OriginRank.SameGame
+                ? $"Capturado en {from}, la otra edición: lleva tu nombre con el ID de ese cartucho, no el de esta partida (cada edición tiene su propio ID)."
+                : $"Transferido desde {from}: tu entrenador figura como original, con el ID de ese cartucho (cada edición tiene su propio ID).");
+        }
+        else if (origin.OwnerIsPlayer && origin.Rank == OriginRank.SameGame)
             log.Origin(ReasonCodes.OriginOwn, "propio", "Origen propio: capturado o criado en este juego con tu entrenador.");
         else if (origin.OwnerIsPlayer)
         {

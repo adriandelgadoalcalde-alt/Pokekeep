@@ -203,7 +203,8 @@ public sealed class CoreTemplateStrategy : IGenerationStrategy
         try
         {
             // Algunos generadores del Core no terminan con criterios imposibles (variocolor en un encuentro que no lo admite...): llamada con plazo (GuardedCore).
-            var tr = trainer ?? ctx.Dest.Trainer;
+            // 1.3.1: lo que nace en otra edición se crea con el entrenador de «tu otro cartucho» (OtherCartridge): mismo nombre, otro ID fijo por edición.
+            var tr = trainer ?? OtherCartridge.For(conv, ctx.Dest);
             if (!GuardedCore.TryCall(() => conv.ConvertToPKM(tr, criteria), TimeSpan.FromSeconds(3), out var raw) || raw is null) return null;
             var converted = raw.GetType() == ctx.Dest.EntityType ? raw : EntityConverter.ConvertToType(raw, ctx.Dest.EntityType, out _);
             CoreGeneratorFixups.Apply(converted, conv); // defectos conocidos del generador del Core en 3 intercambios (Trade4PID, Trade7b, Trade8b)

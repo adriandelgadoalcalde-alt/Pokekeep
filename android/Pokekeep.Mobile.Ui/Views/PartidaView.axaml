@@ -19,10 +19,12 @@
           <Button Classes="fila" Command="{Binding Abrir}" AutomationProperties.Name="{Binding Titulo}"><StackPanel><TextBlock Text="{Binding Titulo}" FontWeight="Bold" TextWrapping="Wrap" /><TextBlock Classes="sec" Text="{Binding Descripcion}" TextWrapping="Wrap" /></StackPanel></Button>
         </DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
         <!-- 1.3.0: el progreso hacia el 100 % a la vista (abre «Hacia el 100 %») y el buscador «¿Dónde se edita…?» -->
-        <Border Name="TarjetaCien" Classes="tarjeta" Padding="14" IsVisible="{Binding HayCien}">
-          <StackPanel Spacing="10">
+        <!-- 1.3.1: la tarjeta lleva el mismo relleno que las de Archivo (8,4) y el margen va DENTRO del botón; con Padding 14 en la tarjeta el resalte al pulsar
+             era una caja pegada al texto, mucho menor que la tarjeta (lo vio Adrian en su S24). -->
+        <Border Name="TarjetaCien" Classes="tarjeta" Padding="8,4" IsVisible="{Binding HayCien}">
+          <StackPanel>
             <Button Name="BotonCien" Classes="fila" HorizontalContentAlignment="Stretch" Padding="0" Command="{Binding AbrirCienCommand}" AutomationProperties.Name="{Binding AccesibleCien}" AutomationProperties.HelpText="{DynamicResource Loc.Cien.Portada.Ayuda}">
-              <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+              <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12" Margin="8,10" MinHeight="64">
                 <d:Icono Glifo="Star" Width="24" Height="24" Foreground="{DynamicResource Dorado}" VerticalAlignment="Center" />
                 <StackPanel Grid.Column="1" Spacing="6" VerticalAlignment="Center">
                   <TextBlock Text="{Binding TextoCien}" FontWeight="Bold" TextWrapping="Wrap" />

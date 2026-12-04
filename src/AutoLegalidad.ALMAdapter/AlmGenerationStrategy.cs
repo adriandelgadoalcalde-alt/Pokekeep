@@ -69,7 +69,8 @@ public sealed class AlmGenerationStrategy : IGenerationStrategy
         switch (result)
         {
             case LegalizationResult.Regenerated:
-                pk.SetAllTrainerData(trainer);
+                // 1.3.1: lo que nace en otra edición conserva el entrenador de «tu otro cartucho» (el que ALM usó para crearlo: ver AlmSettings).
+                pk.SetAllTrainerData(OtherCartridge.Applies(pk.Version, pk.Version.Generation, dest) ? OtherCartridge.Trainer(trainer, pk.Version) : trainer);
                 return pk;
             case LegalizationResult.Timeout:
                 ctx.Report.TimedOut = true;
@@ -111,7 +112,8 @@ internal static class AlmSettings
         var remaining = (ctx.DeadlineUtc - DateTime.UtcNow).TotalSeconds;
         APILegality.Timeout = Math.Max(1, (int)Math.Ceiling(remaining));
 
-        // Entrenadores: el del DESTINO para todas las versiones (nombre, TID/SID, idioma y genero de la partida), nunca los de un directorio local.
+        // Entrenadores: el del DESTINO para todas las versiones (nombre, TID/SID, idioma y genero de la partida), nunca los de un directorio local. 1.3.1: las demás ediciones llevan el ID
+        // fijo de «tu otro cartucho» (OtherCartridge), como en Generation.CoreTemplateStrategy.
         TrainerSettings.Clear();
         var t = ctx.Dest.Info.Trainer;
         foreach (var v in GameUtil.GameVersions)
@@ -119,8 +121,7 @@ internal static class AlmSettings
             var info = new SimpleTrainerInfo(v)
             {
                 OT = t.Ot,
-                TID16 = (ushort)t.Tid16,
-                SID16 = (ushort)t.Sid16,
+                ID32 = OtherCartridge.Applies(v, v.Generation, ctx.Dest) ? OtherCartridge.Id32((uint)((ushort)t.Tid16 | ((ushort)t.Sid16 << 16)), v) : (uint)((ushort)t.Tid16 | ((ushort)t.Sid16 << 16)),
                 Gender = (byte)t.Gender,
                 Language = t.Language,
             };

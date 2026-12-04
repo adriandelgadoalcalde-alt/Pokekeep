@@ -23,7 +23,7 @@ public enum OriginRank
 /// <summary>
 /// Valoración del origen de un candidato: rango del encuentro, si el EO figurado ES el jugador, si queda un entrenador anterior (HT) que no es el jugador y desde qué juego/generación nació.
 /// </summary>
-public readonly record struct OriginAssessment(OriginRank Rank, bool ForeignHandler, bool OwnerMatches = true, GameVersion EncounterVersion = GameVersion.Any, byte EncounterGeneration = 0, bool HasHandler = false, bool Evolved = false)
+public readonly record struct OriginAssessment(OriginRank Rank, bool ForeignHandler, bool OwnerMatches = true, GameVersion EncounterVersion = GameVersion.Any, byte EncounterGeneration = 0, bool HasHandler = false, bool Evolved = false, bool OtherCartridge = false)
 {
     /// <summary>EO = jugador: el encuentro no fija el EO Y el Pokémon lleva de verdad el nombre, TID y SID de la partida.</summary>
     public bool OwnerIsPlayer => Rank <= OriginRank.OtherGame && OwnerMatches;
@@ -96,7 +96,8 @@ public static class OriginPreference
     {
         if (pk.VC && pk.Format >= 7)
             return pk.TID16 == trainer.TID16 && string.Equals(pk.OriginalTrainerName, trainer.OT, StringComparison.Ordinal);
-        return TrainerInfoExtensions.IsFromTrainerNoVersion(trainer, pk) || (pk.IsEgg && trainer.IsFromTrainer(pk));
+        // 1.3.1: el entrenador de «tu otro cartucho» (mismo nombre, ID fijo de la edición de origen) también es el jugador.
+        return TrainerInfoExtensions.IsFromTrainerNoVersion(trainer, pk) || (pk.IsEgg && trainer.IsFromTrainer(pk)) || OtherCartridge.IsPlayersOtherCartridge(trainer, pk);
     }
 
     /// <summary>Valora un candidato ya analizado: <paramref name="enc"/> es el encuentro que el Core le asigna.</summary>
@@ -107,7 +108,7 @@ public static class OriginPreference
         var foreign = hasHandler && !string.Equals(pk.HandlingTrainerName, dest.Trainer.OT, StringComparison.OrdinalIgnoreCase);
         // El EO es el jugador cuando el nombre, el TID y el SID coinciden (sin mirar la version: en una transferencia el EO sigue siendo el jugador).
         var owner = OwnedByPlayer(dest.Trainer, pk);
-        return new OriginAssessment(rank, foreign, owner, enc.Version, enc.Generation, hasHandler, enc.Species != pk.Species);
+        return new OriginAssessment(rank, foreign, owner, enc.Version, enc.Generation, hasHandler, enc.Species != pk.Species, Generation.OtherCartridge.IsPlayersOtherCartridge(dest.Trainer, pk));
     }
 
     /// <summary>Nombre corto del motivo cuando el origen no es propio (para «Ver cambios»).</summary>

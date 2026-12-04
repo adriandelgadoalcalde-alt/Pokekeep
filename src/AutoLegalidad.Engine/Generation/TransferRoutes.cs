@@ -169,7 +169,7 @@ public static class TransferRoutes
     {
         try
         {
-            if (!GuardedCore.TryCall(() => conv.ConvertToPKM(dest.Trainer, criteria), TimeSpan.FromSeconds(3), out var raw) || raw is null) return null;
+            if (!GuardedCore.TryCall(() => conv.ConvertToPKM(OtherCartridge.For(conv, dest), criteria), TimeSpan.FromSeconds(3), out var raw) || raw is null) return null;
             if (raw.GetType() == dest.EntityType) return raw;
             return EntityConverter.ConvertToType(raw, dest.EntityType, out _);
         }

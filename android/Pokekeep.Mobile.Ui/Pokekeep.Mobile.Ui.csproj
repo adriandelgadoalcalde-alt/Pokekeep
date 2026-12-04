@@ -7,7 +7,12 @@
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
     <NeutralLanguage>es-ES</NeutralLanguage>
     <IsPackable>false</IsPackable>
+    <!-- 1.3.1: OtherCartridge.cs del motor (la regla del ID de «tu otro cartucho», solo PKHeX.Core) se compila también aquí, interno y en el espacio de la herramienta de integridad. -->
+    <DefineConstants>$(DefineConstants);POKEKEEP_UI</DefineConstants>
   </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="..\..\src\AutoLegalidad.Engine\Generation\OtherCartridge.cs" Link="Herramientas\Integridad\OtherCartridge.cs" />
+  </ItemGroup>
   <!-- Ganchos de prueba (inyeccion de fallos): solo en Debug o con -p:PokekeepPruebas=true. El APK de uso (Release) NO los lleva. -->
   <PropertyGroup Condition="'$(Configuration)' == 'Debug' Or '$(PokekeepPruebas)' == 'true'">
     <DefineConstants>$(DefineConstants);POKEKEEP_PRUEBAS</DefineConstants>

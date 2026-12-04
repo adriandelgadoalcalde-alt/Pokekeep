@@ -542,6 +542,9 @@ src/AutoLegalidad.Engine/Changes/ChangeLog.cs	campo	Amistad	Friendship
 src/AutoLegalidad.Engine/Changes/ChangeLog.cs	usuario	Origen reconstruido: 	Rebuilt origin:
 src/AutoLegalidad.Engine/Changes/OriginExplainer.cs	usuario	Transferido desde {0}: tu entrenador figura como original.	Transferred from {0}: your trainer appears as the original.
 src/AutoLegalidad.Engine/Changes/OriginExplainer.cs	usuario	otro entrenador	another trainer
+src/AutoLegalidad.Engine/Changes/OriginExplainer.cs	usuario	otro cartucho	other cartridge
+src/AutoLegalidad.Engine/Changes/OriginExplainer.cs	usuario	Capturado en {0}, la otra edición: lleva tu nombre con el ID de ese cartucho, no el de esta partida (cada edición tiene su propio ID).	Caught in {0}, the other edition: it carries your name with that cartridge’s ID, not this save’s (each edition has its own ID).
+src/AutoLegalidad.Engine/Changes/OriginExplainer.cs	usuario	Transferido desde {0}: tu entrenador figura como original, con el ID de ese cartucho (cada edición tiene su propio ID).	Transferred from {0}: your trainer appears as the original, with that cartridge’s ID (each edition has its own ID).
 src/AutoLegalidad.Engine/Changes/OriginExplainer.cs	usuario	otro juego	another game
 src/AutoLegalidad.Engine/Generation/FixedGenderProof.cs	usuario	solo macho	male only
 src/AutoLegalidad.Engine/Generation/FixedGenderProof.cs	usuario	solo hembra	female only

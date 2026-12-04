@@ -961,7 +961,10 @@ public sealed partial class LegalizationService(CatalogReader catalog, IReadOnly
                 }
                 if (!gate.IsGenerable(enc, out var key) || key is null || !seen.Add(key)) continue;
                 if (HomeTrackerRule.IsRequired(enc, dest.Context)) continue;
-                picked.Add((enc, (int)rank, picked.Count));
+                // 1.3.1: dentro del mismo juego, primero la edición EXACTA de la partida y después la gemela. Antes se respetaba el orden del Core, que en Espada daba a veces los encuentros de
+                // Escudo (Skwovet de Escudo en una Espada) y el Pokémon nacía en la otra edición sin necesidad: ahora llevaría el ID de «tu otro cartucho» (OtherCartridge) en vez del de la partida.
+                var exact = enc.Version == dest.Version || enc.Version.Contains(dest.Version);
+                picked.Add((enc, (int)rank * 2 + (exact ? 0 : 1), picked.Count));
             }
         }
         return [.. picked.OrderBy(p => p.Rank).ThenBy(p => p.Order).Take(MaxPreferredHints).Select(p => p.Enc)];
