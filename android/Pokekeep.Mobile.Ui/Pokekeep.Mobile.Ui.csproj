@@ -12,6 +12,10 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="..\..\src\AutoLegalidad.Engine\Generation\OtherCartridge.cs" Link="Herramientas\Integridad\OtherCartridge.cs" />
+    <!-- 1.3.2: la regla de «Corregir el ID de otra edición», compartida con el escritorio. -->
+    <Compile Include="..\..\src\AutoLegalidad.Engine\Generation\OtherCartridge.Correction.cs" Link="Herramientas\Integridad\OtherCartridge.Correction.cs" />
+    <!-- 1.3.2: «Corregir todo» (qué se corrige salvo los clones), la misma regla que el escritorio. -->
+    <Compile Include="..\..\src\AutoLegalidad.Engine\Generation\IntegrityRepair.cs" Link="Herramientas\Integridad\IntegrityRepair.cs" />
   </ItemGroup>
   <!-- Ganchos de prueba (inyeccion de fallos): solo en Debug o con -p:PokekeepPruebas=true. El APK de uso (Release) NO los lleva. -->
   <PropertyGroup Condition="'$(Configuration)' == 'Debug' Or '$(PokekeepPruebas)' == 'true'">

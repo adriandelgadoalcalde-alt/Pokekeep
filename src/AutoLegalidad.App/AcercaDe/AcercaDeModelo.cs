@@ -42,6 +42,12 @@ public static class AcercaDeModelo
 
     /// <summary>De la más reciente a la más antigua. Resumido de <c>bitacora.md</c>; cada versión con su fecha real de publicación.</summary>
     public static IReadOnlyList<NovedadVersion> Novedades => [
+        new("1.3.2", FechaVisible("5-dic-2026"), AppIdioma.T("Corregir todo: lo que esté mal se arregla solo, salvo los clones.", "Fix everything: whatever is wrong gets fixed automatically, except clones."),
+        [
+            AppIdioma.T("Android (Partida › Integridad › «Corregir todo») y escritorio (Herramientas › «Corregir los Pokémon con problemas…»): los ilegales los legaliza el motor y lo nacido en otra edición pasa al ID de tu otro cartucho, en todas las generaciones. Un solo Deshacer.", "Android (Save › Integrity › “Fix everything”) and desktop (Tools › “Fix Pokémon with problems…”): the engine legalizes illegal Pokémon and those born in another edition move to your other cartridge’s ID, in every generation. A single Undo."),
+            AppIdioma.T("Los variocolor también se corrigen y siguen siéndolo si su origen lo permite; si no, gana la legalidad y se dice. Los clones no se tocan.", "Shiny Pokémon are fixed too and stay shiny when their origin allows it; otherwise legality wins and you are told. Clones are left alone."),
+            AppIdioma.T("Informe de la edición masiva: la lista ya no queda tapada por el detalle, se ve en inglés y en español, y la columna «Motivo» aparece al abrirlo.", "Bulk edit report: the list is no longer hidden under the details pane, it shows in English and Spanish, and the “Reason” column is visible when it opens."),
+        ]),
         new("1.3.1", FechaVisible("4-dic-2026"), AppIdioma.T("Lo que nace en otra edición lleva el ID de tu otro cartucho: se acaban los avisos de «ID de Entrenador compartido en varias versiones».", "Pokémon born in another edition carry the ID of your other cartridge: no more “Trainer ID shared across versions” warnings."),
         [
             AppIdioma.T("Generaciones 3 a 9: tu mismo nombre, sexo e idioma con un ID fijo para cada edición; lo de tu propia edición sigue con tu ID. Pokekeep prefiere además tu edición exacta a la gemela.", "Generations 3 to 9: your same name, gender and language with a fixed ID for each edition; Pokémon from your own edition keep your ID. Pokekeep also prefers your exact edition over its twin."),

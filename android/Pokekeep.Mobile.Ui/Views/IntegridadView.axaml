@@ -46,16 +46,16 @@
           <Border Classes="insignia" Classes.ok="{Binding VerificacionOk}" Classes.error="{Binding VerificacionError}" Padding="12,8" IsVisible="{Binding HayResultadoVerificacion}">
             <TextBlock Text="{Binding TextoVerificacion}" TextWrapping="Wrap" FontWeight="Bold" AutomationProperties.LiveSetting="Polite" />
           </Border>
-          <!-- 1.3.1: lo que nació en otra edición con el ID de la partida (lo marca el Core como «uso compartido del ID de Entrenador en varias versiones»). -->
-          <StackPanel Name="TarjetaOtraEdicion" Spacing="8" IsVisible="{Binding HayIdDeOtraEdicion}">
+          <!-- 1.3.2: «Corregir todo» lo que esté mal salvo los clones (ID de otra edición e ilegales, variocolor incluidos). -->
+          <StackPanel Name="TarjetaCorregirTodo" Spacing="8" IsVisible="{Binding HayPorCorregir}">
             <Border Classes="insignia aviso" Padding="12,8">
-              <TextBlock Text="{Binding ExplicaOtraEdicion}" TextWrapping="Wrap" />
+              <TextBlock Text="{Binding ExplicaCorregirTodo}" TextWrapping="Wrap" />
             </Border>
-            <Button Name="BotonOtraEdicion" Classes="primario" HorizontalAlignment="Stretch" Command="{Binding CorregirIdOtraEdicionCommand}" IsEnabled="{Binding NoOcupado}" AutomationProperties.Name="{Binding BotonOtraEdicion}">
-              <TextBlock Text="{Binding BotonOtraEdicion}" TextAlignment="Center" TextWrapping="Wrap" />
+            <Button Name="BotonCorregirTodo" Classes="primario" HorizontalAlignment="Stretch" Command="{Binding CorregirTodoCommand}" IsEnabled="{Binding NoOcupado}" AutomationProperties.Name="{Binding BotonCorregirTodo}">
+              <TextBlock Text="{Binding BotonCorregirTodo}" TextAlignment="Center" TextWrapping="Wrap" />
             </Button>
           </StackPanel>
-          <TextBlock Classes="sec" Text="{Binding TextoOtraEdicion}" TextWrapping="Wrap" IsVisible="{Binding HayTextoOtraEdicion}" AutomationProperties.LiveSetting="Polite" />
+          <TextBlock Classes="sec" Text="{Binding TextoCorreccion}" TextWrapping="Wrap" IsVisible="{Binding HayTextoCorreccion}" AutomationProperties.LiveSetting="Polite" />
           <v:TablaResultadosView DataContext="{Binding Tabla}" IsVisible="{Binding $parent[UserControl].((i:IntegridadViewModel)DataContext).HayTabla}" />
           <Button Classes="secundario" HorizontalAlignment="Stretch" Command="{Binding CopiarInformeCommand}" IsVisible="{Binding HayInforme}" AutomationProperties.Name="{DynamicResource Loc.InformeMasivo.CopiarInforme}">
             <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center"><d:Icono Glifo="ClipboardCopy" Width="20" Height="20" /><TextBlock Text="{DynamicResource Loc.InformeMasivo.CopiarInforme}" /></StackPanel>

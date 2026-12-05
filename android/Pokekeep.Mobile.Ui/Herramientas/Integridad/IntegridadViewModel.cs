@@ -84,14 +84,18 @@ public sealed partial class IntegridadViewModel : HerramientaViewModel
         var r = await EjecutarAsync(IdiomaInterfaz.T("Integridad.ComprobandoPokemonGuardados"), (cancelar, avance) =>
         {
             avance.Report(new AvanceTrabajo(IdiomaInterfaz.T("Integridad.ComprobandoPokemonGuardados"), null));
-            return ModeloIntegridad.VerificarTodos(sav, ajustes, Pokekeep.Mobile.Ui.Ajustes.Pkhex.ProgramaPkhex.Idioma, cancelar);
+            var v = ModeloIntegridad.VerificarTodos(sav, ajustes, Pokekeep.Mobile.Ui.Ajustes.Pkhex.ProgramaPkhex.Idioma, cancelar);
+            // 1.3.2: cuántos se pueden corregir, en el mismo hilo (un análisis conjunto más: no en el de la pantalla).
+            return new VerificacionYRecuento(v, v.Limpio ? 0 : CorreccionOtroCartucho.Contar(sav, cancelar));
         });
         if (r is null) return;
-        MostrarVerificacion(r);
+        MostrarVerificacion(r.Verificacion, r.PorCorregir);
     }
 
+    private sealed record VerificacionYRecuento(ResultadoVerificacion Verificacion, int PorCorregir);
+
     /// <summary>Deja en pantalla el resultado de una verificación (también lo usa el gate visual para dibujar el estado «con resultado» sin esperar a un trabajo).</summary>
-    public void MostrarVerificacion(ResultadoVerificacion r)
+    public void MostrarVerificacion(ResultadoVerificacion r, int? porCorregir = null)
     {
         Verificacion = r;
         Tabla.Establecer(r.Hallazgos);
@@ -100,36 +104,37 @@ public sealed partial class IntegridadViewModel : HerramientaViewModel
         ClaseVerificacion = r.Limpio ? "ok" : "error";
         Estado = TextoVerificacion;
         OnPropertyChanged(nameof(Verificacion)); OnPropertyChanged(nameof(HayTabla));
-        ConIdDeOtraEdicion = Sesion is { } s ? CorreccionOtroCartucho.Contar(s.Guardado) : 0;
+        PorCorregir = porCorregir ?? (Sesion is { } s && !r.Limpio ? CorreccionOtroCartucho.Contar(s.Guardado) : 0);
     }
 
-    // ---- 1.3.1: el ID de otra edición (CorreccionOtroCartucho) ----
-    /// <summary>Cuántos Pokémon llevan el ID de la partida aunque nacieron en otra edición (se cuenta al verificar).</summary>
-    [ObservableProperty] private int _conIdDeOtraEdicion;
-    [ObservableProperty] private string _textoOtraEdicion = string.Empty;
-    public bool HayIdDeOtraEdicion => ConIdDeOtraEdicion > 0;
-    public bool HayTextoOtraEdicion => !string.IsNullOrEmpty(TextoOtraEdicion);
-    public string ExplicaOtraEdicion => IdiomaInterfaz.F("Integridad.IdOtraEdicionExplica", ConIdDeOtraEdicion);
-    public string BotonOtraEdicion => IdiomaInterfaz.F("Integridad.CorregirIdOtraEdicion", ConIdDeOtraEdicion);
-    partial void OnConIdDeOtraEdicionChanged(int value) { OnPropertyChanged(nameof(HayIdDeOtraEdicion)); OnPropertyChanged(nameof(ExplicaOtraEdicion)); OnPropertyChanged(nameof(BotonOtraEdicion)); }
-    partial void OnTextoOtraEdicionChanged(string value) => OnPropertyChanged(nameof(HayTextoOtraEdicion));
+    // ---- 1.3.2: «Corregir todo» (CorreccionOtroCartucho → IntegrityRepair del motor) ----
+    /// <summary>Cuántos Pokémon se pueden corregir: todo lo marcado salvo los clones (se cuenta al verificar).</summary>
+    [ObservableProperty] private int _porCorregir;
+    [ObservableProperty] private string _textoCorreccion = string.Empty;
+    public bool HayPorCorregir => PorCorregir > 0;
+    public bool HayTextoCorreccion => !string.IsNullOrEmpty(TextoCorreccion);
+    public string ExplicaCorregirTodo => IdiomaInterfaz.F("Integridad.CorregirTodoExplica", PorCorregir);
+    public string BotonCorregirTodo => IdiomaInterfaz.F("Integridad.CorregirTodo", PorCorregir);
+    partial void OnPorCorregirChanged(int value) { OnPropertyChanged(nameof(HayPorCorregir)); OnPropertyChanged(nameof(ExplicaCorregirTodo)); OnPropertyChanged(nameof(BotonCorregirTodo)); }
+    partial void OnTextoCorreccionChanged(string value) => OnPropertyChanged(nameof(HayTextoCorreccion));
 
     /// <summary>
-    /// «Corregir el ID de otra edición»: pone el ID fijo de «tu otro cartucho» a lo que nació en otra edición con el ID de la partida (lo generado antes de la 1.3.1). Si basta con el ID (sigue igual de legal y
-    /// conserva el variocolor) se cambia solo eso; si el ID nuevo lo deja ilegal, se pasa por el motor de Pokekeep con el ID nuevo. Los variocolor no se tocan (con otro ID dejarían de serlo). Todo en UNA entrada
-    /// del historial (un Deshacer) y después se vuelve a verificar.
+    /// «Corregir todo». Adrian (5-dic-2026): «si algo está mal que no sea un clon simplemente lo corrija absolutamente todo de forma automática para todas las generaciones ya sean variocolor o no».
+    /// Lo que nació en otra edición con el ID de la partida pasa al ID fijo de «tu otro cartucho» (solo el ID si basta; si no, el motor); lo que el análisis da por ilegal pasa por el motor de Pokekeep
+    /// (Legalizar). Los variocolor también: el motor recibe el Pokémon variocolor con el ID nuevo y busca un origen legal que lo conserve; si no lo hay, gana la legalidad y se dice. Los clones no se
+    /// tocan. Todo en UNA entrada del historial (un Deshacer) y después se vuelve a verificar.
     /// </summary>
     [RelayCommand]
-    public async Task CorregirIdOtraEdicion()
+    public async Task CorregirTodo()
     {
         if (Sesion is not { } sesion) return;
         var sav = sesion.Guardado;
-        var casos = await EjecutarAsync(IdiomaInterfaz.T("Integridad.BuscandoIdOtraEdicion"), (cancelar, _) => CorreccionOtroCartucho.Buscar(sav, cancelar));
+        var casos = await EjecutarAsync(IdiomaInterfaz.T("Integridad.BuscandoQueCorregir"), (cancelar, _) => CorreccionOtroCartucho.Buscar(sav, cancelar));
         if (casos is null) return;
-        var listos = casos.Where(c => c.Reasignado is not null).Select(c => (c.Casilla, Pk: c.Reasignado!)).ToList();
-        var variocolor = casos.Where(c => c.Reasignado is null && CorreccionOtroCartucho.ConIdDeSuCartucho(sav, c.Original).IsShiny != c.Original.IsShiny).ToList();
-        var conMotor = casos.Where(c => c.Reasignado is null && !variocolor.Contains(c)).ToList();
-        var sinCorregir = new List<string>(variocolor.Select(c => c.Nombre));
+        var listos = casos.Where(c => c.Directo is not null).Select(c => (c.Casilla, Pk: c.Directo!)).ToList();
+        var conMotor = casos.Where(c => c.Directo is null).ToList();
+        var sinCorregir = new List<string>();
+        var sinVariocolor = new List<string>();
         var porMotor = 0;
         if (conMotor.Count > 0 && Contexto.Acciones is { NoDisponible: null } acciones)
         {
@@ -140,11 +145,15 @@ public sealed partial class IntegridadViewModel : HerramientaViewModel
                 {
                     var caso = conMotor[i];
                     TextoAvance = IdiomaInterfaz.F("Integridad.CorrigiendoConMotor", i + 1, conMotor.Count, caso.Nombre); Fraccion = 100.0 * i / conMotor.Count;
-                    var borrador = CorreccionOtroCartucho.ConIdDeSuCartucho(sav, caso.Original);
+                    var borrador = caso.Borrador.Clone();
                     try
                     {
                         var r = await acciones.EjecutarEnBorradorAsync(AccionPokemon.Legalizar, sesion, borrador, null, CancellationToken.None).ConfigureAwait(true);
-                        if (r.Aplicado && borrador.ID32 != sav.ID32 && borrador.IsShiny == caso.Original.IsShiny) { listos.Add((caso.Casilla, borrador)); porMotor++; }
+                        if (r.Aplicado && CorreccionOtroCartucho.Aceptar(sav, caso, borrador) is { } final)
+                        {
+                            listos.Add((caso.Casilla, final)); porMotor++;
+                            if (IntegrityRepair.LostShiny(caso.Original, final)) sinVariocolor.Add(caso.Nombre);
+                        }
                         else sinCorregir.Add(caso.Nombre);
                     }
                     catch (Exception ex) when (ex is not OutOfMemoryException) { sinCorregir.Add(caso.Nombre); }
@@ -158,13 +167,13 @@ public sealed partial class IntegridadViewModel : HerramientaViewModel
         {
             var casillas = listos.Select(l => l.Casilla).ToList();
             sesion.Casillas.Historial.Batch(casillas, _ => { foreach (var (casilla, pk) in listos) casilla.WriteTo(sav, pk, default); });
-            sesion.Casillas.Notificar(EditorCasillas.TipoCambio.Escritura, casillas, IdiomaInterfaz.T("Integridad.HistorialIdOtraEdicion"));
+            sesion.Casillas.Notificar(EditorCasillas.TipoCambio.Escritura, casillas, IdiomaInterfaz.T("Integridad.HistorialCorregirTodo"));
         }
-        var texto = IdiomaInterfaz.F("Integridad.IdOtraEdicionResultado", listos.Count, porMotor);
-        if (sinCorregir.Count > 0) texto += " " + IdiomaInterfaz.F("Integridad.IdOtraEdicionSinCorregir", sinCorregir.Count, string.Join(", ", sinCorregir.Distinct()));
-        if (variocolor.Count > 0) texto += " " + IdiomaInterfaz.T("Integridad.IdOtraEdicionVariocolor");
+        var texto = IdiomaInterfaz.F("Integridad.CorregirTodoResultado", listos.Count, porMotor);
+        if (sinCorregir.Count > 0) texto += " " + IdiomaInterfaz.F("Integridad.CorregirTodoSinCorregir", sinCorregir.Count, string.Join(", ", sinCorregir.Distinct()));
+        if (sinVariocolor.Count > 0) texto += " " + IdiomaInterfaz.F("Integridad.CorregirTodoSinVariocolor", sinVariocolor.Count, string.Join(", ", sinVariocolor.Distinct()));
         await VerificarTodos().ConfigureAwait(true);
-        TextoOtraEdicion = texto;
+        TextoCorreccion = texto;
         Estado = texto;
     }
 

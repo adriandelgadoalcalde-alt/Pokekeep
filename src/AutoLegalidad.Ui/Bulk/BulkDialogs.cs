@@ -90,6 +90,33 @@ public sealed class BulkDialogs(BulkCoordinator coordinator)
         return await RunWithProgressAsync(owner, Textos.EdicionMasiva, edit: true, workers => Coordinator.RunEditAsync(plan, workers, n => AskPlacement(owner, n, edit: true)), form.Workers).ConfigureAwait(true);
     }
 
+    // ============================================================================================ Corregir el ID de otra edición (1.3.2)
+    /// <summary>
+    /// «Corregir los Pokémon con problemas…» (Herramientas): cuenta lo que se puede corregir (todo lo marcado salvo los clones; un análisis conjunto, fuera del hilo de la pantalla), lo explica y pide confirmación; después corrige con progreso y un único
+    /// Deshacer (<see cref="BulkCoordinator.RunOtherCartridgeFixAsync"/>). Si no hay nada que corregir, lo dice y no toca nada.
+    /// </summary>
+    public async Task<BulkOutcome?> OpenOtherCartridgeFixAsync(IWin32Window? owner)
+    {
+        var title = OtherCartridgeFixTexts.Title;
+        var av = Coordinator.GetEditAvailability();
+        if (!av.Enabled)
+        {
+            MessageBox.Show(owner, av.Reason ?? Textos.SinPartida, title, MessageBoxButtons.OK, MessageBoxIcon.Information);
+            return null;
+        }
+        int count;
+        using (new WaitCursor())
+            count = await Task.Run(Coordinator.CountOtherCartridgeFix).ConfigureAwait(true);
+        if (count == 0)
+        {
+            MessageBox.Show(owner, OtherCartridgeFixTexts.NoneFound, title, MessageBoxButtons.OK, MessageBoxIcon.Information);
+            return null;
+        }
+        if (MessageBox.Show(owner, OtherCartridgeFixTexts.Confirm(count), title, MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
+            return null;
+        return await RunWithProgressAsync(owner, title, edit: true, workers => Coordinator.RunOtherCartridgeFixAsync(workers), Coordinator.Settings.BulkWorkers).ConfigureAwait(true);
+    }
+
     private async Task<EventSwapPlan?> PlanEventSwapsWithProgressAsync(IWin32Window? owner, BulkSelection selection, Contracts.AdjustOptions operations, int workers)
     {
         using var progress = new BulkProgressForm(Coordinator, "Preferir la versión de evento");
