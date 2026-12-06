@@ -235,6 +235,28 @@ public sealed partial class AjustesViewModel : PantallaMasViewModel
         try { new Ajustes.PreferenciasGestos(_carpetaPreferencias).GuardarHaptica(value); }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { _informar(Localizacion.IdiomaInterfaz.T("Cajas.NoGuardarArrastre"), "aviso", "CircleAlert"); }
     }
+    /// <summary>«Frecuencia de refresco» (1.3.3, Ajustes › Pantalla): Automática, Máxima o Ahorro (60 Hz). Se guarda en <c>pantalla.json</c> y la plataforma la aplica al momento.</summary>
+    public string TextoRefresco => IdiomaInterfaz.T("Ajustes.Pantalla.Refresco." + Design.Refresco.Modo);
+    /// <summary>Lo que da este panel: «Esta pantalla llega a 120 Hz» (vacío si la plataforma no lo sabe, como en el PC).</summary>
+    public string TextoMaximaPanel => Design.Refresco.FrecuenciaMaxima > 0
+        ? IdiomaInterfaz.F("Ajustes.Pantalla.Maxima", Math.Round(Design.Refresco.FrecuenciaMaxima).ToString(System.Globalization.CultureInfo.CurrentCulture)) : string.Empty;
+    public bool HayMaximaPanel => Design.Refresco.FrecuenciaMaxima > 0;
+    public void ElegirRefresco(Design.ModoRefresco modo)
+    {
+        Design.Refresco.Poner(modo);
+        OnPropertyChanged(nameof(TextoRefresco));
+        if (_carpetaPreferencias is null) return;
+        try { new Ajustes.PreferenciasPantalla(_carpetaPreferencias).GuardarRefresco(modo); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { _informar(IdiomaInterfaz.T("Ajustes.Pantalla.NoGuardar"), "aviso", "CircleAlert"); }
+    }
+    [RelayCommand]
+    private void AbrirRefresco()
+    {
+        var modos = Enum.GetValues<Design.ModoRefresco>();
+        IReadOnlyList<OpcionSelector> Opciones() => [.. modos.Select((m, i) => new OpcionSelector(i, IdiomaInterfaz.T("Ajustes.Pantalla.Refresco." + m), IdiomaInterfaz.T("Ajustes.Pantalla.Refresco." + m + ".Ayuda")))];
+        _abrirHoja(new SelectorHojaViewModel(IdiomaInterfaz.T("Ajustes.Pantalla.Refresco"), Opciones(), Array.IndexOf(modos, Design.Refresco.Modo),
+            o => ElegirRefresco(modos[o.Id]), actualizarOpciones: Opciones, tituloActual: () => IdiomaInterfaz.T("Ajustes.Pantalla.Refresco")));
+    }
     private readonly Action<HojaViewModel> _abrirHoja;
     private readonly Action<string, string, string> _informar;
 
@@ -317,6 +339,7 @@ public sealed partial class AjustesViewModel : PantallaMasViewModel
     {
         base.ActualizarIdioma(); OnPropertyChanged(nameof(Subtitulo)); OnPropertyChanged(nameof(Pronto));
         OnPropertyChanged(nameof(TextoHaptica)); OnPropertyChanged(nameof(TextoCentrarArrastre));   // «Sí»/«No» de los interruptores de Pokekeep
+        OnPropertyChanged(nameof(TextoRefresco)); OnPropertyChanged(nameof(TextoMaximaPanel));
         foreach (var fila in Filas) fila.ActualizarIdioma();
         foreach (var grupo in GruposPkhex) grupo.ActualizarIdioma();
         OnFiltroChanged(Filtro); // conserva el texto escrito y vuelve a buscar en los nombres actuales

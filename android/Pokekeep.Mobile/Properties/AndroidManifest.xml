@@ -6,5 +6,6 @@
                android:allowBackup="false"
                android:fullBackupContent="false"
                android:dataExtractionRules="@xml/reglas_extraccion"
-               android:supportsRtl="true" />
+               android:supportsRtl="true"
+               android:enableOnBackInvokedCallback="true" />
 </manifest>

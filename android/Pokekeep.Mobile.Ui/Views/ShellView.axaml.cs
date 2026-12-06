@@ -8,7 +8,7 @@ using Avalonia.VisualTree;
 
 namespace Pokekeep.Mobile.Ui.Views;
 
-public partial class ShellView : UserControl
+public partial class ShellView : UserControl, Design.IObjetivoAtras
 {
     private IInsetsManager? _insets;
 
@@ -114,8 +114,9 @@ public partial class ShellView : UserControl
     /// <summary>Las animaciones solo existen bajo <c>.movimiento</c>: con «reducir movimiento» del sistema la raiz lleva <c>.sin-movimiento</c> y no hay ninguna.</summary>
     private void AplicarMovimiento()
     {
-        Raiz.Classes.Remove("movimiento"); Raiz.Classes.Remove("sin-movimiento");
+        Raiz.Classes.Remove("movimiento"); Raiz.Classes.Remove("sin-movimiento"); Raiz.Classes.Remove("composicion");
         Raiz.Classes.Add(Design.Movimiento.ClaseRaiz);
+        if (Design.Movimiento.Composicion) Raiz.Classes.Add("composicion");   // 1.3.3: entradas en el hilo de render (Design/Entrada.cs)
         AjustarAlEspacio();
     }
 
@@ -171,6 +172,7 @@ public partial class ShellView : UserControl
     {
         base.OnAttachedToVisualTree(e);
         if (TopLevel.GetTopLevel(this) is { } tl) tl.BackRequested += AlPedirAtras;
+        Design.AtrasPredictivo.Objetivo = this;
         ConectarPortapapeles();
         if (TopLevel.GetTopLevel(this)?.InsetsManager is { } im)
         {
@@ -195,12 +197,35 @@ public partial class ShellView : UserControl
     {
         base.OnDataContextChanged(e);
         ConectarPortapapeles();
+        EnlazarEditor();
+    }
+
+    private ViewModels.ShellViewModel? _shellDelEditor;
+
+    /// <summary>
+    /// El editor recibe su modelo al abrirse, al momento; al cerrarse lo suelta DESPUÉS del fotograma que enseña las cajas (1.3.3). Medido en la noche de fluidez: desmontar sus cientos
+    /// de controles (soltar enlaces y estilos de cada campo) costaba 80-130 ms en el PC justo cuando el usuario volvía a las cajas; ahora ese trabajo va con prioridad de fondo.
+    /// </summary>
+    private void EnlazarEditor()
+    {
+        if (_shellDelEditor is not null) _shellDelEditor.PropertyChanged -= AlCambiarEditor;
+        _shellDelEditor = DataContext as ViewModels.ShellViewModel;
+        if (_shellDelEditor is not null) _shellDelEditor.PropertyChanged += AlCambiarEditor;
+        VistaEditor.DataContext = _shellDelEditor?.Editor;
+    }
+
+    private void AlCambiarEditor(object? emisor, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName != nameof(ViewModels.ShellViewModel.Editor)) return;
+        if (_shellDelEditor?.Editor is { } abierto) { VistaEditor.DataContext = abierto; return; }
+        Avalonia.Threading.Dispatcher.UIThread.Post(() => { if (_shellDelEditor?.Editor is null) VistaEditor.DataContext = null; }, Avalonia.Threading.DispatcherPriority.Background);
     }
 
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         Design.Movimiento.Cambiado -= AplicarMovimiento;
         if (TopLevel.GetTopLevel(this) is { } tl) tl.BackRequested -= AlPedirAtras;
+        if (ReferenceEquals(Design.AtrasPredictivo.Objetivo, this)) Design.AtrasPredictivo.Objetivo = null;
         if (_insets is not null) _insets.SafeAreaChanged -= AlCambiarMargenes;
         base.OnDetachedFromVisualTree(e);
     }
@@ -216,6 +241,18 @@ public partial class ShellView : UserControl
     /// Atrás del sistema (botón, gesto lateral o gesto predictivo): lo primero que se cierra es un desplegable abierto (su lista flota fuera del modelo); después decide la Shell
     /// (<see cref="ViewModels.ShellViewModel.Atras"/>). Solo si no hay nada que cerrar la app sale.
     /// </summary>
+    /// <summary>Atrás predictivo: la hoja abierta baja; si no hay hoja, la página que se cierra (editor, pantalla, registros u otra pestaña) se encoge. En las cajas no hay vista previa:
+    /// atrás sale de un modo (selección, búsqueda…) o de la app, y la página se queda donde está.</summary>
+    Avalonia.Visual? Design.IObjetivoAtras.ElementoAtras()
+    {
+        if (DataContext is not ViewModels.ShellViewModel vm) return null;
+        if (vm.Hoja is not null) return PanelHoja;
+        if (vm.Pantalla is null && !vm.Editando && !vm.ViendoRegistros && vm.Destino == ViewModels.Destino.Pokemon) return null;
+        return Raiz.GetVisualDescendants().OfType<Panel>().LastOrDefault(p => p.Classes.Contains("pagina") && p.IsEffectivelyVisible);
+    }
+
+    bool Design.IObjetivoAtras.EsHoja => DataContext is ViewModels.ShellViewModel { Hoja: not null };
+
     private void AlPedirAtras(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
     {
         if (CerrarDesplegableAbierto()) { e.Handled = true; return; }

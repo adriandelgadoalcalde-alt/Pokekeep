@@ -21,6 +21,11 @@ public static class Movimiento
 
     public static bool Reducido { get; private set; }
     public static double EscalaTexto { get; private set; } = 1.0;
+    /// <summary>
+    /// 1.3.3: las entradas (páginas, hoja, avisos, plegables) van en el hilo de composición (<see cref="Entrada"/>) en lugar de animar <c>Margin</c> desde los estilos. Lo activa
+    /// la plataforma (el móvil); las pruebas de PC lo dejan apagado salvo las que lo comprueban, porque sus capturas se toman sin esperar a que acaben las animaciones.
+    /// </summary>
+    public static bool Composicion { get; set; }
     /// <summary>Solo pruebas: sin temporizadores que retiren avisos solos.</summary>
     public static bool Pruebas { get; set; }
     public static event Action? Cambiado;

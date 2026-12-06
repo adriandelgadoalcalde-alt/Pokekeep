@@ -42,6 +42,12 @@ public static class AcercaDeModelo
 
     /// <summary>De la más reciente a la más antigua. Resumido de <c>bitacora.md</c>; cada versión con su fecha real de publicación.</summary>
     public static IReadOnlyList<NovedadVersion> Novedades => [
+        new("1.3.3", FechaVisible("6-dic-2026"), AppIdioma.T("Android más fluido, 120 Hz y cuatro novedades.", "A smoother Android app, 120 Hz and four new features."),
+        [
+            AppIdioma.T("120 Hz en los móviles que los tienen, con el ajuste Pantalla › «Frecuencia de refresco» (Automática, Máxima o Ahorro). Animaciones en el compositor y pestañas y editor que abren antes.", "120 Hz on phones that have it, with the Display › “Refresh rate” setting (Automatic, Maximum or Battery saver). Animations on the compositor, and tabs and the editor open faster."),
+            AppIdioma.T("Atrás predictivo con gestos (Android 14 o posterior) y atajos del icono: Última partida, Abrir partida, Librería y Partidas.", "Predictive back with gestures (Android 14 or later) and app icon shortcuts: Last save, Open save, Library and Saves."),
+            AppIdioma.T("Tarjeta del equipo para compartir como imagen (Pokémon › ⋮ › Compartir) y un destello cuando una edición hace variocolor a un Pokémon.", "Team card to share as an image (Pokémon › ⋮ › Share) and a sparkle when an edit makes a Pokémon shiny."),
+        ]),
         new("1.3.2", FechaVisible("5-dic-2026"), AppIdioma.T("Corregir todo: lo que esté mal se arregla solo, salvo los clones.", "Fix everything: whatever is wrong gets fixed automatically, except clones."),
         [
             AppIdioma.T("Android (Partida › Integridad › «Corregir todo») y escritorio (Herramientas › «Corregir los Pokémon con problemas…»): los ilegales los legaliza el motor y lo nacido en otra edición pasa al ID de tu otro cartucho, en todas las generaciones. Un solo Deshacer.", "Android (Save › Integrity › “Fix everything”) and desktop (Tools › “Fix Pokémon with problems…”): the engine legalizes illegal Pokémon and those born in another edition move to your other cartridge’s ID, in every generation. A single Undo."),

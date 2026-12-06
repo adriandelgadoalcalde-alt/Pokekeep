@@ -47,7 +47,15 @@ public sealed class CompartirProvider : ContentProvider
         return cursor;
     }
 
-    public override string? GetType(Android.Net.Uri uri) => "application/octet-stream";
+    /// <summary>El tipo real por la extensión (1.3.3): una imagen tiene que anunciarse como imagen para que el selector la previsualice y las apps de fotos la acepten.</summary>
+    public override string? GetType(Android.Net.Uri uri) => TipoDe(uri.LastPathSegment);
+
+    public static string TipoDe(string? nombre) => System.IO.Path.GetExtension(nombre ?? string.Empty).ToLowerInvariant() switch
+    {
+        ".png" => "image/png",
+        ".txt" => "text/plain",
+        _ => "application/octet-stream",
+    };
     public override Android.Net.Uri? Insert(Android.Net.Uri uri, ContentValues? values) => null;
     public override int Delete(Android.Net.Uri uri, string? selection, string[]? selectionArgs) => 0;
     public override int Update(Android.Net.Uri uri, ContentValues? values, string? selection, string[]? selectionArgs) => 0;

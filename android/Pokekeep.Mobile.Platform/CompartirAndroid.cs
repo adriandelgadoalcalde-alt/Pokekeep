@@ -44,7 +44,10 @@ public sealed class CompartirAndroid(Context contexto) : ICompartirSistema
             var uri = Android.Net.Uri.Parse($"content://{Autoridad}/{Uri.EscapeDataString(System.IO.Path.GetFileName(ruta))}")!;
             var envio = new Intent(Intent.ActionSend).SetType(tipoMime)!.PutExtra(Intent.ExtraStream, uri)!.PutExtra(Intent.ExtraSubject, nombre)!.AddFlags(ActivityFlags.GrantReadUriPermission)!;
             envio.ClipData = ClipData.NewRawUri(nombre, uri);   // el permiso de lectura viaja con el ClipData del selector
-            contexto.StartActivity(Intent.CreateChooser(envio, titulo)!.AddFlags(ActivityFlags.NewTask | ActivityFlags.GrantReadUriPermission));
+            // El selector también necesita el permiso (1.3.3): sin su propio ClipData no puede abrir la URI y no enseña la vista previa de una imagen («No content provider»).
+            var selector = Intent.CreateChooser(envio, titulo)!.AddFlags(ActivityFlags.NewTask | ActivityFlags.GrantReadUriPermission)!;
+            selector.ClipData = ClipData.NewRawUri(nombre, uri);
+            contexto.StartActivity(selector);
             _ = ModeloCompartir.BorrarTrasAsync(ruta, ModeloCompartir.VidaArchivo);   // PKHeX borra el temporal a los 20 s (DeleteAsync); la hoja del sistema espera a que el usuario elija
             return null;
         }

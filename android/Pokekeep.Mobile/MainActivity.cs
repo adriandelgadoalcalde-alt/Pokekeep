@@ -60,6 +60,13 @@ namespace Pokekeep.Mobile;
         @".*\\.wb7", @".*\\..*\\.wb7", @".*\\..*\\..*\\.wb7", @".*\\.wb8", @".*\\..*\\.wb8", @".*\\..*\\..*\\.wb8", @".*\\.gp1", @".*\\..*\\.gp1", @".*\\..*\\..*\\.gp1" })]
 public class MainActivity : AvaloniaMainActivity
 {
+    /// <summary>1.3.3: la frecuencia de refresco del ajuste (120 Hz en el S24): ver <see cref="RefrescoAndroid"/>.</summary>
+    private RefrescoAndroid? _refresco;
+    private AtrasPredictivoAndroid? _atras;
+    private readonly Action _republicarAtajos;
+
+    public MainActivity() => _republicarAtajos = () => AtajosAndroid.Publicar(this);
+
     protected override void OnCreate(Bundle? savedInstanceState)
     {
 #if POKEKEEP_PRUEBAS
@@ -74,6 +81,10 @@ public class MainActivity : AvaloniaMainActivity
             Pokekeep.Mobile.Ui.Design.KeyboardAwareLayout.TecladoDelSistemaVisible = () => Window?.DecorView?.RootWindowInsets is { } insets
                 ? insets.IsVisible(global::Android.Views.WindowInsets.Type.Ime()) : null;
         base.OnCreate(savedInstanceState);
+        _refresco = new RefrescoAndroid(this);
+        _refresco.Aplicar();   // la ventana ya existe: el modo preferido vale desde el primer fotograma (la superficie se pide al crearse)
+        AtajosAndroid.Publicar(this);
+        Pokekeep.Mobile.Ui.Localizacion.IdiomaInterfaz.Actual.Cambiado += _republicarAtajos;   // los textos de los atajos siguen al idioma de la interfaz
         if (savedInstanceState is null) RecibirArchivo(Intent);   // arranque en frio desde «Abrir con» o «Compartir» (el equivalente de los argumentos de PKHeX, PK-MENU-045)
     }
 
@@ -93,18 +104,39 @@ public class MainActivity : AvaloniaMainActivity
     {
         if (!hasFocus) Pokekeep.Mobile.Ui.Design.CicloInteraccion.Interrumpir();
         base.OnWindowFocusChanged(hasFocus);
-        if (hasFocus) RevisarTeclado();
+        if (hasFocus) { RevisarTeclado(); _refresco?.Aplicar(); }
+    }
+
+    protected override void OnStart()
+    {
+        base.OnStart();
+        // Después del de Avalonia (lo añade base.OnStart): el último registrado recibe el gesto primero.
+        if (OperatingSystem.IsAndroidVersionAtLeast(33))
+        {
+            _atras = new AtrasPredictivoAndroid(this);
+            OnBackPressedDispatcher.AddCallback(this, _atras);
+        }
     }
 
     protected override void OnStop()
     {
         Pokekeep.Mobile.Ui.ViewModels.ShellViewModel.PararGritoActivo();
+        _atras?.Remove();
+        _atras = null;
         base.OnStop();
+    }
+
+    protected override void OnDestroy()
+    {
+        _refresco?.Soltar();
+        Pokekeep.Mobile.Ui.Localizacion.IdiomaInterfaz.Actual.Cambiado -= _republicarAtajos;
+        base.OnDestroy();
     }
 
     protected override void OnResume()
     {
         base.OnResume();
+        _refresco?.Aplicar();
         ShellViewModel.RevalidarRecientesEnPrimerPlano();
         RevisarTeclado();
     }
@@ -123,6 +155,7 @@ public class MainActivity : AvaloniaMainActivity
     private void RecibirArchivo(Intent? intent)
     {
         if (intent is null) return;
+        if (AtajosAndroid.Recibir(intent)) { Intent = new Intent(Intent.ActionMain); return; }   // 1.3.3: un atajo del icono (Última partida, Librería…)
         global::Android.Net.Uri? uri;
         OrigenArchivo origen;
         if (intent.Action == Intent.ActionView) { uri = intent.Data; origen = OrigenArchivo.AbrirCon; }

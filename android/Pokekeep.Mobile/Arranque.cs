@@ -157,7 +157,11 @@ internal static class Arranque
     public static Control CrearRaiz()
     {
         var relojInicio = System.Diagnostics.Stopwatch.StartNew();
+        Pokekeep.Mobile.Ui.Design.Movimiento.Composicion = true;   // 1.3.3: entradas en el hilo de render, sin recolocar la página en cada fotograma
         AplicarPreferenciasDelSistema(global::Android.App.Application.Context);
+        // 1.3.3: la frecuencia de refresco elegida, antes del primer fotograma (un archivo de pocos bytes); la actividad la aplica al cambiar.
+        try { Pokekeep.Mobile.Ui.Design.Refresco.Poner(new Pokekeep.Mobile.Ui.Ajustes.PreferenciasPantalla(global::Android.App.Application.Context.FilesDir!.AbsolutePath).LeerRefresco()); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
         AnalizadorLegalidad.Asincrono = true;   // los avisos de legalidad de la caja se rellenan en segundo plano: deslizar entre cajas no espera al analisis (120 Hz)
         var vm = new ArranqueViewModel();
         var host = new ContentControl { Content = new ArranqueView { DataContext = vm }, HorizontalContentAlignment = Avalonia.Layout.HorizontalAlignment.Stretch, VerticalContentAlignment = Avalonia.Layout.VerticalAlignment.Stretch };

@@ -33,7 +33,9 @@ public sealed partial class ShellViewModel
             };
             if (datos is not null)
             {
-                secciones.Add(new(IdiomaInterfaz.T("ListaCarpetas.Carpetas"), [.. datos.Carpetas.Select(c =>
+                // Sin carpetas recordadas no hay sección: antes salía «Carpetas» con una tarjeta vacía (visto en el emulador, 6-dic-2026).
+                if (datos.Carpetas.Count > 0)
+                    secciones.Add(new(IdiomaInterfaz.T("ListaCarpetas.Carpetas"), [.. datos.Carpetas.Select(c =>
                     new EntradaHoja(c.Nombre, IdiomaInterfaz.T("Gestor.Recursivo"), "FolderOpen", () => _ = ListarCarpetaPartidas(c)))]));
                 foreach (var grupo in datos.Partidas.GroupBy(p => p.Carpeta))
                     secciones.Add(new(grupo.Key, [.. grupo.Select(p => new EntradaHoja(p.Documento.Nombre, JuegoDeReciente(p.Juego), "HardDrive",

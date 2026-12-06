@@ -27,5 +27,16 @@ public static class EntradasExternas
 
     public static bool TryTomar(out EntradaExterna entrada) => Cola.TryDequeue(out entrada!);
 
-    public static int Pendientes => Cola.Count;
+    private static readonly ConcurrentQueue<string> Atajos = new();
+
+    /// <summary>1.3.3: un atajo del icono de la app (<see cref="AtajosApp"/>). Entra por el mismo buzón que un archivo: con la app cerrada espera a que la Shell esté lista.</summary>
+    public static void PedirAtajo(string id)
+    {
+        Atajos.Enqueue(id);
+        Llegada?.Invoke();
+    }
+
+    public static bool TryTomarAtajo(out string id) => Atajos.TryDequeue(out id!);
+
+    public static int Pendientes => Cola.Count + Atajos.Count;
 }

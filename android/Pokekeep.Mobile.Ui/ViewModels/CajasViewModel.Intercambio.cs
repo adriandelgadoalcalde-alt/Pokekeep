@@ -314,6 +314,22 @@ public sealed partial class CajasViewModel
             entradas.Add(new(IdiomaInterfaz.T("Cajas.ExportarTodasCajas"), IdiomaInterfaz.T("Cajas.CopiaSetsTodasCajas"), "ClipboardCopy", () => _ = ExportarShowdownDePartidaAsync(ZonaShowdown.TodasLasCajas), Motivo: motivo));
         }
         if (entradas.Count > 0) yield return new SeccionHoja(IdiomaInterfaz.T("Ajustes.Pkhex.Grupo.16"), entradas);
+        if (sav.HasParty)
+            yield return new SeccionHoja(IdiomaInterfaz.T("Tarjeta.Seccion"),
+                [new(IdiomaInterfaz.T("Tarjeta.Compartir"), IdiomaInterfaz.T("Tarjeta.Compartir.Ayuda"), "Image", CompartirTarjetaEquipo, Motivo: _anfitrion?.Compartir is null ? IdiomaInterfaz.T("Cajas.CompartirDisponibleAqui") : null)]);
+    }
+
+    /// <summary>1.3.3: la tarjeta del equipo (<see cref="TarjetaEquipo"/>) en PNG por la hoja de compartir del sistema.</summary>
+    public void CompartirTarjetaEquipo()
+    {
+        if (_anfitrion?.Compartir is not { } sistema) { Aviso(IdiomaInterfaz.T("Cajas.CompartirDisponibleAqui"), ok: false); return; }
+        if (Modelo.TarjetaEquipo.Desde(Sesion) is not { } tarjeta) { Aviso(IdiomaInterfaz.T("Cajas.EquipoTieneNingunPokemon"), ok: false); return; }
+        try
+        {
+            var png = Design.ImagenTarjetaEquipo.Png(tarjeta, (int)Sesion.ModoSprites);
+            if (sistema.CompartirArchivo(IdiomaInterfaz.T("Tarjeta.Compartir"), tarjeta.NombreArchivo(), png, "image/png") is { } motivo) Aviso(motivo, ok: false);
+        }
+        catch (Exception ex) { Aviso(IdiomaInterfaz.T("Editor.PodidoCompartir") + ex.Message, ok: false); }
     }
 
     private enum ZonaShowdown { Equipo, CajaActual, TodasLasCajas }

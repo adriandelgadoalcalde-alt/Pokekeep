@@ -82,7 +82,7 @@
             </StackPanel>
           </v:MenuView.Pie>
         </v:MenuView></Panel>
-        <Panel Classes="pagina" IsVisible="{Binding Editando}"><v:EditorView DataContext="{Binding Editor}" /></Panel>
+        <Panel Classes="pagina" IsVisible="{Binding Editando}"><v:EditorView Name="VistaEditor" /></Panel>   <!-- su DataContext lo pone ShellView.EnlazarEditor (1.3.3: desmontar al cerrar va después del fotograma) -->
         <Panel Classes="pagina" IsVisible="{Binding ViendoRegistros}"><v:RegistrosView DataContext="{Binding RegistrosVm}" /></Panel>
         <Panel Classes="pagina" IsVisible="{Binding ViendoPantalla}">
           <ContentControl Content="{Binding Pantalla}">

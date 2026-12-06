@@ -944,7 +944,7 @@
 
   <!-- Animaciones base. Solo existen bajo .movimiento: con «reducir movimiento» del sistema la raiz lleva .sin-movimiento y ninguna se declara (Movimiento.Aplicar).
        Se animan Opacity y Margin (Avalonia 12 no trae animador por defecto para RenderTransform). -->
-  <Style Selector="Border.movimiento Panel.pagina[IsVisible=True]">
+  <Style Selector="Border.movimiento:not(.composicion) Panel.pagina[IsVisible=True]">
     <Style.Animations>
       <Animation Duration="0:0:0.2" Easing="CubicEaseOut">
         <KeyFrame Cue="0%"><Setter Property="Opacity" Value="0" /><Setter Property="Margin" Value="0,14,0,0" /></KeyFrame>
@@ -952,7 +952,7 @@
       </Animation>
     </Style.Animations>
   </Style>
-  <Style Selector="Border.movimiento Panel.hoja[IsVisible=True] > Button.velo">
+  <Style Selector="Border.movimiento:not(.composicion) Panel.hoja[IsVisible=True] > Button.velo">
     <Style.Animations>
       <Animation Duration="0:0:0.2" Easing="CubicEaseOut">
         <KeyFrame Cue="0%"><Setter Property="Opacity" Value="0" /></KeyFrame>
@@ -960,7 +960,7 @@
       </Animation>
     </Style.Animations>
   </Style>
-  <Style Selector="Border.movimiento Panel.hoja[IsVisible=True] Border.panel-hoja">
+  <Style Selector="Border.movimiento:not(.composicion) Panel.hoja[IsVisible=True] Border.panel-hoja">
     <Style.Animations>
       <Animation Duration="0:0:0.28" Easing="CubicEaseOut">
         <KeyFrame Cue="0%"><Setter Property="Opacity" Value="0" /><Setter Property="Margin" Value="0,0,0,-48" /></KeyFrame>
@@ -968,7 +968,7 @@
       </Animation>
     </Style.Animations>
   </Style>
-  <Style Selector="Border.movimiento Border.toast[IsVisible=True]">
+  <Style Selector="Border.movimiento:not(.composicion) Border.toast[IsVisible=True]">
     <Style.Animations>
       <Animation Duration="0:0:0.22" Easing="CubicEaseOut">
         <KeyFrame Cue="0%"><Setter Property="Opacity" Value="0" /><Setter Property="Margin" Value="16,-8,16,0" /></KeyFrame>
@@ -976,7 +976,7 @@
       </Animation>
     </Style.Animations>
   </Style>
-  <Style Selector="Border.movimiento Expander.plegable /template/ StackPanel.cuerpo-plegable[IsVisible=True]">
+  <Style Selector="Border.movimiento:not(.composicion) Expander.plegable /template/ StackPanel.cuerpo-plegable[IsVisible=True]">
     <Style.Animations>
       <Animation Duration="0:0:0.2" Easing="CubicEaseOut">
         <KeyFrame Cue="0%"><Setter Property="Opacity" Value="0" /><Setter Property="Margin" Value="0,-8,0,0" /></KeyFrame>
@@ -984,6 +984,14 @@
       </Animation>
     </Style.Animations>
   </Style>
+  <!-- 1.3.3: con .composicion (el móvil) las mismas entradas van en el hilo de render y sin tocar la maqueta (Design/Entrada.cs): las de arriba animaban Margin y
+       recolocaban la página entera en cada fotograma. Las pruebas de PC siguen con las de arriba salvo las que activan la composición. -->
+  <Style Selector="Border.movimiento.composicion Panel.pagina"><Setter Property="d:Entrada.Tipo" Value="Pagina" /></Style>
+  <Style Selector="Border.movimiento.composicion Panel.hoja > Button.velo"><Setter Property="d:Entrada.Tipo" Value="Velo" /></Style>
+  <Style Selector="Border.movimiento.composicion Panel.hoja"><Setter Property="d:Entrada.Tipo" Value="ContenedorHoja" /></Style>
+  <Style Selector="Border.movimiento.composicion Panel.hoja Border.panel-hoja"><Setter Property="d:Entrada.Tipo" Value="Hoja" /></Style>
+  <Style Selector="Border.movimiento.composicion Border.toast"><Setter Property="d:Entrada.Tipo" Value="Aviso" /></Style>
+  <Style Selector="Border.movimiento.composicion Expander.plegable /template/ StackPanel.cuerpo-plegable"><Setter Property="d:Entrada.Tipo" Value="Plegable" /></Style>
   <!-- Seleccion de casilla: transicion suave de fondo y borde -->
   <Style Selector="Border.movimiento Border.casilla">
     <Setter Property="Transitions">

@@ -267,10 +267,16 @@ public sealed partial class EditorViewModel : ObservableObject, IAnfitrionEditor
         Reevaluar();
     }
 
+    /// <summary>1.3.3: sube cada vez que una edición convierte al Pokémon en variocolor (no al abrir uno que ya lo era ni al cambiar de especie); la vista lanza el destello del sprite.</summary>
+    [ObservableProperty] private int _pulsoVariocolor;
+    private bool _cabeceraLista;
+
     private void ActualizarCabecera()
     {
         var pk = Modelo.Borrador;
         var t = _sesion.Textos;
+        if (_cabeceraLista && !Brillante && pk.IsShiny && Especie == pk.Species && !pk.IsEgg) PulsoVariocolor++;
+        _cabeceraLista = true;
         NombreEspecie = pk.Species < t.Species.Count ? t.Species[pk.Species] : "—";
         Especie = pk.Species; Forma = pk.Form; Genero = pk.Gender; Brillante = pk.IsShiny; Huevo = pk.IsEgg; Contexto = (int)pk.Context;
         ArgumentoForma = pk is IFormArgument f ? f.FormArgument : 0;
@@ -288,13 +294,38 @@ public sealed partial class EditorViewModel : ObservableObject, IAnfitrionEditor
             Estado = e; TextoEstado = LegalidadUi.Texto(e); ClaseEstado = LegalidadUi.ClaseInsignia(e); GlifoEstado = LegalidadUi.Glifo(e);
         }
         if (!AnalizadorLegalidad.Asincrono) { Poner(LegalidadUi.Evaluar(copia)); return; }
-        var version = ++_versionLegalidad;
-        _ = Task.Run(() =>
+        ++_versionLegalidad;
+        // 1.3.3 (edición más sólida): como mucho un análisis en marcha y el último borrador esperando. Antes, cada tecla de un número lanzaba
+        // un análisis completo en otro hilo aunque los anteriores siguieran corriendo, y solo valía el último.
+        if (_analizando) { _pendienteLegalidad = copia; return; }
+        Lanzar(copia);
+
+        void Lanzar(PKM pk)
         {
-            var e = LegalidadUi.Evaluar(copia);
-            Avalonia.Threading.Dispatcher.UIThread.Post(() => { if (version == _versionLegalidad) Poner(e); });
-        });
+            _analizando = true;
+            AnalisisLanzados++;
+            var version = _versionLegalidad;
+            _ = Task.Run(() =>
+            {
+                EstadoLegal e;
+                try { e = LegalidadUi.Evaluar(pk); }
+                catch (Exception) { e = EstadoLegal.SinDatos; }
+                Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+                {
+                    if (version == _versionLegalidad) Poner(e);
+                    _analizando = false;
+                    if (_pendienteLegalidad is { } siguiente) { _pendienteLegalidad = null; Lanzar(siguiente); }
+                });
+            });
+        }
     }
+
+    private bool _analizando;
+    private PKM? _pendienteLegalidad;
+    /// <summary>Análisis de legalidad lanzados desde que se abrió el editor (pruebas).</summary>
+    internal int AnalisisLanzados { get; private set; }
+    /// <summary>Hay un análisis en marcha o esperando (pruebas).</summary>
+    internal bool AnalizandoLegalidad => _analizando || _pendienteLegalidad is not null;
 
     // ---- Escrituras desde los campos ----
     public void EscribirTexto(CampoVm c, string texto, bool final)

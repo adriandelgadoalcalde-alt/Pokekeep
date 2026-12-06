@@ -25,7 +25,7 @@
             </DataTemplate>
           </ItemsControl.ItemTemplate>
         </ItemsControl>
-        <ItemsControl ItemsSource="{Binding Secciones}">
+        <ItemsControl d:MostrarPorPartes.Fuente="{Binding Secciones}">
           <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="12" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
           <ItemsControl.DataTemplates>
             <DataTemplate x:DataType="vm:SeccionPlanaVm"><v:SeccionPlanaView /></DataTemplate>

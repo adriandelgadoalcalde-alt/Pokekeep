@@ -47,7 +47,30 @@ public sealed partial class ShellViewModel
     /// </summary>
     public async Task AtenderEntradasExternasAsync()
     {
-        if (!Ocupado && !_sustituida && EntradasExternas.TryTomar(out var e)) await AbrirDocumentoAsync(e.Documento, e.Origen);
+        if (Ocupado || _sustituida) return;
+        if (EntradasExternas.TryTomarAtajo(out var atajo)) { await EjecutarAtajoAsync(atajo); return; }
+        if (EntradasExternas.TryTomar(out var e)) await AbrirDocumentoAsync(e.Documento, e.Origen);
+    }
+
+    /// <summary>
+    /// Lo que hace cada atajo del icono (<see cref="AtajosApp"/>), lo mismo que su botón dentro de la app: «Última partida» abre la primera de Recientes (si ya está abierta, solo enseña
+    /// sus cajas); «Abrir partida», el selector de archivos; «Librería», esa pestaña; «Gestor de partidas», su hoja. Un id desconocido no hace nada. True si hizo algo.
+    /// </summary>
+    public async Task<bool> EjecutarAtajoAsync(string id)
+    {
+        switch (id)
+        {
+            case AtajosApp.Ultima:
+                var reciente = Recientes.FirstOrDefault() ?? _servicios?.Recientes().Select(r => new FilaReciente(r, string.Empty)).FirstOrDefault();
+                if (reciente is null) { Informar(IdiomaInterfaz.T("Atajos.SinRecientes"), "aviso", "CircleAlert"); return false; }
+                if (Sesion?.Documento?.Uri is { } uri && string.Equals(uri, reciente.Referencia.Uri, StringComparison.Ordinal)) { NavegarDestinoCommand.Execute(Destino.Pokemon); return true; }
+                await AbrirRecienteCommand.ExecuteAsync(reciente);
+                return true;
+            case AtajosApp.Abrir: await AbrirCommand.ExecuteAsync(null); return true;
+            case AtajosApp.Libreria: NavegarDestinoCommand.Execute(Destino.Libreria); return true;
+            case AtajosApp.Gestor: AbrirGestorPartidasCommand.Execute(null); return true;
+            default: return false;
+        }
     }
 
     /// <summary>Esta Shell ya pasó la partida a otra (una partida nueva sustituye a la Shell): la vieja no atiende más el buzón.</summary>
