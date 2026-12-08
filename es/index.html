@@ -428,6 +428,17 @@ section.alterna { background: var(--superficie); border-block: 1px solid var(--l
 .opcion { padding: 22px; border-radius: 16px; border: 1px solid var(--linea); background: var(--superficie); display: grid; gap: 8px; align-content: start; }
 .opcion.nuestra { border-color: var(--oro); background: var(--oro-suave); }
 .opcion p { color: var(--texto-2); }
+.comparativa { margin-top: 28px; overflow-x: auto; border: 1px solid var(--linea); border-radius: 16px; background: var(--superficie); }
+.comparativa table { width: 100%; border-collapse: collapse; }
+.comparativa caption { caption-side: bottom; text-align: left; padding: 12px 18px 16px; color: var(--texto-2); font-size: .92em; }
+.comparativa th, .comparativa td { padding: 10px 18px; text-align: left; vertical-align: top; border-top: 1px solid var(--linea); }
+.comparativa thead th { border-top: 0; font-family: var(--serif); }
+.comparativa tbody th { font-weight: 400; }
+.comparativa .si { color: var(--ok); }
+.comparativa .nd { color: var(--texto-2); }
+@media (max-width: 520px) { .comparativa table { font-size: .93em; hyphens: auto; } .comparativa th, .comparativa td { padding: 8px 10px; } .comparativa caption { padding: 10px 10px 14px; } }
+.obtainium { margin-top: 14px; }
+.obtainium .boton { display: inline-flex; }
 @media (max-width: 760px) { .eleccion { grid-template-columns: minmax(0, 1fr); } }
 
 .preguntas { display: grid; gap: 10px; max-width: 52em; }
@@ -605,6 +616,7 @@ footer .fila { display: flex; flex-wrap: wrap; gap: 8px 22px; }
           <li>Abre el archivo e instálalo. Hace falta Android 10 o posterior, de 64 bits, y ocupa unos 700 MB, o unos 190 MB el ligero. Los dos llevan la misma firma, así que se puede pasar de uno a otro instalando encima.</li>
           <li>Para actualizar, instala el APK nuevo encima del anterior: se conservan los ajustes, el historial y el banco. O añade <code>https://github.com/adriandelgadoalcalde-alt/Pokekeep</code> como fuente en <a href="https://github.com/ImranR98/Obtainium">Obtainium</a> y te avisará cuando haya una versión nueva.</li>
         </ol>
+        <p class="obtainium"><a class="boton" href="obtainium://add/https://github.com/adriandelgadoalcalde-alt/Pokekeep">Añadir a Obtainium</a></p>
       </div>
       <div class="opcion">
         <h3>Windows</h3>
@@ -616,6 +628,8 @@ footer .fila { display: flex; flex-wrap: wrap; gap: 8px 22px; }
       </div>
     </div>
     <p class="pie-seccion">Puedes comparar el SHA-256 de cada archivo con el de las notas de la versión.</p>
+    <p class="pie-seccion">El APK publicado lleva además paquetes de imágenes y sonidos sacados de los juegos (vistas previas, iconos de caja, gritos). No son código y no están en el repositorio; la app compila y funciona sin ellos, con los sprites de PKHeX.</p>
+
   </div>
 </section>
 
@@ -631,6 +645,30 @@ footer .fila { display: flex; flex-wrap: wrap; gap: 8px 22px; }
       <div class="opcion"><h3>PKHeX</h3><p>Si quieres control manual total en Windows. Pokekeep para Windows <em>es</em> PKHeX: no pierdes nada si cambias, ni si te quedas.</p></div>
       <div class="opcion"><h3>PKHeX + Auto Legality Mod</h3><p>Si ya trabajas con sets de Showdown dentro de PKHeX. Pokekeep usa Auto Legality Mod por dentro cuando hay que regenerar un Pokémon.</p></div>
       <div class="opcion"><h3>PKSM</h3><p>Si quieres editar directamente en una consola modificada, sin mover partidas. Pokekeep trabaja con archivos de partida en Android o Windows.</p></div>
+    </div>
+    <p class="pie-seccion">Hay otros editores para Android hechos sobre PKHeX. Aquí está Pokekeep junto a PKForge, el más conocido, función por función.</p>
+    <div class="comparativa">
+      <table>
+        <caption>Comprobado el 8 de diciembre de 2026 con el <a href="https://github.com/sofianeelhor/PKForge">README de PKForge</a> y su <a href="https://github.com/sofianeelhor/PKForge/releases/tag/v3.2.4">versión 3.2.4</a>. «No lo dice» significa que su página no lo cuenta, no que le falte. NovaDEX, en <a href="https://projectpokemon.org/home/files/category/53-save-editing">Project Pokémon</a>, es otra opción.</caption>
+        <thead><tr><td></td><th scope="col">Pokekeep</th><th scope="col">PKForge</th></tr></thead>
+        <tbody>
+        <tr><th scope="row">Hecho sobre PKHeX.Core</th><td class="si">Sí</td><td class="si">Sí</td></tr>
+        <tr><th scope="row">Legalizar con un toque</th><td class="si">Sí</td><td class="si">Sí</td></tr>
+        <tr><th scope="row">Solo escribe un Pokémon si la comprobación de PKHeX lo acepta (Auto Legality Mod solo propone)</th><td class="si">Sí</td><td class="nd">No lo dice</td></tr>
+        <tr><th scope="row">Enseña lo que no se puede conseguir en cada juego, y por qué</th><td class="si">Sí: Librería y «Hacia el 100&nbsp;%»</td><td class="nd">No lo dice</td></tr>
+        <tr><th scope="row">Cada editor, probado byte a byte con los formularios de PKHeX</th><td class="si">Sí</td><td class="nd">No lo dice</td></tr>
+        <tr><th scope="row">Edición masiva</th><td class="si">Sí</td><td class="si">Sí</td></tr>
+        <tr><th scope="row">Banco entre juegos</th><td class="si">Sí</td><td class="si">Sí</td></tr>
+        <tr><th scope="row">Regalos misteriosos, sin conexión</th><td class="si">Sí</td><td class="si">Sí</td></tr>
+        <tr><th scope="row">Sets de Showdown y códigos QR</th><td class="si">Sí</td><td class="si">Sí</td></tr>
+        <tr><th scope="row">Mando</th><td class="no">No</td><td class="si">Sí</td></tr>
+        <tr><th scope="row">Modo de dos pantallas</th><td class="no">No</td><td class="si">Sí</td></tr>
+        <tr><th scope="row">Versión de Windows</th><td class="si">Sí: PKHeX portable</td><td class="nd">No lo dice</td></tr>
+        <tr><th scope="row">Español de España</th><td class="si">Sí</td><td class="nd">No lo dice</td></tr>
+        <tr><th scope="row">Tamaño del APK</th><td>Unos 700 MB, o 190 MB la ligera</td><td>82 MB</td></tr>
+        <tr><th scope="row">Licencia</th><td>GPLv3 o posterior</td><td>GPLv3 o posterior</td></tr>
+        </tbody>
+      </table>
     </div>
   </div>
 </section>
