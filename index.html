@@ -94,7 +94,7 @@
       "alternateName": "PKHeX Pokekeep",
       "description": "Free Pokémon save editor for Android and Windows, built on PKHeX, with automatic legality: “Legalize automatically” fixes only what PKHeX flags and checks the result with PKHeX’s own rules before writing it.",
       "applicationCategory": "UtilitiesApplication",
-      "operatingSystem": "Android 10 or later, Windows 10 and 11 (64-bit)",
+      "operatingSystem": "Android 10 or later and Windows 10 and 11, 64-bit",
       "softwareVersion": "1.3.3",
       "datePublished": "2026-10-26",
       "license": "https://www.gnu.org/licenses/gpl-3.0.html",
@@ -111,6 +111,7 @@
       "url": "https://adriandelgadoalcalde-alt.github.io/Pokekeep/",
       "downloadUrl": [
         "https://github.com/adriandelgadoalcalde-alt/Pokekeep/releases/download/v1.3.3/Pokekeep-1.3.3.apk",
+        "https://github.com/adriandelgadoalcalde-alt/Pokekeep/releases/download/v1.3.3/Pokekeep-1.3.3-lite.apk",
         "https://github.com/adriandelgadoalcalde-alt/Pokekeep/releases/download/v1.3.3/PKHeX-Pokekeep-1.3.3.zip"
       ],
       "installUrl": "https://github.com/adriandelgadoalcalde-alt/Pokekeep/releases/latest",
@@ -271,7 +272,7 @@
           "name": "Why is the APK so big?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "About 700 MB, because it carries the previews and icons of every game so that it works offline."
+            "text": "The full APK is about 700 MB because it carries the previews and icons of every game so that it works offline. The lite APK is about 190 MB: it is the same app, but from X/Y onwards the preview is the PKHeX sprite."
           }
         },
         {
@@ -477,7 +478,7 @@ footer .fila { display: flex; flex-wrap: wrap; gap: 8px 22px; }
       <p class="sello" id="sello">✓ Checked by PKHeX.Core 26.10.18</p>
       <div class="descargas">
         <a class="boton principal" id="descarga-apk" href="https://github.com/adriandelgadoalcalde-alt/Pokekeep/releases/download/v1.3.3/Pokekeep-1.3.3.apk">
-          <span class="sistema"><b>Android</b> 10+</span>
+          <span class="sistema"><b>Android</b> 10+ · 64-bit</span>
           <span class="detalle">APK · about 700 MB · <span class="ver">v1.3.3</span></span>
         </a>
         <a class="boton" id="descarga-zip" href="https://github.com/adriandelgadoalcalde-alt/Pokekeep/releases/download/v1.3.3/PKHeX-Pokekeep-1.3.3.zip">
@@ -486,6 +487,7 @@ footer .fila { display: flex; flex-wrap: wrap; gap: 8px 22px; }
         </a>
       </div>
       <p class="notas-descarga">Free and open source (GPL-3.0). No account, no ads, and the Android app doesn’t ask for Internet access.
+        Short on space? <a id="descarga-apk-lite" href="https://github.com/adriandelgadoalcalde-alt/Pokekeep/releases/download/v1.3.3/Pokekeep-1.3.3-lite.apk">Lite APK</a> (about 190 MB): the same app, with the PKHeX sprite as the preview from X/Y onwards.
         <a href="https://github.com/adriandelgadoalcalde-alt/Pokekeep/releases/latest">Release notes and SHA-256</a></p>
     </div>
     <div class="telefono">
@@ -600,7 +602,7 @@ footer .fila { display: flex; flex-wrap: wrap; gap: 8px 22px; }
         <ol>
           <li>Download the APK with the button at the top of this page, or from the <a href="https://github.com/adriandelgadoalcalde-alt/Pokekeep/releases/latest">Releases page</a>.</li>
           <li>When Android asks, allow your browser or file manager to install unknown apps. Pokekeep isn’t on Google Play.</li>
-          <li>Open the file and install it. It needs Android 10 or later and about 700 MB.</li>
+          <li>Open the file and install it. It needs 64-bit Android 10 or later and about 700 MB, or about 190 MB for the lite APK. Both have the same signature, so you can switch from one to the other by installing over it.</li>
           <li>To update, install the new APK over the old one: settings, history and bank are kept. Or add <code>https://github.com/adriandelgadoalcalde-alt/Pokekeep</code> as a source in <a href="https://github.com/ImranR98/Obtainium">Obtainium</a> and it will tell you when there is a new version.</li>
         </ol>
       </div>
@@ -645,7 +647,7 @@ footer .fila { display: flex; flex-wrap: wrap; gap: 8px 22px; }
       <details><summary>How is it different from PKHeX and PKSM?</summary><p>Pokekeep for Windows is PKHeX with two more buttons (“Legalize automatically” and “Optimize stats”), a Library tab and bulk operations. The Android app is a separate app for phones that uses the same engine, PKHeX.Core. PKSM edits directly on a modded console, while Pokekeep works with save files. There is a <a href="#compare">longer comparison</a> above.</p></details>
       <details><summary>Is it official?</summary><p>No. Pokekeep is a fan-made tool and isn’t affiliated with Nintendo, Creatures Inc., GAME FREAK inc. or The Pokémon Company.</p></details>
       <details><summary>Will legal Pokémon work online?</summary><p>Pokekeep makes them legal by PKHeX’s rules, which are the best public rules there are. Online services can run checks of their own, so we can’t promise anything about online play. Use it at your own risk.</p></details>
-      <details><summary>Why is the APK so big?</summary><p>About 700 MB, because it carries the previews and icons of every game so that it works offline.</p></details>
+      <details><summary>Why is the APK so big?</summary><p>The full APK is about 700 MB because it carries the previews and icons of every game so that it works offline. If that’s too much, the lite APK is about 190 MB: it is the same app, but from X/Y onwards the preview is the PKHeX sprite.</p></details>
       <details><summary>How do I update it?</summary><p>Install the new APK over the old one: settings, history and bank are kept. Or add <code>https://github.com/adriandelgadoalcalde-alt/Pokekeep</code> to Obtainium and it will tell you when there’s a new version.</p></details>
       <details><summary>Android says the app is unsafe or blocks it</summary><p>Pokekeep isn’t on Google Play, so Android asks you to allow installs from your browser or file manager. You can compare the file’s SHA-256 with the one in the release notes.</p></details>
       <details><summary>I found a bug or have an idea</summary><p>Open an <a href="https://github.com/adriandelgadoalcalde-alt/Pokekeep/issues/new/choose">issue on GitHub</a> or start a <a href="https://github.com/adriandelgadoalcalde-alt/Pokekeep/discussions">discussion</a>. English or Spanish, both are fine.</p></details>
