@@ -1,0 +1,121 @@
+From 45328818beed5901e1d9d7e76037afcbdc7c5ba3 Mon Sep 17 00:00:00 2001
+From: Pokekeep <pokekeep@invalid>
+Date: Tue, 8 Dec 2026 02:55:15 +0100
+Subject: [PATCH] Pokekeep: exportar para otro emulador, pista de por que no
+ abre un archivo y ordenes de caja propios (1.4.0)
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+I-19: entrada «Exportar para otro emulador…» en Archivo. I-18: la pista del analisis se añade a los avisos de archivo demasiado grande, pequeño o no reconocido. I-14: submenu «Tus ordenes» en el menu de caja.
+---
+ .../Controls/SAV Editor/BoxMenuStrip.cs       | 26 +++++++++++++++++++
+ PKHeX.WinForms/MainWindow/Main.cs             |  6 ++---
+ PKHeX.WinForms/Pokekeep/Main.Pokekeep.cs      |  6 +++++
+ .../Pokekeep/PokekeepIntegration.cs           |  5 ++++
+ 4 files changed, 40 insertions(+), 3 deletions(-)
+
+diff --git a/PKHeX.WinForms/Controls/SAV Editor/BoxMenuStrip.cs b/PKHeX.WinForms/Controls/SAV Editor/BoxMenuStrip.cs
+index 50173e086..e8d08da7a 100644
+--- a/PKHeX.WinForms/Controls/SAV Editor/BoxMenuStrip.cs	
++++ b/PKHeX.WinForms/Controls/SAV Editor/BoxMenuStrip.cs	
+@@ -46,9 +46,35 @@ private void AddPokekeepItems()
+         mnuPokekeepComplete.Click += (_, _) => Pokekeep.RunLivingDex();
+         parent.DropDownItems.AddRange([mnuPokekeepBox, mnuPokekeepAllBoxes, mnuPokekeepComplete]);
+         Items.Add(parent);
++        // I-14 (1.4.0): órdenes de caja propios de varios criterios, los mismos que en Android. Se aplican con el mismo flujo de cualquier ordenación (Mayús = todas las cajas).
++        mnuPokekeepOrdenes.DropDownOpening += (_, _) => RellenarOrdenesPropios();
++        mnuPokekeepOrdenes.DropDownItems.Add(new ToolStripMenuItem());   // para que el submenú se abra y se rellene al abrirlo
++        Items.Add(mnuPokekeepOrdenes);
+         Opening += (_, _) => UpdatePokekeepItems();
+     }
+ 
++    private readonly ToolStripMenuItem mnuPokekeepOrdenes = new() { Name = "mnu_PokekeepOrdenes", Text = OrdenesCajaTextos.Menu, ToolTipText = OrdenesCajaTextos.MenuAyuda, Image = Resources.numlohi };
++
++    private string TituloOrden(BoxManipType t) => Items.Find($"mnu_{t}", true) is [{ } item, ..] ? item.Text : t.ToString();
++
++    private void RellenarOrdenesPropios()
++    {
++        mnuPokekeepOrdenes.DropDownItems.Clear();
++        foreach (var orden in OrdenesCajaEscritorio.Almacen.Lista)
++        {
++            var manip = OrdenesCajaEscritorio.Manipulacion(SAV.SAV, orden);
++            var item = new ToolStripMenuItem(OrdenesCajaEscritorio.Nombre(orden.Criterios, TituloOrden)) { Enabled = manip is not null, ToolTipText = manip is null ? OrdenesCajaTextos.NoEnEstaPartida : OrdenesCajaTextos.Descripcion(orden.Criterios.Count) };
++            if (manip is not null)
++                item.Click += (_, _) => Manipulator.Execute(manip, SAV.CurrentBox, All, false);
++            mnuPokekeepOrdenes.DropDownItems.Add(item);
++        }
++        if (mnuPokekeepOrdenes.DropDownItems.Count > 0)
++            mnuPokekeepOrdenes.DropDownItems.Add(new ToolStripSeparator());
++        var gestionar = new ToolStripMenuItem(OrdenesCajaTextos.CrearOBorrar);
++        gestionar.Click += (_, _) => { using var f = new AutoLegalidad.Ui.Cajas.FormOrdenesCaja(OrdenesCajaEscritorio.Almacen, SAV.SAV, TituloOrden); f.ShowDialog(SAV.FindForm()); };
++        mnuPokekeepOrdenes.DropDownItems.Add(gestionar);
++    }
++
+     private void UpdatePokekeepItems()
+     {
+         var bulk = Pokekeep.BulkEditAvailability();
+diff --git a/PKHeX.WinForms/MainWindow/Main.cs b/PKHeX.WinForms/MainWindow/Main.cs
+index 9b299a095..1a4701b94 100644
+--- a/PKHeX.WinForms/MainWindow/Main.cs
++++ b/PKHeX.WinForms/MainWindow/Main.cs
+@@ -538,12 +538,12 @@ private void OpenFromPath(string path)
+ 
+         if (FileUtil.IsFileTooBig(fi.Length))
+         {
+-            WinFormsUtil.Error(MsgFileSizeLarge + Environment.NewLine + string.Format(MsgFileSize, fi.Length), path);
++            WinFormsUtil.Error(MsgFileSizeLarge + Environment.NewLine + string.Format(MsgFileSize, fi.Length) + Pokekeep.FileHint(path, default), path);
+             return;
+         }
+         if (FileUtil.IsFileTooSmall(fi.Length))
+         {
+-            WinFormsUtil.Error(MsgFileSizeSmall + Environment.NewLine + string.Format(MsgFileSize, fi.Length), path);
++            WinFormsUtil.Error(MsgFileSizeSmall + Environment.NewLine + string.Format(MsgFileSize, fi.Length) + Pokekeep.FileHint(path, default), path);
+             return;
+         }
+         byte[] input; try { input = File.ReadAllBytes(path); }
+@@ -564,7 +564,7 @@ internal void OpenFile(Memory<byte> input, string path, string ext)
+         if (obj is not null && LoadFile(obj, path))
+             return;
+ 
+-        WinFormsUtil.Error(GetHintInvalidFile(input.Span, path),
++        WinFormsUtil.Error(GetHintInvalidFile(input.Span, path) + Pokekeep.FileHint(path, input.Span),
+             $"{MsgFileLoad}{Environment.NewLine}{path}",
+             $"{string.Format(MsgFileSize, input.Length)}{Environment.NewLine}{input.Length} bytes (0x{input.Length:X4})");
+     }
+diff --git a/PKHeX.WinForms/Pokekeep/Main.Pokekeep.cs b/PKHeX.WinForms/Pokekeep/Main.Pokekeep.cs
+index b4dbfc16a..5c2f2dc1e 100644
+--- a/PKHeX.WinForms/Pokekeep/Main.Pokekeep.cs
++++ b/PKHeX.WinForms/Pokekeep/Main.Pokekeep.cs
+@@ -69,6 +69,12 @@ private void InitializePokekeep()
+         Menu_Tools.DropDownItems.AddRange([_pkMenuLegalize, _pkMenuOptimize, _pkMenuLibrary, _pkMenuComplete, _pkMenuBulk, _pkMenuOtherCartridge]);
+         Menu_Tools.DropDownOpening += (_, _) => UpdatePokekeepBulkAvailability();
+ 
++        // ---- Archivo: «Exportar para otro emulador…» (I-19, 1.4.0), justo después de «Exportar archivo de guardado» ----
++        var pkMenuExportEmu = new ToolStripMenuItem(ExportarEmuladorTextos.Menu) { Name = "Menu_PokekeepExportarEmulador", Image = Resources.export, ToolTipText = ExportarEmuladorTextos.MenuAyuda };
++        pkMenuExportEmu.Click += (_, _) => Pokekeep.RunExportEmulator();
++        Menu_File.DropDownItems.Insert(Menu_File.DropDownItems.IndexOf(Menu_ExportSAV) + 1, pkMenuExportEmu);
++        Menu_File.DropDownOpening += (_, _) => pkMenuExportEmu.Enabled = ExportarEmulador.Aplica(C_SAV.SAV);
++
+         // ---- Opciones: «Abrir carpeta de registros» (ADR 0040), justo antes de «Acerca de» ----
+         var pkMenuLogs = new ToolStripMenuItem(AutoLegalidad.Ui.Diagnostico.TextosRegistro.AbrirCarpeta) { Name = "Menu_PokekeepRegistros", Image = Resources.folder };
+         pkMenuLogs.Click += (_, _) => AutoLegalidad.Ui.Diagnostico.CarpetaRegistros.Abrir(this);
+diff --git a/PKHeX.WinForms/Pokekeep/PokekeepIntegration.cs b/PKHeX.WinForms/Pokekeep/PokekeepIntegration.cs
+index acc1498cb..93ed23ecc 100644
+--- a/PKHeX.WinForms/Pokekeep/PokekeepIntegration.cs
++++ b/PKHeX.WinForms/Pokekeep/PokekeepIntegration.cs
+@@ -90,6 +90,11 @@ private static System.Collections.Generic.IEnumerable<LibraryView> FindLibraryVi
+     public static void RunOnEditor(PokekeepAction action) => Fire(App?.Coordinator.RunOnEditorAsync(action));
+     public static void RunOnSlot(PokekeepAction action, ISlotInfo slot) => Fire(App?.Coordinator.RunOnSlotAsync(action, slot));
+ 
++    // ---- 1.4.0: I-19 «Exportar para otro emulador…» (Archivo) e I-18 (la pista de por qué no abre un archivo) ----
++    public static void RunExportEmulator() => AutoLegalidad.Ui.Cajas.FormExportarEmulador.Mostrar(MainWindow, _sav?.SAV);
++    /// <summary>I-18: lo que se añade al aviso de PKHeX cuando un archivo no abre (una ROM, un estado guardado, un .zip, un tamaño casi bueno). Vacío si no hay nada concreto que decir.</summary>
++    public static string FileHint(string path, ReadOnlySpan<byte> data) => DiagnosticoArchivoTextos.Anexo(path, data);
++
+     // ---- Hito 4b: operaciones masivas ----
+     public static void RunLivingDex() => Fire(App?.Dialogs.OpenLivingDexAsync(MainWindow));
+     public static void RunBulkEdit(BulkScopeKind scope, ISlotInfo? slot = null, int? box = null) => Fire(App?.Dialogs.OpenEditAsync(MainWindow, scope, slot, box));
+-- 
+2.55.0.windows.5
+

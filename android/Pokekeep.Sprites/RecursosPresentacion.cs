@@ -9,4 +9,12 @@ namespace Pokekeep.Sprites;
 public sealed class RecursosPresentacion(IRecursosSprites originales, IRecursosSprites? adicionales) : IRecursosSprites
 {
     public SpriteImage? Obtener(string nombre) => originales.Obtener(nombre) ?? adicionales?.Obtener(nombre);
+
+    /// <summary>Suelta la caché de las dos fuentes (presión de memoria).</summary>
+    public void Liberar()
+    {
+        foreach (var f in new[] { originales, adicionales })
+            if (f is RecursosEmpaquetados e) e.Liberar();
+            else if (f is RecursosPresentacion p) p.Liberar();
+    }
 }

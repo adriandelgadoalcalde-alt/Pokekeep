@@ -66,6 +66,8 @@ public static partial class CatalogoEspecificos
         // Nuevos en PKHeX 26.10.18. «DLC I/O» abre el editor de vídeos de Gen. 4 (SAV_DLC4) en Platino y HeartGold/SoulSilver y el de Gen. 5 (SAV_DLC5); las cintas de regalo valen para Gen. 3 y 4.
         E("dlc4", "Partida.Especifico.dlc4.Titulo", "Partida.Especifico.dlc4.Descripcion", "Download", "8a-2", ["PK-SAV-213"], $"{Win}: B_DLC, sav is SAV4HGSS or SAV4Pt (SAV_DLC4)", sav => sav is SAV4HGSS or SAV4Pt),
         E("cintasregalo", "Partida.Especifico.cintasregalo.Titulo", "Partida.Especifico.cintasregalo.Descripcion", "Star", "8a-2", ["PK-SAV-214"], $"{Win}: B_OpenGiftRibbons, sav is IGiftRibbons", sav => sav is IGiftRibbons),
+        // Nuevo en PKHeX 26.12.02: «Safari Zone» (B_OpenSafariZone, junto a Pokéathlon) abre SAV_Safari4 solo en HeartGold y SoulSilver.
+        E("safari4", "Partida.Especifico.safari4.Titulo", "Partida.Especifico.safari4.Descripcion", "Map", "8a-2", ["PK-SAV-215"], $"{Win}: B_OpenSafariZone, sav is SAV4HGSS (SAV_Safari4)", sav => sav is SAV4HGSS),
 
         // ---- Gen. 5 (8a-3) ----
         E("dlc5", "Partida.Especifico.dlc5.Titulo", "Partida.Especifico.dlc5.Descripcion", "Download", "8a-3", ["PK-SAV-061", "PK-SAV-079", "PK-SAV-080", "PK-SAV-081", "PK-SAV-082", "PK-SAV-083", "PK-SAV-084", "PK-SAV-085", "PK-SAV-086", "PK-SAV-087"], $"{Win}: B_DLC, sav is SAV5 (SAV_DLC5)", sav => sav is SAV5),

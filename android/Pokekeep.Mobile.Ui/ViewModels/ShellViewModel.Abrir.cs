@@ -38,6 +38,32 @@ public sealed partial class ShellViewModel
         if (doc is not null) await AbrirDocumentoSinProteger(doc, OrigenArchivo.Selector);
     });
 
+    /// <summary>I-01: el asistente de emuladores. Abre el selector en la carpeta del emulador elegido (o donde se abrió su última partida) y la recuerda.</summary>
+    [RelayCommand]
+    private void AbrirEmuladores()
+    {
+        if (_servicios?.Abridor is null || Documentos is null) { Informar(IdiomaInterfaz.T("Shell.AbrirArchivosDisponibleVentana"), "aviso", "CircleAlert"); return; }
+        var instalados = Guardados.EmuladoresAndroid.Instalados?.Invoke(Guardados.EmuladoresAndroid.Paquetes) ?? new HashSet<string>();
+        Pantalla = new EmuladoresViewModel(CerrarPantalla, PreferenciasDeEmuladores, instalados, AbrirDesdeEmuladorAsync);
+    }
+
+    private Ajustes.PreferenciasEmuladores PreferenciasDeEmuladores => new(_servicios?.CarpetaPrivada);
+
+    private async Task<bool> AbrirDesdeEmuladorAsync(Guardados.EmuladorAndroid emulador, string? inicial)
+    {
+        var abierto = false;
+        await Proteger(async () =>
+        {
+            if (Documentos is not { } docs || await docs.ElegirParaAbrirAsync(inicial, CancellationToken.None) is not { } doc) return;
+            try { PreferenciasDeEmuladores.Anotar(emulador.Id, doc.Uri); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }   // no recordarla no impide abrirla
+            CerrarPantalla();
+            abierto = true;
+            await AbrirDocumentoSinProteger(doc, OrigenArchivo.Selector);
+        });
+        return abierto;
+    }
+
     /// <summary>Un archivo que otra app pasa a Pokekeep («Abrir con» o «Compartir»; F10-ABRIR-001/002).</summary>
     public Task AbrirDocumentoAsync(DocumentoRef documento, OrigenArchivo origen) => Proteger(() => AbrirDocumentoSinProteger(documento, origen));
 

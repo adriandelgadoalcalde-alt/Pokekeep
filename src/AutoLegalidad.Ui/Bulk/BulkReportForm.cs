@@ -11,7 +11,7 @@ namespace AutoLegalidad.Ui.Bulk;
 /// usuario: nada se sube a ningún sitio, regla 15; y nunca lleva bytes de la partida, regla 13). En la edición masiva, una columna por operación (✔ cambiado · = ya óptimo · — no aplicable · ✖ fallo)
 /// con el motivo al pasar el ratón y en «Ver detalle» (los cambios antes/después).
 /// </summary>
-public sealed class BulkReportForm : Form
+public sealed class BulkReportForm : AutoLegalidad.Ui.Controls.FormularioPokekeep
 {
     private static string AllStates => AppIdioma.T("Todos los estados", "All statuses");
     private static readonly string[] OperationOrder = [.. AdjustOperationNames.Order];
@@ -37,12 +37,12 @@ public sealed class BulkReportForm : Form
         KeyPreview = true;
         KeyDown += (_, e) => { if (e.KeyCode == Keys.Escape) Close(); };
 
-        var top = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 38, Padding = new Padding(8, 4, 8, 0) };
+        var top = new FlowLayoutPanel { Dock = DockStyle.Top, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowOnly, Height = 38, Padding = new Padding(8, 4, 8, 0) };
         top.Controls.Add(new Label { Text = AppIdioma.T("Filtrar por estado:", "Filter by status:"), AutoSize = true, Margin = new Padding(0, 6, 6, 0) });
         top.Controls.Add(_filter);
         top.Controls.Add(_copy);
         top.Controls.Add(_save);
-        var bottom = new FlowLayoutPanel { Dock = DockStyle.Bottom, Height = 40, FlowDirection = FlowDirection.RightToLeft, Padding = new Padding(8, 6, 8, 0) };
+        var bottom = new FlowLayoutPanel { Dock = DockStyle.Bottom, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowOnly, Height = 40, FlowDirection = FlowDirection.RightToLeft, Padding = new Padding(8, 6, 8, 0) };
         bottom.Controls.Add(_close);
         var detailTitle = new Label { Text = AppIdioma.T("Ver detalle (selecciona una fila)", "Details (select a row)"), Dock = DockStyle.Bottom, Height = 22, Padding = new Padding(8, 4, 0, 0) };
         Controls.Add(_list);
@@ -189,7 +189,7 @@ public sealed class BulkReportForm : Form
 
     private void CopyReport()
     {
-        try { Clipboard.SetText(_report.ToText()); }
+        try { Clipboard.SetText(_report.ToTextConCabecera(AcercaDe.AcercaDeModelo.VersionEnsamblado())); }
         catch (Exception ex) when (ex is System.Runtime.InteropServices.ExternalException or System.Threading.ThreadStateException) { /* el portapapeles puede estar ocupado: no es grave */ }
     }
 

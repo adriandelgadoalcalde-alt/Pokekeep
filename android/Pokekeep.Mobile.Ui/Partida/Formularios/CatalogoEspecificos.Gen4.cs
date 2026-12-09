@@ -22,6 +22,7 @@ public static partial class CatalogoEspecificos
         "equipobr" => Gen4.AccesoriosBr4.Crear(sav),
         "pasesbr" => Gen4.PasesBr4.Crear(sav),
         "dlc4" => Gen4.VideosCombate4.Crear(sav),
+        "safari4" => Gen4.Safari4.Crear(sav),   // nuevo en PKHeX 26.12.02: B_OpenSafariZone, solo HeartGold y SoulSilver
         "cintasregalo" => Gen4.CintasRegalo.Crear(sav),   // Gen. 3 (incluidos Colosseum y XD) y Gen. 4 comparten editor: el predicado de WinForms es «sav is IGiftRibbons»
         _ => null,
     };
@@ -42,6 +43,7 @@ public static partial class CatalogoEspecificos
         "equipobr" => Gen4.AccesoriosBr4.Aplica(sav),
         "pasesbr" => Gen4.PasesBr4.Aplica(sav),
         "dlc4" => Gen4.VideosCombate4.Aplica(sav),
+        "safari4" => Gen4.Safari4.Aplica(sav),
         "cintasregalo" => Gen4.CintasRegalo.Aplica(sav),
         _ => false,
     };

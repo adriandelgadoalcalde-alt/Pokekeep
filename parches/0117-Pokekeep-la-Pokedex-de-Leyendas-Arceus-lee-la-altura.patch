@@ -1,0 +1,65 @@
+From 166f742c2c890c85bed0a5bd62a98e9de0b9fe29 Mon Sep 17 00:00:00 2001
+From: Pokekeep <pokekeep@invalid>
+Date: Tue, 8 Dec 2026 16:18:17 +0100
+Subject: [PATCH] Pokekeep: la Pokedex de Leyendas Arceus lee la altura y el
+ peso con la cultura invariante (1.4.0)
+
+---
+ .../Save Editors/Gen8/SAV_PokedexLA.cs         | 18 ++++++++++--------
+ 1 file changed, 10 insertions(+), 8 deletions(-)
+
+diff --git a/PKHeX.WinForms/Subforms/Save Editors/Gen8/SAV_PokedexLA.cs b/PKHeX.WinForms/Subforms/Save Editors/Gen8/SAV_PokedexLA.cs
+index 7088e943e..8ed375d4e 100644
+--- a/PKHeX.WinForms/Subforms/Save Editors/Gen8/SAV_PokedexLA.cs	
++++ b/PKHeX.WinForms/Subforms/Save Editors/Gen8/SAV_PokedexLA.cs	
+@@ -325,18 +325,19 @@ private bool IsEntryEmpty(int index, int formIndex)
+             return false;
+ 
+         // Any statistics
++        // Pokekeep (1.4.0): GetEntry writes these boxes with InvariantCulture; parse them the same way. With the system culture, es-ES read "40.846" as 40846.
+         Dex.GetSizeStatistics(species, form, out _, out var oldMinHeight, out var oldMaxHeight, out var oldMinWeight, out var oldMaxWeight);
+ 
+-        if (!float.TryParse(TB_MinHeight.Text, out var minHeight))
++        if (!float.TryParse(TB_MinHeight.Text, NumberStyles.Float, CultureInfo.InvariantCulture, out var minHeight))
+             minHeight = oldMinHeight;
+ 
+-        if (!float.TryParse(TB_MaxHeight.Text, out var maxHeight))
++        if (!float.TryParse(TB_MaxHeight.Text, NumberStyles.Float, CultureInfo.InvariantCulture, out var maxHeight))
+             maxHeight = oldMaxHeight;
+ 
+-        if (!float.TryParse(TB_MinWeight.Text, out var minWeight))
++        if (!float.TryParse(TB_MinWeight.Text, NumberStyles.Float, CultureInfo.InvariantCulture, out var minWeight))
+             minWeight = oldMinWeight;
+ 
+-        if (!float.TryParse(TB_MaxWeight.Text, out var maxWeight))
++        if (!float.TryParse(TB_MaxWeight.Text, NumberStyles.Float, CultureInfo.InvariantCulture, out var maxWeight))
+             maxWeight = oldMaxWeight;
+ 
+         if (CHK_MinAndMax.Checked)
+@@ -392,18 +393,19 @@ private void SetEntry(int index, int formIndex)
+         }
+ 
+         // Statistics
++        // Pokekeep (1.4.0): GetEntry writes these boxes with InvariantCulture; parse them the same way. With the system culture, es-ES read "40.846" as 40846.
+         Dex.GetSizeStatistics(species, form, out _, out var oldMinHeight, out var oldMaxHeight, out var oldMinWeight, out var oldMaxWeight);
+ 
+-        if (!float.TryParse(TB_MinHeight.Text, out var minHeight))
++        if (!float.TryParse(TB_MinHeight.Text, NumberStyles.Float, CultureInfo.InvariantCulture, out var minHeight))
+             minHeight = oldMinHeight;
+ 
+-        if (!float.TryParse(TB_MaxHeight.Text, out var maxHeight))
++        if (!float.TryParse(TB_MaxHeight.Text, NumberStyles.Float, CultureInfo.InvariantCulture, out var maxHeight))
+             maxHeight = oldMaxHeight;
+ 
+-        if (!float.TryParse(TB_MinWeight.Text, out var minWeight))
++        if (!float.TryParse(TB_MinWeight.Text, NumberStyles.Float, CultureInfo.InvariantCulture, out var minWeight))
+             minWeight = oldMinWeight;
+ 
+-        if (!float.TryParse(TB_MaxWeight.Text, out var maxWeight))
++        if (!float.TryParse(TB_MaxWeight.Text, NumberStyles.Float, CultureInfo.InvariantCulture, out var maxWeight))
+             maxWeight = oldMaxWeight;
+ 
+         Dex.SetSizeStatistics(species, form, CHK_MinAndMax.Checked, minHeight, maxHeight, minWeight, maxWeight);
+-- 
+2.55.0.windows.5
+

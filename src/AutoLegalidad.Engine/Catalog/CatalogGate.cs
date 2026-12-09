@@ -78,7 +78,7 @@ public sealed class CatalogGate(CatalogReader catalog)
     public bool IsGenerable(IEncounterable enc, out string? key)
     {
         key = EncounterKeys.For(enc);
-        if (key is not null && catalog.GenerableKeys.Contains(key))
+        if (key is not null && catalog.IsGenerableKey(key))
             return true;
         return EncounterKeys.IsCoreEgg(enc);
     }

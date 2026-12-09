@@ -174,6 +174,7 @@ public partial class ShellView : UserControl, Design.IObjetivoAtras
         if (TopLevel.GetTopLevel(this) is { } tl) tl.BackRequested += AlPedirAtras;
         Design.AtrasPredictivo.Objetivo = this;
         ConectarPortapapeles();
+        ProgramarPrecalentamiento();
         if (TopLevel.GetTopLevel(this)?.InsetsManager is { } im)
         {
             // Un mismo origen para dibujo y accesibilidad también antes de Android 15.
@@ -198,6 +199,37 @@ public partial class ShellView : UserControl, Design.IObjetivoAtras
         base.OnDataContextChanged(e);
         ConectarPortapapeles();
         EnlazarEditor();
+        ProgramarPrecalentamiento();
+    }
+
+    private static bool _precalentado;
+
+    /// <summary>Solo para pruebas: que la próxima Shell vuelva a precalentar el editor como en un proceso recién arrancado.</summary>
+    public static void ReiniciarPrecalentamiento() => _precalentado = false;
+
+    /// <summary>
+    /// O-06 (auditoría de dic-2026): la primera apertura del editor en un proceso recién arrancado tardaba 210 ms en su primer fotograma (34 ms la tercera),
+    /// casi todo en crear y maquetar por primera vez sus plantillas. Una vez por Shell, cuando el hilo de la interfaz no tiene nada que hacer (ContextIdle,
+    /// por debajo de la entrada, el dibujo y el trabajo de fondo), se monta un editor de usar y tirar en un panel invisible y sin toques, se maqueta y se suelta.
+    /// Si para entonces el usuario ya ha abierto el editor, no se hace. UNA vez por proceso, no por Shell: lo que se carga (plantillas, estilos, código ya
+    /// compilado) dura lo que el proceso, y repetirlo al abrir otra partida no gana nada (en las pruebas, que montan cientos de Shells, triplicaba la matriz).
+    /// </summary>
+    private void ProgramarPrecalentamiento()
+    {
+        if (_precalentado || DataContext is not ViewModels.ShellViewModel vm || VisualRoot is null) return;
+        Avalonia.Threading.Dispatcher.UIThread.Post(() => Precalentar(vm), Avalonia.Threading.DispatcherPriority.ContextIdle);
+    }
+
+    private void Precalentar(ViewModels.ShellViewModel vm)
+    {
+        if (_precalentado || !ReferenceEquals(DataContext, vm) || VisualRoot is null || vm.EditorParaPrecalentar() is not { } temporal) return;
+        _precalentado = true;
+        var vista = new EditorView { DataContext = temporal, Focusable = false };
+        HostPrecalentado.Children.Add(vista);
+        vista.Measure(Bounds.Size);
+        vista.Arrange(new Rect(Bounds.Size));
+        // Se quita después, también con prioridad baja: soltar sus controles no debe caer en el mismo fotograma.
+        Avalonia.Threading.Dispatcher.UIThread.Post(() => { HostPrecalentado.Children.Remove(vista); vista.DataContext = null; }, Avalonia.Threading.DispatcherPriority.ContextIdle);
     }
 
     private ViewModels.ShellViewModel? _shellDelEditor;

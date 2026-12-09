@@ -39,6 +39,11 @@ public sealed class LibraryView : UserControl
     private readonly TreeView _tree = new() { Name = "TV_LibreriaArbol", Dock = DockStyle.Fill, HideSelection = false, ShowLines = false, ShowRootLines = true };
     private readonly ListView _list = new() { Name = "LV_Libreria", Dock = DockStyle.Fill, View = View.Details, FullRowSelect = true, HideSelection = false, MultiSelect = false, ShowItemToolTips = true, GridLines = false };
     private readonly ImageList _images = new() { ImageSize = new Size(40, 30), ColorDepth = ColorDepth.Depth32Bit };
+    private readonly List<Bitmap> _miniaturas = [];
+    /// <summary>Las miniaturas de la página que se ve (para las pruebas de T-03).</summary>
+    internal IReadOnlyList<Bitmap> Miniaturas => _miniaturas;
+    /// <summary>El sprite grande de la ficha (para las pruebas de T-03).</summary>
+    internal Image? SpriteDeFicha => _sprite.Image;
     private readonly Button _prev = new() { Name = "B_LibreriaAnterior", Text = "‹ Anterior", AutoSize = true };
     private readonly Button _next = new() { Name = "B_LibreriaSiguiente", Text = "Siguiente ›", AutoSize = true };
     private readonly Label _pageInfo = new() { Name = "L_LibreriaPagina", AutoSize = false, Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleCenter };
@@ -47,7 +52,7 @@ public sealed class LibraryView : UserControl
     private readonly Button _add = new() { Name = "B_LibreriaAnadir", Text = "Añadir a la caja", AutoSize = true, Enabled = false };
     private readonly Button _export = new() { Name = "B_LibreriaExportarFicha", Text = "Exportar ficha…", AutoSize = true, Enabled = false };
     private readonly Button _popout = new() { Name = "B_LibreriaVentana", Text = Textos.LibreriaVentana, AutoSize = true };
-    private readonly Label _addInfo = new() { Name = "L_LibreriaAviso", AutoSize = false, Dock = DockStyle.Fill, ForeColor = SystemColors.GrayText, AutoEllipsis = true };
+    private readonly Label _addInfo = new() { Name = "L_LibreriaAviso", AutoSize = false, MinimumSize = new Size(0, 44), Dock = DockStyle.Fill, ForeColor = SystemColors.GrayText, AutoEllipsis = true };
     private readonly Label _banner = new() { Name = "L_LibreriaSinPartida", Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleCenter, Visible = false };
     private readonly System.Windows.Forms.Timer _debounce = new() { Interval = 250 };
     private readonly ToolTip _tip = new();
@@ -267,7 +272,7 @@ public sealed class LibraryView : UserControl
         split.Panel1.Controls.Add(_tree);
         split.Panel2.Controls.Add(_list);
 
-        var pager = new TableLayoutPanel { Dock = DockStyle.Bottom, Height = 28, ColumnCount = 3, RowCount = 1 };
+        var pager = new TableLayoutPanel { Dock = DockStyle.Bottom, Height = 28, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowOnly, ColumnCount = 3, RowCount = 1 };
         pager.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
         pager.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
         pager.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
@@ -275,12 +280,12 @@ public sealed class LibraryView : UserControl
         pager.Controls.Add(_pageInfo, 1, 0);
         pager.Controls.Add(_next, 2, 0);
 
-        var sheet = new TableLayoutPanel { Dock = DockStyle.Bottom, Height = 136, ColumnCount = 3, RowCount = 2, Padding = new Padding(0, 2, 0, 0) };
+        var sheet = new TableLayoutPanel { Dock = DockStyle.Bottom, Height = 136, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowOnly, ColumnCount = 3, RowCount = 2, Padding = new Padding(0, 2, 0, 0) };
         sheet.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 84));
         sheet.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
         sheet.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
         sheet.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
-        sheet.RowStyles.Add(new RowStyle(SizeType.Absolute, 44));
+        sheet.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         sheet.Controls.Add(_sprite, 0, 0);
         sheet.Controls.Add(_sheet, 1, 0);
         sheet.SetColumnSpan(_sheet, 2);
@@ -417,10 +422,16 @@ public sealed class LibraryView : UserControl
         _list.BeginUpdate();
         _list.Items.Clear();
         _images.Images.Clear();
+        // Auditoría T-03: las miniaturas de la página anterior se liberan aquí; antes quedaban vivas hasta que pasaba el finalizador (50 por página y por cada
+        // recarga del filtro), y navegar mucho por la Librería hacía crecer el proceso.
+        foreach (var anterior in _miniaturas) anterior.Dispose();
+        _miniaturas.Clear();
         var stateWidth = 0;
         foreach (var r in _rows)
         {
-            _images.Images.Add(SpriteFor(r, thumb: true));
+            var miniatura = SpriteFor(r, thumb: true);
+            _miniaturas.Add(miniatura);
+            _images.Images.Add(miniatura);
             var provenance = LibraryNames.Provenance(r);
             var home = LibraryData.HomeBlockedReason(r, _coordinator.Settings.AllowHomeTrackerless);
             var state = LibraryNames.State(r, home);
@@ -481,7 +492,9 @@ public sealed class LibraryView : UserControl
     {
         var row = SelectedRow;
         _sheet.Clear();
+        var spriteAnterior = _sprite.Image;   // auditoría T-03: se sustituía sin liberar el anterior
         _sprite.Image = null;
+        spriteAnterior?.Dispose();
         if (row is null)
         {
             UpdateAddButton();
@@ -585,6 +598,7 @@ public sealed class LibraryView : UserControl
     private static Bitmap WithGigantamax(Bitmap sprite)
     {
         var result = new Bitmap(sprite);
+        sprite.Dispose();   // la copia es lo que se devuelve; el original ya no se usa (auditoría T-03)
         using var g = Graphics.FromImage(result);
         var dyna = PKHeX.Drawing.PokeSprite.Properties.Resources.dyna;
         g.DrawImage(dyna, (result.Width - dyna.Width) / 2, 0);
@@ -719,6 +733,8 @@ public sealed class LibraryView : UserControl
             _debounce.Dispose();
             _tip.Dispose();
             _images.Dispose();
+            foreach (var m in _miniaturas) m.Dispose();
+            _sprite.Image?.Dispose();
             if (_ownsData) _data.Dispose();
         }
         base.Dispose(disposing);
@@ -726,7 +742,7 @@ public sealed class LibraryView : UserControl
 }
 
 /// <summary>La Librería en su propia ventana (misma vista, mismo coordinador): útil para tenerla junto a las cajas y arrastrar entradas a una casilla.</summary>
-public sealed class LibraryWindow : Form
+public sealed class LibraryWindow : AutoLegalidad.Ui.Controls.FormularioPokekeep
 {
     private readonly LibraryView _view;
 

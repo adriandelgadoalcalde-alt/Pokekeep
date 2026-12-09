@@ -1,0 +1,134 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="clr-namespace:Pokekeep.Mobile.Ui.Design"
+             xmlns:b="clr-namespace:Pokekeep.Mobile.Ui.Herramientas.Banco"
+             x:Class="Pokekeep.Mobile.Ui.Views.BancoCabeceraView"
+             x:DataType="b:BancoViewModel">
+  <!-- A-09: la cabecera del banco (volver, título, carpeta, estado, pestañas y, según la pestaña, buscador y filtros o la papelera). En Pokémon y Papelera es el
+       primer elemento de la lista virtualizada; en los demás modos, lo primero de la página. -->
+  <StackPanel Spacing="10">
+      <Button Classes="texto" HorizontalAlignment="Left" Command="{Binding VolverCommand}" Padding="8,0" MinHeight="48" AutomationProperties.Name="{x:Static b:TextosBanco.Volver}">
+        <StackPanel Orientation="Horizontal" Spacing="8"><d:Icono Glifo="ArrowLeft" Width="20" Height="20" /><TextBlock Text="{x:Static b:TextosBanco.Volver}" /></StackPanel>
+      </Button>
+      <StackPanel Spacing="2" Margin="0,4,0,4" IsVisible="{Binding VeTitulo}">
+        <TextBlock Classes="titulo" Text="{Binding Titulo}" TextWrapping="Wrap" />
+        <TextBlock Classes="sec" TextWrapping="Wrap" Text="{Binding Subtitulo}" IsVisible="{Binding VeSubtitulo}" />
+      </StackPanel>
+
+      <!-- Dónde está el banco -->
+      <Border Classes="tarjeta" Padding="14,10" IsVisible="{Binding VeUbicacion}">
+        <StackPanel Spacing="8">
+          <TextBlock Classes="etiqueta" Text="{x:Static b:TextosBanco.EtiquetaDonde}" />
+          <TextBlock Text="{Binding TextoUbicacion}" TextWrapping="Wrap" />
+          <Border Classes="insignia aviso" Padding="10,6" IsVisible="{Binding AvisoPrivada}">
+            <TextBlock Text="{Binding AvisoPrivadaTexto}" TextWrapping="Wrap" />
+          </Border>
+          <Button Name="BotonElegirCarpeta" Classes="secundario" HorizontalAlignment="Stretch" MinHeight="48" Command="{Binding ElegirCarpetaCommand}" IsEnabled="{Binding PuedeElegirCarpeta}" AutomationProperties.Name="{x:Static b:TextosBanco.ElegirCarpeta}" AutomationProperties.HelpText="{x:Static b:TextosBanco.ElegirCarpetaAyuda}">
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8" HorizontalAlignment="Center"><d:Icono Glifo="FolderOpen" Width="20" Height="20" /><d:TextoEntero Grid.Column="1" Text="{x:Static b:TextosBanco.ElegirCarpeta}" TextWrapping="Wrap" TextAlignment="Center" VerticalAlignment="Center" /></Grid>
+          </Button>
+        </StackPanel>
+      </Border>
+
+      <TextBlock Classes="sec" Text="{Binding Estado}" IsVisible="{Binding MuestraEstado}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+      <Border Classes="tarjeta" Padding="14,10" IsVisible="{Binding Ocupado}">
+        <StackPanel Spacing="8">
+          <ProgressBar IsIndeterminate="True" AutomationProperties.Name="{x:Static b:TextosBanco.Trabajando}" />
+          <TextBlock Classes="sec" Text="{Binding TextoAvance}" TextWrapping="Wrap" />
+          <Button Classes="secundario" HorizontalAlignment="Stretch" MinHeight="48" Command="{Binding CancelarLegalizacionCommand}" IsVisible="{Binding Sacando}" AutomationProperties.Name="{x:Static b:TextosBanco.Cancelar}">
+            <TextBlock Text="{x:Static b:TextosBanco.Cancelar}" TextAlignment="Center" />
+          </Button>
+        </StackPanel>
+      </Border>
+
+      <!-- Cargando el banco (en segundo plano, cancelable) -->
+      <Border Classes="tarjeta" Padding="14,10" IsVisible="{Binding Cargando}">
+        <StackPanel Spacing="8">
+          <ProgressBar IsIndeterminate="True" AutomationProperties.Name="{x:Static b:TextosBanco.CargandoBanco}" />
+          <TextBlock Text="{x:Static b:TextosBanco.CargandoBanco}" TextWrapping="Wrap" />
+          <Button Name="BotonCancelarCarga" Classes="secundario" HorizontalAlignment="Stretch" MinHeight="48" Command="{Binding CancelarCargaCommand}" AutomationProperties.Name="{x:Static b:TextosBanco.Cancelar}">
+            <TextBlock Text="{x:Static b:TextosBanco.Cancelar}" TextAlignment="Center" />
+          </Button>
+        </StackPanel>
+      </Border>
+      <Button Name="BotonReintentar" Classes="secundario" HorizontalAlignment="Stretch" MinHeight="48" Command="{Binding ReintentarCommand}" IsVisible="{Binding PuedeReintentar}" AutomationProperties.Name="{x:Static b:TextosBanco.Reintentar}">
+        <TextBlock Text="{x:Static b:TextosBanco.Reintentar}" TextAlignment="Center" />
+      </Button>
+
+      <!-- Pestañas -->
+      <d:RejillaSinPartir Columns="2" RowSpacing="8" ColumnSpacing="8" IsVisible="{Binding VePestanas}">
+        <RadioButton Classes="segmento" GroupName="pestana-banco" IsChecked="{Binding EsModoPokemon, Mode=OneWay}" Command="{Binding VerPokemonCommand}" MinHeight="48" AutomationProperties.Name="{Binding TextoModoPokemon}"><TextBlock Text="{Binding TextoModoPokemon}" TextWrapping="Wrap" TextAlignment="Center" /></RadioButton>
+        <RadioButton Classes="segmento" GroupName="pestana-banco" IsChecked="{Binding EsModoPapelera, Mode=OneWay}" Command="{Binding VerPapeleraCommand}" MinHeight="48" AutomationProperties.Name="{Binding TextoModoPapelera}"><TextBlock Text="{Binding TextoModoPapelera}" TextWrapping="Wrap" TextAlignment="Center" /></RadioButton>
+        <RadioButton Classes="segmento" GroupName="pestana-banco" IsChecked="{Binding EsModoDuplicados, Mode=OneWay}" Command="{Binding VerDuplicadosCommand}" MinHeight="48" AutomationProperties.Name="{Binding TextoModoDuplicados}"><TextBlock Text="{Binding TextoModoDuplicados}" TextWrapping="Wrap" TextAlignment="Center" /></RadioButton>
+        <RadioButton Classes="segmento" GroupName="pestana-banco" IsChecked="{Binding EsModoProgreso, Mode=OneWay}" Command="{Binding VerProgresoCommand}" MinHeight="48" AutomationProperties.Name="{x:Static b:TextosBanco.PestanaProgreso}"><TextBlock Text="{x:Static b:TextosBanco.PestanaProgreso}" TextWrapping="Wrap" TextAlignment="Center" /></RadioButton>
+      </d:RejillaSinPartir>
+
+      <StackPanel Spacing="10" IsVisible="{Binding VePokemon}">
+        <Border Classes="insignia aviso" Padding="12,8" IsVisible="{Binding BancoVacio}">
+          <TextBlock Text="{x:Static b:TextosBanco.BancoVacioTexto}" TextWrapping="Wrap" />
+        </Border>
+
+        <StackPanel Spacing="8" IsVisible="{Binding HayPokemon}">
+          <TextBox Classes="campo" Text="{Binding Texto}" PlaceholderText="{x:Static b:TextosBanco.BuscarMarca}" MinHeight="48" AutomationProperties.Name="{x:Static b:TextosBanco.BuscarAccesible}" />
+          <WrapPanel ItemSpacing="8" LineSpacing="0">
+            <ToggleButton Name="BotonFiltros" Classes="chip" IsChecked="{Binding FiltrosAbiertos}" AutomationProperties.Name="{Binding TextoFiltros}">
+              <StackPanel Orientation="Horizontal" Spacing="6"><d:Icono Glifo="Funnel" /><TextBlock Text="{Binding TextoFiltros}" /></StackPanel>
+            </ToggleButton>
+            <Button Classes="chip" Command="{Binding ElegirOrdenCommand}" AutomationProperties.Name="{Binding TextoOrden}">
+              <StackPanel Orientation="Horizontal" Spacing="6"><d:Icono Glifo="ArrowUpDown" Width="16" Height="16" /><TextBlock Text="{Binding TextoOrden}" /></StackPanel>
+            </Button>
+            <Button Name="BotonCaja" Classes="chip" IsVisible="{Binding VeChipCaja}" Command="{Binding ElegirCajaCommand}" AutomationProperties.Name="{Binding TextoCaja}">
+              <StackPanel Orientation="Horizontal" Spacing="6"><d:Icono Glifo="Package" Width="16" Height="16" /><TextBlock Text="{Binding TextoCaja}" /></StackPanel>
+            </Button>
+            <Button Classes="chip" Command="{Binding QuitarFiltrosCommand}" IsVisible="{Binding HayFiltros}" AutomationProperties.Name="{x:Static b:TextosBanco.QuitarFiltros}">
+              <StackPanel Orientation="Horizontal" Spacing="6"><d:Icono Glifo="X" Width="16" Height="16" /><TextBlock Text="{x:Static b:TextosBanco.QuitarFiltros}" /></StackPanel>
+            </Button>
+          </WrapPanel>
+          <Border Classes="tarjeta" Padding="12,8" IsVisible="{Binding FiltrosAbiertos}">
+            <WrapPanel ItemSpacing="8" LineSpacing="0">
+              <Button Classes="filtro" Command="{Binding ElegirEspecieCommand}" AutomationProperties.Name="{Binding TextoEspecie}"><TextBlock Text="{Binding TextoEspecie}" /></Button>
+              <Button Classes="filtro" Command="{Binding ElegirTipoCommand}" AutomationProperties.Name="{Binding TextoTipo}"><TextBlock Text="{Binding TextoTipo}" /></Button>
+              <Button Classes="filtro" Command="{Binding ElegirJuegoCommand}" AutomationProperties.Name="{Binding TextoJuego}"><TextBlock Text="{Binding TextoJuego}" /></Button>
+              <Button Classes="filtro" Command="{Binding ElegirEtiquetaCommand}" AutomationProperties.Name="{Binding TextoEtiqueta}"><TextBlock Text="{Binding TextoEtiqueta}" /></Button>
+              <Button Classes="filtro" Command="{Binding CiclarVariocolorCommand}" AutomationProperties.Name="{Binding TextoVariocolor}"><TextBlock Text="{Binding TextoVariocolor}" /></Button>
+              <Button Classes="filtro" Command="{Binding CiclarLegalidadCommand}" AutomationProperties.Name="{Binding TextoLegalidad}"><TextBlock Text="{Binding TextoLegalidad}" /></Button>
+              <ToggleButton Classes="chip" IsChecked="{Binding SoloFavoritos, Mode=OneWay}" Command="{Binding AlternarSoloFavoritosCommand}" AutomationProperties.Name="{Binding TextoSoloFavoritos}">
+                <StackPanel Orientation="Horizontal" Spacing="6"><d:Icono Glifo="Star" /><TextBlock Text="{Binding TextoSoloFavoritos}" /></StackPanel>
+              </ToggleButton>
+            </WrapPanel>
+          </Border>
+
+          <!-- I-06: la caja a la vista, con su nombre editable y «Borrar la caja» (sus Pokémon se quedan, sin caja) -->
+          <Border Name="TarjetaCaja" Classes="tarjeta" Padding="12,8" IsVisible="{Binding HayCajaElegida}">
+            <StackPanel Spacing="8">
+              <TextBlock Text="{Binding ResumenCaja}" FontWeight="Medium" TextWrapping="Wrap" />
+              <TextBox Classes="campo" Text="{Binding NuevoNombreCaja}" PlaceholderText="{x:Static b:TextosBanco.NuevoNombreCaja}" MaxLength="32" MinHeight="48" AutomationProperties.Name="{x:Static b:TextosBanco.NuevoNombreCaja}" />
+              <d:RejillaSinPartir Columns="2" ColumnSpacing="8" RowSpacing="8">
+                <Button Classes="secundario" HorizontalAlignment="Stretch" MinHeight="48" Command="{Binding RenombrarCajaCommand}" AutomationProperties.Name="{x:Static b:TextosBanco.CambiarNombreCaja}"><TextBlock Text="{x:Static b:TextosBanco.CambiarNombreCaja}" TextAlignment="Center" TextWrapping="Wrap" /></Button>
+                <Button Classes="secundario" HorizontalAlignment="Stretch" MinHeight="48" Command="{Binding BorrarCajaCommand}" AutomationProperties.Name="{x:Static b:TextosBanco.BorrarCajaBoton}"><TextBlock Text="{x:Static b:TextosBanco.BorrarCajaBoton}" TextAlignment="Center" TextWrapping="Wrap" /></Button>
+              </d:RejillaSinPartir>
+            </StackPanel>
+          </Border>
+          <TextBlock Classes="etiqueta" Text="{Binding TextoCantidad}" TextWrapping="Wrap" />
+          <WrapPanel ItemSpacing="8" LineSpacing="0">
+            <Button Classes="chip" Command="{Binding ElegirTodasCommand}" IsVisible="{Binding HayFilas}" AutomationProperties.Name="{x:Static b:TextosBanco.ElegirTodas}"><TextBlock Text="{x:Static b:TextosBanco.ElegirTodas}" /></Button>
+            <Button Classes="chip" Command="{Binding QuitarSeleccionCommand}" IsVisible="{Binding HayElegidas}" AutomationProperties.Name="{x:Static b:TextosBanco.QuitarSeleccion}"><TextBlock Text="{x:Static b:TextosBanco.QuitarSeleccion}" /></Button>
+          </WrapPanel>
+        </StackPanel>
+      </StackPanel>
+
+      <StackPanel Spacing="10" IsVisible="{Binding VePapelera}">
+        <TextBlock Classes="sec" Text="{x:Static b:TextosBanco.PapeleraExplicacion}" TextWrapping="Wrap" />
+        <Border Classes="insignia aviso" Padding="12,8" IsVisible="{Binding PapeleraVacia}"><TextBlock Text="{x:Static b:TextosBanco.PapeleraVaciaTexto}" TextWrapping="Wrap" /></Border>
+        <StackPanel Spacing="8" IsVisible="{Binding HayPapelera}">
+          <TextBlock Classes="etiqueta" Text="{Binding TextoElegidas}" TextWrapping="Wrap" />
+          <WrapPanel ItemSpacing="8" LineSpacing="0">
+            <Button Classes="chip" Command="{Binding ElegirTodasCommand}" AutomationProperties.Name="{x:Static b:TextosBanco.ElegirTodas}"><TextBlock Text="{x:Static b:TextosBanco.ElegirTodas}" /></Button>
+            <Button Classes="chip" Command="{Binding QuitarSeleccionCommand}" IsVisible="{Binding HayElegidas}" AutomationProperties.Name="{x:Static b:TextosBanco.QuitarSeleccion}"><TextBlock Text="{x:Static b:TextosBanco.QuitarSeleccion}" /></Button>
+          </WrapPanel>
+          <Button Classes="secundario" HorizontalAlignment="Stretch" MinHeight="48" Command="{Binding VaciarPapeleraCommand}" AutomationProperties.Name="{x:Static b:TextosBanco.VaciarPapelera}" AutomationProperties.HelpText="{x:Static b:TextosBanco.VaciarPapeleraAyuda}">
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8" HorizontalAlignment="Center"><d:Icono Glifo="Eraser" Width="20" Height="20" /><d:TextoEntero Grid.Column="1" Text="{x:Static b:TextosBanco.VaciarPapelera}" TextWrapping="Wrap" TextAlignment="Center" VerticalAlignment="Center" /></Grid>
+          </Button>
+        </StackPanel>
+      </StackPanel>
+  </StackPanel>
+</UserControl>

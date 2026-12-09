@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Pokekeep.Mobile.Ui.Ajustes;
 using Pokekeep.Mobile.Ui.Almacen;
+using Pokekeep.Mobile.Ui.Herramientas.Banco;
 using Pokekeep.Mobile.Ui.Masivas;
 using Pokekeep.Mobile.Ui.Modelo;
 using Pokekeep.Mobile.Ui.Localizacion;
@@ -59,11 +60,17 @@ public sealed partial class CompletarJuegoViewModel : AsistenteMasivoViewModel, 
     private string? _motivoInicial;   // por qué no se puede completar esta partida (no cambia con las opciones); un fallo al calcular la vista previa se enseña en Motivo pero se reintenta al cambiar una opción
     private int _procesosPlanificados;
     private readonly Action<string, string, string> _avisarUsuario;
+    private readonly Func<CancellationToken, Task<IReadOnlyList<EntradaBanco>>>? _leerBanco;
+    private readonly Action<IReadOnlyList<string>>? _traerDelBanco;
+    private IReadOnlyList<EntradaBanco> _banco = [];
 
+    /// <param name="leerBanco">I-07: lee las entradas del banco (fuera del hilo de la interfaz). Null: sin banco, no se ofrece traer nada.</param>
+    /// <param name="traerDelBanco">I-07: abre «Sacar a la partida» del banco con estas entradas elegidas.</param>
     public CompletarJuegoViewModel(ICompletarJuego completar, Sesion sesion, IAjustesPokekeep ajustes, Action volver, Action<string, string, string> informar,
-        Func<IPortapapeles?> portapapeles, Func<IAlmacenDocumentos?> documentos) : base(volver, informar, portapapeles, documentos)
+        Func<IPortapapeles?> portapapeles, Func<IAlmacenDocumentos?> documentos,
+        Func<CancellationToken, Task<IReadOnlyList<EntradaBanco>>>? leerBanco = null, Action<IReadOnlyList<string>>? traerDelBanco = null) : base(volver, informar, portapapeles, documentos)
     {
-        _completar = completar; _sesion = sesion; _ajustes = ajustes; _avisarUsuario = informar;
+        _completar = completar; _sesion = sesion; _ajustes = ajustes; _avisarUsuario = informar; _leerBanco = leerBanco; _traerDelBanco = traerDelBanco;
         var a = ajustes.Actual;
         LineaJuego = completar.LineaJuego(sesion);
         Formas = [.. completar.EtiquetasFormas.Select((e, i) => new OpcionElegibleVm(i, e, ElegirForma))];
@@ -135,6 +142,12 @@ public sealed partial class CompletarJuegoViewModel : AsistenteMasivoViewModel, 
     public string ValorEvento => PreferirEvento ? IdiomaInterfaz.T("Comun.Si") : IdiomaInterfaz.T("Comun.No");
     public string ValorHome => IncluirHome ? IdiomaInterfaz.T("Comun.Si") : IdiomaInterfaz.T("Comun.No");
 
+    /// <summary>I-07: lo que falta y ya está en el banco (uno por especie-forma). Solo cuenta si se omite lo que ya se tiene y no se reemplaza todo: si no, traerlo no ahorra generar nada.</summary>
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(HayDelBanco), nameof(TextoDelBanco), nameof(AyudaDelBanco))] private IReadOnlyList<EntradaBanco> _delBanco = [];
+    public bool HayDelBanco => DelBanco.Count > 0 && _traerDelBanco is not null;
+    public string TextoDelBanco => IdiomaInterfaz.P("CompletarJuego.DelBanco", DelBanco.Count);
+    public string AyudaDelBanco => IdiomaInterfaz.T("CompletarJuego.DelBancoAyuda");
+
     /// <summary>Los procesos que trabajarán de verdad: el valor elegido, sin pasar del máximo de este dispositivo (1 mientras no haya pool de procesos del motor).</summary>
     public int ProcesosEfectivos => Math.Clamp(Procesos, 1, Math.Max(1, _completar.ProcesosMaximos));
     public string TextoProcesos => ProcesosEfectivos < Procesos
@@ -159,6 +172,7 @@ public sealed partial class CompletarJuegoViewModel : AsistenteMasivoViewModel, 
     }
     partial void OnVistaChanged(VistaPreviaCompletar? value)
     {
+        if (value is null) DelBanco = [];
         ConfirmoReemplazo = false;
         OnPropertyChanged(nameof(ConfirmacionReemplazo));
         foreach (var p in new[] { nameof(MostrarHome), nameof(HayFilas), nameof(HayEstimado), nameof(Resumen), nameof(Capacidad), nameof(Estimado), nameof(TextoGenerar), nameof(TituloLista) }) OnPropertyChanged(p);
@@ -184,8 +198,18 @@ public sealed partial class CompletarJuegoViewModel : AsistenteMasivoViewModel, 
         try { _tienes = await _completar.AnalizarLoQueTienesAsync(_sesion, _analisis.Token).ConfigureAwait(true); }
         catch (OperationCanceledException) { return; }
         finally { _cargando = false; Analizando = false; }
-        Recalcular();
+        Recalcular();   // el plan sale ya; el banco no lo retrasa
+        if (_leerBanco is null) return;
+        // Después, el banco (I-07), fuera del hilo de la interfaz. Uno que no se puede leer no impide completar: simplemente no se ofrece traer nada.
+        try { _banco = await _leerBanco(_analisis.Token).ConfigureAwait(true); }
+        catch (OperationCanceledException) { return; }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException) { _banco = []; }
+        ActualizarDelBanco();
     }
+
+    /// <summary>Lo del banco que cubre lo que falta. Solo con «omitir lo que tengo» y sin «reemplazar todo»: si no, traerlo no ahorra generar nada.</summary>
+    private void ActualizarDelBanco()
+        => DelBanco = Vista is { } v && OmitirLoQueTengo && !ReemplazarTodo && _banco.Count > 0 ? DelBancoParaCompletar.Elegir(_banco, v.Faltan, (FormasCompletar)Forma) : [];
 
     private void Recalcular()
     {
@@ -195,6 +219,7 @@ public sealed partial class CompletarJuegoViewModel : AsistenteMasivoViewModel, 
         {
             _procesosPlanificados = ProcesosEfectivos;
             Vista = _completar.Planificar(_sesion, Opciones, _tienes, _procesosPlanificados);
+            ActualizarDelBanco();
             Motivo = null;
         }
         catch (Exception ex) when (ex is not OutOfMemoryException)
@@ -213,6 +238,14 @@ public sealed partial class CompletarJuegoViewModel : AsistenteMasivoViewModel, 
         FilasVisibles = [.. filas.Take(n).Select(f => new FilaNoSeGeneraVm(f))];
         HayMasFilas = filas.Count > n;
         TextoMasFilas = HayMasFilas ? IdiomaInterfaz.F("CompletarJuego.MostrarRestantes", filas.Count - n) : string.Empty;
+    }
+
+    /// <summary>I-07: «Traerlos del banco» abre «Sacar a la partida» del banco con ellos elegidos; allí se ven la conversión, el veredicto del Core y la casilla de cada uno antes de colocar nada.</summary>
+    [RelayCommand]
+    private void TraerDelBanco()
+    {
+        if (Ocupado || DelBanco.Count == 0 || _traerDelBanco is null) return;
+        _traerDelBanco([.. DelBanco.Select(e => e.Id)]);
     }
 
     [RelayCommand] private void MostrarMasFilas() { _paginas++; ReconstruirFilas(); }

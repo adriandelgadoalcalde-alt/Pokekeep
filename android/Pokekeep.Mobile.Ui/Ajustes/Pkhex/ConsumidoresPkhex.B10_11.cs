@@ -13,6 +13,8 @@ public static partial class ConsumidoresPkhex
         d("Display.ExportLegalityNeverClipboard", "Informe de legalidad: disponibilidad del botón Copiar");
         d("Display.FlagIllegal", "Cuadrícula: insignias de entidades ilegales, con análisis conservado");
         d("Display.SlotLegalityAlwaysVisible", "Ficha: acceso fijo al informe; el menú por pulsación larga sigue disponible");
+        // Nuevo en PKHeX 26.12.02: mnuSetVerbatim del menú de casilla. En el móvil no hay teclas: con el ajuste, el menú de la casilla de Cajas ofrece «Importar archivo y colocarlo literalmente».
+        d("Display.SlotVerbatimAlwaysVisible", "Menú de casilla de Cajas: opción de importar un archivo y colocarlo literalmente (sin adaptar, sin suma, sin Pokédex)");
         d("Legality.Nickname.NicknamedAnotherSpecies", "Core: NicknameVerifier, severidad del apodo que coincide con otra especie");
         // No declarar el subárbol entero: PKHeX conserva restricciones sin consumidor
         // (regalos Gen1/2/3 y 8+, Let’s Go y juegos sin intercambios de apodo fijo).

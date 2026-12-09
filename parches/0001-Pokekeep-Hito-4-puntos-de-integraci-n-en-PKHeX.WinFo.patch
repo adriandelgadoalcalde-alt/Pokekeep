@@ -1,7 +1,7 @@
-From e9b24fd97120724a2c99c483d2b7e41847afb0a9 Mon Sep 17 00:00:00 2001
+From c0a2b9a01c31ed95f013e622bf924a0ff8740322 Mon Sep 17 00:00:00 2001
 From: Adrian <noreply@pokekeep.invalid>
 Date: Sat, 3 Oct 2026 16:41:04 +0200
-Subject: [PATCH 01/11] =?UTF-8?q?Pokekeep=20Hito=204:=20puntos=20de=20inte?=
+Subject: [PATCH 01/20] =?UTF-8?q?Pokekeep=20Hito=204:=20puntos=20de=20inte?=
  =?UTF-8?q?graci=C3=B3n=20en=20PKHeX.WinForms=20(men=C3=BA=20de=20casilla,?=
  =?UTF-8?q?=20botones=20del=20editor,=20barra,=20pesta=C3=B1a=20Librer?=
  =?UTF-8?q?=C3=ADa,=20ajustes)?=
@@ -23,12 +23,12 @@ Content-Transfer-Encoding: 8bit
  create mode 100644 PKHeX.WinForms/Pokekeep/PokekeepIntegration.cs
 
 diff --git a/PKHeX.WinForms/Controls/SAV Editor/ContextMenuSAV.cs b/PKHeX.WinForms/Controls/SAV Editor/ContextMenuSAV.cs
-index dd22b61b9..55ac4ca21 100644
+index 74e4bf483..eed0e5ed6 100644
 --- a/PKHeX.WinForms/Controls/SAV Editor/ContextMenuSAV.cs	
 +++ b/PKHeX.WinForms/Controls/SAV Editor/ContextMenuSAV.cs	
-@@ -1,7 +1,9 @@
- using System;
+@@ -2,7 +2,9 @@
  using System.ComponentModel;
+ using System.Diagnostics;
  using System.Windows.Forms;
 +using AutoLegalidad.Ui;
  using PKHeX.Core;
@@ -36,7 +36,7 @@ index dd22b61b9..55ac4ca21 100644
  
  using static PKHeX.Core.MessageStrings;
  
-@@ -9,13 +11,28 @@ namespace PKHeX.WinForms.Controls;
+@@ -10,13 +12,28 @@ namespace PKHeX.WinForms.Controls;
  
  public partial class ContextMenuSAV : UserControl
  {
@@ -65,7 +65,7 @@ index dd22b61b9..55ac4ca21 100644
      public SaveDataEditor<PictureBox> Editor { private get; set; } = null!;
      public required SlotChangeManager Manager { get; init; }
  
-@@ -137,6 +154,16 @@ private void MenuOpening(object sender, CancelEventArgs e)
+@@ -149,6 +166,16 @@ private void MenuOpening(object sender, CancelEventArgs e)
          ToggleItem(mnuDelete, canDelete);
          ToggleItem(mnuLegality, canLegality);
  
@@ -83,7 +83,7 @@ index dd22b61b9..55ac4ca21 100644
              e.Cancel = true;
      }
 diff --git a/PKHeX.WinForms/Controls/SAV Editor/SAVEditor.cs b/PKHeX.WinForms/Controls/SAV Editor/SAVEditor.cs
-index ee8220e71..f794c602b 100644
+index 4750c1190..be41fba01 100644
 --- a/PKHeX.WinForms/Controls/SAV Editor/SAVEditor.cs	
 +++ b/PKHeX.WinForms/Controls/SAV Editor/SAVEditor.cs	
 @@ -58,6 +58,9 @@ public bool FlagIllegal
@@ -97,7 +97,7 @@ index ee8220e71..f794c602b 100644
      {
          UpdateBoxViewers(all: true);
 diff --git a/PKHeX.WinForms/Controls/SAV Editor/SlotChangeManager.cs b/PKHeX.WinForms/Controls/SAV Editor/SlotChangeManager.cs
-index 16362e731..6a24aeb30 100644
+index 6c6cac834..8471943f2 100644
 --- a/PKHeX.WinForms/Controls/SAV Editor/SlotChangeManager.cs	
 +++ b/PKHeX.WinForms/Controls/SAV Editor/SlotChangeManager.cs	
 @@ -139,6 +139,11 @@ public void DragDrop(object? sender, DragEventArgs e)
@@ -113,7 +113,7 @@ index 16362e731..6a24aeb30 100644
          {
              WinFormsUtil.Asterisk();
 diff --git a/PKHeX.WinForms/MainWindow/Main.cs b/PKHeX.WinForms/MainWindow/Main.cs
-index 95b8ac306..e62f994af 100644
+index 3d19c2339..68cf90e1e 100644
 --- a/PKHeX.WinForms/MainWindow/Main.cs
 +++ b/PKHeX.WinForms/MainWindow/Main.cs
 @@ -111,6 +111,8 @@ private void FormLoadAddEvents()
@@ -125,7 +125,7 @@ index 95b8ac306..e62f994af 100644
      }
  
      public void LoadInitialFiles(StartupArguments args)
-@@ -823,6 +825,7 @@ private void ResetSAVPKMEditors(SaveFile sav)
+@@ -825,6 +827,7 @@ private void ResetSAVPKMEditors(SaveFile sav)
          sav.State.Edited = false;
          foreach (var p in Plugins)
              p.NotifySaveLoaded();
@@ -133,7 +133,7 @@ index 95b8ac306..e62f994af 100644
      }
  
      private static string GetProgramTitle()
-@@ -1215,6 +1218,7 @@ private void GetPreview(PictureBox pb, PKM? pk = null)
+@@ -1217,6 +1220,7 @@ private void GetPreview(PictureBox pb, PKM? pk = null)
  
      private void PKME_Tabs_LegalityChanged(object sender, EventArgs e)
      {

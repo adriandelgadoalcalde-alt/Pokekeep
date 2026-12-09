@@ -1,7 +1,7 @@
-From 29f466f768b7bb729cf01825eb049280de6baf50 Mon Sep 17 00:00:00 2001
+From e8256a7a548672541122ee261438c21de649690b Mon Sep 17 00:00:00 2001
 From: Pokekeep <pokekeep@invalid>
 Date: Sun, 4 Oct 2026 09:07:45 +0200
-Subject: [PATCH 04/11] Pokekeep Hito 3c: la ventana sigue el alto de la barra
+Subject: [PATCH 04/20] Pokekeep Hito 3c: la ventana sigue el alto de la barra
  de operacion (el resumen largo la hace crecer)
 
 ---

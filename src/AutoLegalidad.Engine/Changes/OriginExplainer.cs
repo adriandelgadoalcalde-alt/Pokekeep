@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pokekeep contributors
+using AutoLegalidad.Reglas;
 using AutoLegalidad.Engine.Catalog;
 using AutoLegalidad.Engine.Context;
 using AutoLegalidad.Engine.Generation;

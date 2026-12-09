@@ -18,7 +18,7 @@
         <ItemsControl ItemsSource="{Binding Filas}">
           <ItemsControl.DataTemplates>
             <DataTemplate x:DataType="vm:FilaPkhexInterruptor">
-              <StackPanel Spacing="4" Margin="0,8" AutomationProperties.Name="{Binding Accesible}">
+              <StackPanel Spacing="6" Margin="0,8" AutomationProperties.Name="{Binding Accesible}">
                 <d:EtiquetaYValor Separacion="0">
                   <TextBlock Text="{Binding Nombre}" FontWeight="Medium" TextWrapping="Wrap" VerticalAlignment="Center" />
                   <ToggleButton HorizontalAlignment="Left" Classes="chip" IsChecked="{Binding Activo}" MinWidth="64" AutomationProperties.Name="{Binding Nombre}" AutomationProperties.HelpText="{Binding Descripcion}"><TextBlock Text="{Binding ValorTexto}" /></ToggleButton>
@@ -27,7 +27,7 @@
               </StackPanel>
             </DataTemplate>
             <DataTemplate x:DataType="vm:FilaPkhexEntero">
-              <StackPanel Spacing="4" Margin="0,8" AutomationProperties.Name="{Binding Accesible}">
+              <StackPanel Spacing="6" Margin="0,8" AutomationProperties.Name="{Binding Accesible}">
                 <d:EtiquetaYValor Separacion="4">
                   <TextBlock Text="{Binding Nombre}" FontWeight="Medium" TextWrapping="Wrap" VerticalAlignment="Center" />
                   <StackPanel Orientation="Horizontal" Spacing="4" HorizontalAlignment="Left">
@@ -40,7 +40,7 @@
               </StackPanel>
             </DataTemplate>
             <DataTemplate x:DataType="vm:FilaPkhexDecimal">
-              <StackPanel Spacing="4" Margin="0,8" AutomationProperties.Name="{Binding Accesible}">
+              <StackPanel Spacing="6" Margin="0,8" AutomationProperties.Name="{Binding Accesible}">
                 <d:EtiquetaYValor Separacion="4">
                   <TextBlock Text="{Binding Nombre}" FontWeight="Medium" TextWrapping="Wrap" VerticalAlignment="Center" />
                   <StackPanel Orientation="Horizontal" Spacing="4" HorizontalAlignment="Left">
@@ -53,7 +53,7 @@
               </StackPanel>
             </DataTemplate>
             <DataTemplate x:DataType="vm:FilaPkhexOpcion">
-              <StackPanel Spacing="4" Margin="0,8" AutomationProperties.Name="{Binding Accesible}">
+              <StackPanel Spacing="6" Margin="0,8" AutomationProperties.Name="{Binding Accesible}">
                 <TextBlock Text="{Binding Nombre}" FontWeight="Medium" TextWrapping="Wrap" />
                 <Button Classes="secundario" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Command="{Binding AbrirCommand}" AutomationProperties.Name="{Binding Nombre}" AutomationProperties.HelpText="{Binding Descripcion}">
                   <Grid ColumnDefinitions="*,Auto"><TextBlock Text="{Binding ValorTexto}" TextWrapping="Wrap" VerticalAlignment="Center" /><d:Icono Grid.Column="1" Glifo="ChevronDown" Width="18" Height="18" /></Grid>
@@ -62,7 +62,7 @@
               </StackPanel>
             </DataTemplate>
             <DataTemplate x:DataType="vm:FilaPkhexNombrador">
-              <StackPanel Spacing="4" Margin="0,8" AutomationProperties.Name="{Binding Accesible}">
+              <StackPanel Spacing="6" Margin="0,8" AutomationProperties.Name="{Binding Accesible}">
                 <TextBlock Text="{Binding Nombre}" FontWeight="Medium" TextWrapping="Wrap" />
                 <Button Classes="secundario" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Command="{Binding AbrirCommand}" AutomationProperties.Name="{Binding Nombre}" AutomationProperties.HelpText="{Binding Descripcion}">
                   <Grid ColumnDefinitions="*,Auto"><TextBlock Text="{Binding ValorTexto}" TextWrapping="Wrap" VerticalAlignment="Center" /><d:Icono Grid.Column="1" Glifo="ChevronDown" Width="18" Height="18" /></Grid>
@@ -71,7 +71,7 @@
               </StackPanel>
             </DataTemplate>
             <DataTemplate x:DataType="vm:FilaPkhexTexto">
-              <StackPanel Spacing="4" Margin="0,8" AutomationProperties.Name="{Binding Accesible}">
+              <StackPanel Spacing="6" Margin="0,8" AutomationProperties.Name="{Binding Accesible}">
                 <TextBlock Text="{Binding Nombre}" FontWeight="Medium" TextWrapping="Wrap" />
                 <TextBox Text="{Binding Texto}" LostFocus="AlPerderFoco" AutomationProperties.Name="{Binding Nombre}" AutomationProperties.HelpText="{Binding Descripcion}" />
                 <TextBlock Classes="sec" Text="{Binding Descripcion}" TextWrapping="Wrap" IsVisible="{Binding HayDescripcion}" />
@@ -95,7 +95,7 @@
               </StackPanel>
             </DataTemplate>
             <DataTemplate x:DataType="vm:FilaPkhexIdioma">
-              <StackPanel Spacing="4" Margin="0,8" AutomationProperties.Name="{Binding Accesible}">
+              <StackPanel Spacing="6" Margin="0,8" AutomationProperties.Name="{Binding Accesible}">
                 <TextBlock Text="{Binding Nombre}" FontWeight="Medium" TextWrapping="Wrap" />
                 <Button Classes="secundario" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Command="{Binding AbrirCommand}" AutomationProperties.Name="{Binding Nombre}" AutomationProperties.HelpText="{Binding Descripcion}">
                   <Grid ColumnDefinitions="*,Auto"><TextBlock Text="{Binding ValorTexto}" TextWrapping="Wrap" VerticalAlignment="Center" /><d:Icono Grid.Column="1" Glifo="ChevronDown" Width="18" Height="18" /></Grid>
@@ -104,7 +104,7 @@
               </StackPanel>
             </DataTemplate>
             <DataTemplate x:DataType="vm:FilaPkhexVersionBlanco">
-              <StackPanel Spacing="4" Margin="0,8" AutomationProperties.Name="{Binding Accesible}">
+              <StackPanel Spacing="6" Margin="0,8" AutomationProperties.Name="{Binding Accesible}">
                 <TextBlock Text="{Binding Nombre}" FontWeight="Medium" TextWrapping="Wrap" />
                 <Button Classes="secundario" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Command="{Binding AbrirCommand}" AutomationProperties.Name="{Binding Nombre}" AutomationProperties.HelpText="{Binding Descripcion}">
                   <Grid ColumnDefinitions="*,Auto"><TextBlock Text="{Binding ValorTexto}" TextWrapping="Wrap" VerticalAlignment="Center" /><d:Icono Grid.Column="1" Glifo="ChevronDown" Width="18" Height="18" /></Grid>
@@ -114,7 +114,7 @@
             </DataTemplate>
             <!-- Bloque 10-4: «Otras rutas de copias» (carpetas del selector del sistema) y «Otras extensiones de partidas» (separadas por comas) -->
             <DataTemplate x:DataType="vm:FilaPkhexCarpetasExtra">
-              <StackPanel Spacing="4" Margin="0,8" AutomationProperties.Name="{Binding Accesible}">
+              <StackPanel Spacing="6" Margin="0,8" AutomationProperties.Name="{Binding Accesible}">
                 <TextBlock Text="{Binding Nombre}" FontWeight="Medium" TextWrapping="Wrap" />
                 <TextBlock Classes="sec" Text="{Binding Descripcion}" TextWrapping="Wrap" IsVisible="{Binding HayDescripcion}" />
                 <TextBlock Classes="sec" Text="{DynamicResource Loc.Ajustes.Pkhex.NingunaCarpeta}" IsVisible="{Binding !HayCarpetas}" />
@@ -138,7 +138,7 @@
               </StackPanel>
             </DataTemplate>
             <DataTemplate x:DataType="vm:FilaPkhexExtensiones">
-              <StackPanel Spacing="4" Margin="0,8" AutomationProperties.Name="{Binding Accesible}">
+              <StackPanel Spacing="6" Margin="0,8" AutomationProperties.Name="{Binding Accesible}">
                 <TextBlock Text="{Binding Nombre}" FontWeight="Medium" TextWrapping="Wrap" />
                 <TextBox Text="{Binding Texto}" PlaceholderText="{DynamicResource Loc.Ajustes.Pkhex.ExtensionesEjemplo}" LostFocus="AlPerderFoco" AutomationProperties.Name="{Binding Nombre}" AutomationProperties.HelpText="{DynamicResource Loc.Ajustes.Pkhex.ExtensionesAyuda}" />
                 <TextBlock Classes="sec" Text="{Binding Descripcion}" TextWrapping="Wrap" IsVisible="{Binding HayDescripcion}" />
@@ -146,7 +146,7 @@
             </DataTemplate>
             <!-- Bloque 10-7: «Propiedades adicionales» y «Propiedades ocultas» del informe (listas que se eligen, no se escriben) -->
             <DataTemplate x:DataType="vm:FilaPkhexPropiedadesInforme">
-              <StackPanel Spacing="4" Margin="0,8" AutomationProperties.Name="{Binding Accesible}">
+              <StackPanel Spacing="6" Margin="0,8" AutomationProperties.Name="{Binding Accesible}">
                 <TextBlock Text="{Binding Nombre}" FontWeight="Medium" TextWrapping="Wrap" />
                 <TextBlock Classes="sec" Text="{Binding Descripcion}" TextWrapping="Wrap" IsVisible="{Binding HayDescripcion}" />
                 <TextBlock Classes="sec" Text="{DynamicResource Loc.Ajustes.Pkhex.Ninguna}" IsVisible="{Binding !HayElegidas}" />
@@ -202,8 +202,53 @@
                 <TextBlock Classes="sec" Text="{Binding Aviso}" TextWrapping="Wrap" IsVisible="{Binding HayAviso}" AutomationProperties.LiveSetting="Polite" />
               </StackPanel>
             </DataTemplate>
+            <!-- Bloque 10-3: perfiles de entrenador de la Consola Virtual (Converter.BankTrainers, PK-SET-236) -->
+            <DataTemplate x:DataType="vm:FilaPkhexPerfilesConsolaVirtual">
+              <StackPanel Spacing="6" Margin="0,8" AutomationProperties.Name="{Binding Accesible}">
+                <TextBlock Text="{Binding Nombre}" FontWeight="Medium" TextWrapping="Wrap" />
+                <TextBlock Classes="sec" Text="{Binding Descripcion}" TextWrapping="Wrap" IsVisible="{Binding HayDescripcion}" />
+                <TextBlock Classes="sec" Text="{DynamicResource Loc.Ajustes.Perfiles.Ninguno}" TextWrapping="Wrap" IsVisible="{Binding !HayPerfiles}" />
+                <ItemsControl ItemsSource="{Binding Perfiles}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:ElementoPerfilVc">
+                      <Grid ColumnDefinitions="*,Auto,Auto" MinHeight="48" ColumnSpacing="8">
+                        <TextBlock Text="{Binding Resumen}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                        <Button Grid.Column="1" Classes="icono" Width="48" Height="48" Command="{Binding EditarCommand}" AutomationProperties.Name="{Binding AccesibleEditar}"><d:Icono Glifo="Pencil" Width="20" Height="20" /></Button>
+                        <Button Grid.Column="2" Classes="icono" Width="48" Height="48" Command="{Binding QuitarCommand}" AutomationProperties.Name="{Binding AccesibleQuitar}"><d:Icono Glifo="Trash2" Width="20" Height="20" /></Button>
+                      </Grid>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <Button Classes="secundario" HorizontalAlignment="Stretch" Command="{Binding AnadirCommand}" IsVisible="{Binding NoEditando}" AutomationProperties.Name="{DynamicResource Loc.Ajustes.Perfiles.Anadir}">
+                  <Grid ColumnDefinitions="Auto,*" HorizontalAlignment="Center" ColumnSpacing="8"><d:Icono Glifo="Plus" Width="20" Height="20" /><d:TextoEntero Grid.Column="1" Text="{DynamicResource Loc.Ajustes.Perfiles.Anadir}" TextWrapping="Wrap" /></Grid>
+                </Button>
+                <Border Classes="tarjeta" Padding="12" IsVisible="{Binding Editando}">
+                  <StackPanel Spacing="8">
+                    <TextBlock Text="{Binding TituloEditor}" FontWeight="Medium" TextWrapping="Wrap" />
+                    <TextBlock Text="{DynamicResource Loc.Ajustes.Perfiles.Nombre}" Classes="sec" TextWrapping="Wrap" />
+                    <TextBox Text="{Binding NombreEntrenador}" MaxLength="{Binding LargoMaximo}" AutomationProperties.Name="{DynamicResource Loc.Ajustes.Perfiles.Nombre}" AutomationProperties.HelpText="{Binding AyudaNombre}" />
+                    <TextBlock Classes="sec" Text="{Binding AyudaNombre}" TextWrapping="Wrap" />
+                    <TextBlock Text="{DynamicResource Loc.Ajustes.Perfiles.Version}" Classes="sec" TextWrapping="Wrap" />
+                    <Button Classes="secundario" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Command="{Binding ElegirVersionCommand}" AutomationProperties.Name="{DynamicResource Loc.Ajustes.Perfiles.Version}">
+                      <Grid ColumnDefinitions="*,Auto"><TextBlock Text="{Binding VersionTexto}" TextWrapping="Wrap" VerticalAlignment="Center" /><d:Icono Grid.Column="1" Glifo="ChevronDown" Width="18" Height="18" /></Grid>
+                    </Button>
+                    <TextBlock Text="{DynamicResource Loc.Ajustes.Perfiles.Idioma}" Classes="sec" TextWrapping="Wrap" />
+                    <Button Classes="secundario" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Command="{Binding ElegirIdiomaCommand}" AutomationProperties.Name="{DynamicResource Loc.Ajustes.Perfiles.Idioma}">
+                      <Grid ColumnDefinitions="*,Auto"><TextBlock Text="{Binding IdiomaTexto}" TextWrapping="Wrap" VerticalAlignment="Center" /><d:Icono Grid.Column="1" Glifo="ChevronDown" Width="18" Height="18" /></Grid>
+                    </Button>
+                    <TextBlock Text="{DynamicResource Loc.Ajustes.Perfiles.Tid}" Classes="sec" TextWrapping="Wrap" />
+                    <TextBox Text="{Binding Tid}" MaxLength="5" Classes="campo numero" TextInputOptions.ContentType="Digits" AutomationProperties.Name="{DynamicResource Loc.Ajustes.Perfiles.Tid}" />
+                    <TextBlock Classes="sec error" Foreground="{DynamicResource Error}" Text="{Binding Aviso}" TextWrapping="Wrap" IsVisible="{Binding HayAviso}" AutomationProperties.LiveSetting="Polite" />
+                    <StackPanel Spacing="8">
+                      <Button Classes="primario" HorizontalAlignment="Stretch" Command="{Binding GuardarCommand}" AutomationProperties.Name="{DynamicResource Loc.Ajustes.Perfiles.Guardar}"><TextBlock Text="{DynamicResource Loc.Ajustes.Perfiles.Guardar}" TextWrapping="Wrap" TextAlignment="Center" /></Button>
+                      <Button Classes="secundario" HorizontalAlignment="Stretch" Command="{Binding CancelarCommand}" AutomationProperties.Name="{DynamicResource Loc.Comun.Cancelar}"><TextBlock Text="{DynamicResource Loc.Comun.Cancelar}" TextWrapping="Wrap" TextAlignment="Center" /></Button>
+                    </StackPanel>
+                  </StackPanel>
+                </Border>
+              </StackPanel>
+            </DataTemplate>
             <DataTemplate x:DataType="vm:FilaPkhexSinControl">
-              <StackPanel Spacing="4" Margin="0,8" AutomationProperties.Name="{Binding Accesible}">
+              <StackPanel Spacing="6" Margin="0,8" AutomationProperties.Name="{Binding Accesible}">
                 <TextBlock Text="{Binding Nombre}" FontWeight="Medium" TextWrapping="Wrap" />
                 <TextBlock Classes="sec" Text="{Binding ValorTexto}" TextWrapping="Wrap" />
               </StackPanel>

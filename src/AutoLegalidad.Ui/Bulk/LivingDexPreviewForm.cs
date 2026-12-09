@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pokekeep contributors
+using AutoLegalidad.Compartido;
 using AutoLegalidad.Ui.Controls;
+using AutoLegalidad.Ui.Herramientas;
 using AutoLegalidad.Ui.Operation;
 using PKHeX.Core;
 
@@ -10,10 +12,10 @@ namespace AutoLegalidad.Ui.Bulk;
 /// «Completar el juego»: vista previa ANTES de generar nada (diseño §1.7). Calculada sin llamar al motor ni tocar la partida: cuántos Pokémon se generarían, cuáles no se pueden y por qué,
 /// cuántas casillas hacen falta y cuántas hay libres, el tiempo estimado y las opciones (formas, orden, caja de inicio, omitir lo que ya tengo, Workers).
 /// </summary>
-public sealed class LivingDexPreviewForm : Form
+public sealed class LivingDexPreviewForm : AutoLegalidad.Ui.Controls.FormularioPokekeep
 {
     private readonly BulkCoordinator _coordinator;
-    private readonly IReadOnlySet<(int Species, int Form)>? _owned;
+    private IReadOnlySet<(int Species, int Form)>? _owned;
     private readonly SaveFile _sav;
 
     private readonly Label _game = new() { Name = "L_PokekeepJuego", AutoSize = true, Dock = DockStyle.Top, Font = new Font(SystemFonts.MessageBoxFont ?? SystemFonts.DefaultFont, FontStyle.Bold), TextAlign = ContentAlignment.MiddleLeft, Padding = new Padding(0, 4, 0, 4) };
@@ -35,6 +37,13 @@ public sealed class LivingDexPreviewForm : Form
     private readonly AccessibleButton _cancel = new() { Name = "B_PokekeepCompletarCancelar", Text = Textos.Cancelar, AutoSize = true, MinimumSize = new Size(100, 30), DialogResult = DialogResult.Cancel };
     private bool _loading;
     private bool _compact;
+    // I-07: lo que falta y ya está en el banco (el banco se lee una vez, la primera vez que se calcula el plan).
+    private readonly Func<BancoPokemon?>? _leerBanco;
+    private BancoPokemon? _banco;
+    private bool _bancoLeido;
+    private IReadOnlyList<EntradaBanco> _delBanco = [];
+    private readonly Label _delBancoTexto = new() { Name = "L_PokekeepDelBanco", AutoSize = true, Anchor = AnchorStyles.Left, Margin = new Padding(0, 6, 0, 0), Visible = false };
+    private readonly AccessibleButton _traerDelBanco = new() { Name = "B_PokekeepTraerDelBanco", AutoSize = true, MinimumSize = new Size(150, 28), Margin = new Padding(0, 4, 0, 2), Anchor = AnchorStyles.Left, Visible = false };
     private TableLayoutPanel _info = null!;
     private TableLayoutPanel _options = null!;
     private Panel _gameBar = null!;
@@ -44,8 +53,10 @@ public sealed class LivingDexPreviewForm : Form
     private const int FullMinHeight = 560;
     private const int MinWidth0 = 760;
 
-    public LivingDexPreviewForm(BulkCoordinator coordinator, IReadOnlySet<(int Species, int Form)>? owned, LivingDexOptions initial, int workers)
+    /// <param name="leerBanco">I-07: da el banco propio (null si no hay ninguno); con él, «Completar el juego» ofrece traer lo que falta y ya está en el banco antes de generarlo. Sin esto, no se ofrece nada.</param>
+    public LivingDexPreviewForm(BulkCoordinator coordinator, IReadOnlySet<(int Species, int Form)>? owned, LivingDexOptions initial, int workers, Func<BancoPokemon?>? leerBanco = null)
     {
+        _leerBanco = leerBanco;
         _coordinator = coordinator;
         _owned = owned;
         _sav = coordinator.Host.Env.SAV;
@@ -94,27 +105,36 @@ public sealed class LivingDexPreviewForm : Form
         options.Controls.Add(Lbl(LivingDexPreview.StartBoxLabel), 0, 1);
         var boxFlow = new FlowLayoutPanel { AutoSize = true, Dock = DockStyle.Fill, WrapContents = false };
         boxFlow.Controls.Add(_startBox);
-        boxFlow.Controls.Add(_skipOwned);
         options.Controls.Add(boxFlow, 1, 1);
         options.Controls.Add(Lbl(LivingDexPreview.WorkersLabel), 2, 1);
         options.Controls.Add(_workers, 3, 1);
-        options.Controls.Add(_preferEvent, 0, 2);
+        // E-01: la casilla «Omitir…» es larga y no cabía en la celda de la caja inicial a 125 y 150 %: va en su propia fila, a todo lo ancho.
+        options.Controls.Add(_skipOwned, 0, 2);
+        options.SetColumnSpan(_skipOwned, 4);
+        options.Controls.Add(_preferEvent, 0, 3);
         options.SetColumnSpan(_preferEvent, 4);
-        options.Controls.Add(_home, 0, 3);
+        options.Controls.Add(_home, 0, 4);
         options.SetColumnSpan(_home, 4);
 
         // Hito 5c: el bloque de texto se ajusta a su contenido (filas y etiquetas automáticas, con ajuste de línea al ancho real del diálogo): ni sobra hueco ni se corta nada.
-        _info = new TableLayoutPanel { Dock = DockStyle.Top, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, RowCount = 3, ColumnCount = 1, Padding = new Padding(0, 4, 0, 4) };
+        _info = new TableLayoutPanel { Dock = DockStyle.Top, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, RowCount = 5, ColumnCount = 1, Padding = new Padding(0, 4, 0, 4) };
         var info = _info;
+        info.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        info.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         info.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         info.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         info.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         info.Controls.Add(_summary, 0, 0);
         info.Controls.Add(_capacity, 0, 1);
         info.Controls.Add(_estimate, 0, 2);
+        _traerDelBanco.Text = BancoTextos.CompletarTraer;
+        new ToolTip { AutoPopDelay = 20000 }.SetToolTip(_traerDelBanco, BancoTextos.CompletarTraerAyuda);
+        info.Controls.Add(_delBancoTexto, 0, 3);
+        info.Controls.Add(_traerDelBanco, 0, 4);
+        _traerDelBanco.Click += (_, _) => TraerDelBanco();
 
         _listTitle = new Label { Text = LivingDexPreview.ListTitleWithRows, Dock = DockStyle.Top, Height = 22, Font = new Font(SystemFonts.MessageBoxFont ?? SystemFonts.DefaultFont, FontStyle.Bold), TextAlign = ContentAlignment.BottomLeft };
-        _buttons = new FlowLayoutPanel { Dock = DockStyle.Bottom, FlowDirection = FlowDirection.RightToLeft, Height = 44, Padding = new Padding(0, 6, 0, 0) };
+        _buttons = new FlowLayoutPanel { Dock = DockStyle.Bottom, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowOnly, FlowDirection = FlowDirection.RightToLeft, Height = 44, Padding = new Padding(0, 6, 0, 0) };
         var buttons = _buttons;
         buttons.Controls.Add(_cancel);
         buttons.Controls.Add(_go);
@@ -204,6 +224,7 @@ public sealed class LivingDexPreviewForm : Form
             _listTitle.Text = preview.ListTitle;
             if (_impossible.Items.Count > 0 && _impossible.SelectedItems.Count == 0) _impossible.Items[0].Selected = true;   // el recuadro enseña ya el motivo completo de la primera fila
             ShowDetail();
+            UpdateFromBank(plan);
             FitColumns();
             UpdateWrapWidths();
             FitHeight(!anySkip);
@@ -222,6 +243,45 @@ public sealed class LivingDexPreviewForm : Form
         foreach (var c in new Control[] { _summary, _capacity, _estimate, _game })
             c.MaximumSize = new Size(w, 0);
         _home.MaximumSize = new Size(w, 0);
+        _delBancoTexto.MaximumSize = new Size(w, 0);
+    }
+
+    /// <summary>Lo que falta y ya está en el banco, como ids elegidos (para la prueba).</summary>
+    public IReadOnlyList<EntradaBanco> DelBanco => _delBanco;
+    public Button TraerDelBancoBoton => _traerDelBanco;
+    public string DelBancoText => _delBancoTexto.Text;
+
+    /// <summary>
+    /// I-07: solo cuenta con «Omitir lo que ya tengo» (si no, traerlo no ahorra generar nada). Elige uno por especie-forma que falta, como Android (<see cref="CompletarConBanco"/>): primero los legales, después los favoritos, después el más reciente.
+    /// Un banco que no se puede leer no impide completar: simplemente no se ofrece nada.
+    /// </summary>
+    private void UpdateFromBank(LivingDexPlan plan)
+    {
+        if (!_bancoLeido)
+        {
+            _bancoLeido = true;
+            try { _banco = _leerBanco?.Invoke(); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException) { _banco = null; }
+        }
+        _delBanco = _banco is not null && _skipOwned.Checked && plan.Planned > 0
+            ? BancoEscritorio.DelBancoParaCompletar(_banco, BancoEscritorio.Faltan(plan), Options.Forms == LivingDexForms.OnePerSpecies)
+            : [];
+        _delBancoTexto.Visible = _traerDelBanco.Visible = _delBanco.Count > 0;
+        _delBancoTexto.Text = _delBanco.Count > 0 ? BancoTextos.CompletarDelBanco(_delBanco.Count) : string.Empty;
+    }
+
+    /// <summary>«Traerlos del banco…»: abre el banco con esos Pokémon elegidos y su plan de sacarlos a la partida; al volver, lo ya tenido se vuelve a mirar y el plan se recalcula.</summary>
+    private void TraerDelBanco()
+    {
+        if (_banco is null || _delBanco.Count == 0) return;
+        if (!FormBanco.TraerDelBanco(this, _sav, [.. _delBanco.Select(e => e.Id)], _banco)) return;
+        AutoLegalidad.Ui.Herramientas.HerramientasEscritorio.AlModificarLaPartida?.Invoke();
+        var cursor = Cursor.Current;
+        Cursor.Current = Cursors.WaitCursor;
+        try { _owned = _coordinator.ScanOwnedAsync().GetAwaiter().GetResult(); }
+        catch (Exception ex) when (ex is not OutOfMemoryException) { /* sin el análisis de lo que ya hay, el plan sigue con lo que tenía */ }
+        finally { Cursor.Current = cursor; }
+        Recalculate();
     }
 
     /// <summary>

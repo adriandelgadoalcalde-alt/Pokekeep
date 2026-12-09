@@ -132,6 +132,18 @@ public sealed class BulkReport(string title, IReadOnlyList<BulkReportRow> rows, 
 
     public IReadOnlyDictionary<BulkStatus, int> Totals => Rows.GroupBy(r => r.Status).ToDictionary(g => g.Key, g => g.Count());
 
+    /// <summary>Estados que cuentan como «lo que falla» en la cabecera del texto copiado (I-22): lo que no se pudo hacer y no es una decisión del usuario.</summary>
+    public static bool EsFallo(BulkStatus s) => s is BulkStatus.CannotGenerate or BulkStatus.OnlyWithHome or BulkStatus.TimedOut or BulkStatus.EngineError or BulkStatus.NoRoom
+        or BulkStatus.SlotTaken or BulkStatus.FailedFinalCheck or BulkStatus.NotLegalFirst;
+
+    /// <summary>La versión de PKHeX.Core que analiza (la del ensamblado, sin el sufijo de compilación).</summary>
+    public static string VersionPkhex()
+    {
+        var asm = typeof(PKHeX.Core.PKM).Assembly;
+        var info = System.Reflection.CustomAttributeExtensions.GetCustomAttribute<System.Reflection.AssemblyInformationalVersionAttribute>(asm)?.InformationalVersion;
+        return !string.IsNullOrWhiteSpace(info) ? info.Split('+')[0] : asm.GetName().Version?.ToString() ?? "?";
+    }
+
     public string ToText()
     {
         var sb = new StringBuilder();
@@ -165,6 +177,29 @@ public sealed class BulkReport(string title, IReadOnlyList<BulkReportRow> rows, 
         foreach (var r in Rows)
             sb.AppendLine(string.Join(';', r.Number, Q(r.Pokemon), Q(r.Form), Q(BulkStatusText.Label(r.Status)), Q(r.Slot), Q(r.Origin), r.Level?.ToString() ?? string.Empty, Q(r.Ivs), Q(r.Language),
                 Q(string.Join(" ", r.Operations.Select(o => $"{BulkStatusText.Name(o.Operation)}:{o.Status}"))), Q(r.Reason)));
+        return sb.ToString();
+    }
+}
+
+/// <summary>Cabecera del texto que se copia (I-22). Va fuera de <see cref="BulkReport"/> a propósito: la prueba de privacidad fija la lista de métodos del informe (contar, CSV y texto).</summary>
+public static class BulkReportCabecera
+{
+    /// <summary>
+    /// I-22 (1.4.0, igual que Android): el texto que se copia para pedir ayuda empieza por las versiones de Pokekeep y de PKHeX.Core y, si algo falló, por la primera fila que falla con su motivo:
+    /// quien lo lee en un foro ve con qué se hizo y qué falla sin capturas. «Guardar informe…» no lleva cabecera: es el informe tal cual.
+    /// </summary>
+    public static string ToTextConCabecera(this BulkReport informe, string versionPokekeep)
+    {
+        var sb = new StringBuilder();
+        sb.AppendLine(AppIdioma.F("Pokekeep {0} (Windows) · PKHeX.Core {1}", "Pokekeep {0} (Windows) · PKHeX.Core {1}", versionPokekeep, BulkReport.VersionPkhex()));
+        if (informe.Rows.FirstOrDefault(r => BulkReport.EsFallo(r.Status)) is { } fallo)
+        {
+            var nombre = fallo.Pokemon + (fallo.Form is { Length: > 0 } f ? $" ({f})" : string.Empty);
+            var motivo = fallo.Reason is { Length: > 0 } m ? " · " + m : string.Empty;
+            sb.AppendLine(AppIdioma.F("Lo que falla: {0} · {1}{2}", "What fails: {0} · {1}{2}", nombre, BulkStatusText.Label(fallo.Status), motivo));
+        }
+        sb.AppendLine();
+        sb.Append(informe.ToText());
         return sb.ToString();
     }
 }

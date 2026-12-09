@@ -25,6 +25,8 @@ public enum TipoAjustePkhex
     Punto,
     /// <summary>Un objeto con editor propio (las etiquetas de estadísticas personalizadas de Showdown): lo implementa el bloque dueño.</summary>
     Especial,
+    /// <summary>La lista de perfiles de entrenador de la Consola Virtual de Gen. 1 y 2 (<c>Converter.BankTrainers</c>, <see cref="VirtualTrainer12"/>): nombre, versión, idioma y TID. La edita el bloque 10-3.</summary>
+    PerfilesConsolaVirtual,
 }
 
 /// <summary>Un nodo del árbol de ajustes: una hoja editable o un contenedor. <see cref="Ruta"/> es la del censo (<c>SlotWrite.SetUpdateDex</c>).</summary>
@@ -115,6 +117,7 @@ public static class RegistroAjustesPkhex
         if (t.IsArray && t.GetElementType() is { IsEnum: true }) return TipoAjustePkhex.ListaOpciones;
         if (t == typeof(PuntoPkhex)) return TipoAjustePkhex.Punto;
         if (t == typeof(StatDisplayConfig)) return TipoAjustePkhex.Especial;
+        if (t == typeof(List<VirtualTrainer12>)) return TipoAjustePkhex.PerfilesConsolaVirtual;
         return TipoAjustePkhex.Contenedor;
     }
 

@@ -11,7 +11,7 @@
     <AssemblyName>Pokekeep.Mobile</AssemblyName>
     <ApplicationId>com.incredibad.pokekeep</ApplicationId>
     <!-- 108: la 1.1.5 recompilada el 16-nov-2026 con dos arreglos de Android (número ajustado en vivo y franja del teclado); el nombre sigue siendo 1.1.5. -->
-    <ApplicationVersion>113</ApplicationVersion>
+    <ApplicationVersion>114</ApplicationVersion>
     <ApplicationDisplayVersion>$(PokekeepVersion)</ApplicationDisplayVersion>
     <AndroidPackageFormat>apk</AndroidPackageFormat>
     <!-- compilar-apk.ps1 elige UNA arquitectura con PokekeepRid. No se pasa -p:RuntimeIdentifiers en la línea de órdenes: como propiedad global llega también a PKHeX.Core y a los
@@ -19,7 +19,14 @@
     <RuntimeIdentifiers Condition="'$(PokekeepRid)' == ''">android-arm64;android-x64</RuntimeIdentifiers>
     <RuntimeIdentifiers Condition="'$(PokekeepRid)' != ''">$(PokekeepRid)</RuntimeIdentifiers>
     <TrimMode>partial</TrimMode>
-    <AndroidEnableProfiledAot>false</AndroidEnableProfiledAot>
+    <!-- O-05 (dic-2026): AOT con un perfil PROPIO de arranque, abrir partida, cajas, editor y pestañas (PerfilAot\pokekeep.aprof, grabado con
+         herramientas\grabar-perfil-aot.ps1). En el emulador x64: arranque en frío de 1.907 a 976 ms (mediana de 7) y APK de 705 a 654 MB. El perfil
+         POR DEFECTO de .NET empeoraba el arranque (ADR 0055) y sigue apagado. Lo que no está en el perfil se compila al vuelo: si se queda viejo
+         tras cambios grandes de interfaz, solo se pierde velocidad; se vuelve a grabar. Con -p:RunAOTCompilation=false (grabación) no aplica. -->
+    <!-- Solo en Release con AOT: sin AOT (Debug, comprobación del gancho, grabación) el perfil arrastra MonoAOTCompiler.Task y falla (MSB4236). -->
+    <AndroidEnableProfiledAot Condition="'$(AndroidEnableProfiledAot)' == '' and '$(Configuration)' == 'Release' and '$(RunAOTCompilation)' != 'false'">true</AndroidEnableProfiledAot>
+    <AndroidEnableProfiledAot Condition="'$(AndroidEnableProfiledAot)' == ''">false</AndroidEnableProfiledAot>
+    <AndroidUseDefaultAotProfile>false</AndroidUseDefaultAotProfile>
     <!-- X26/X40: SQLite comprimido en el APK; AlmacenDatos verifica los bytes extraídos. Los pkpack siguen SIN comprimir: GritosAndroid requiere OpenFd/acceso por rango.
          extractNativeLibs=false en el manifiesto hace que el SDK alinee y almacene las .so sin comprimir: Android las carga desde el APK sin una segunda copia instalada. -->
     <AndroidStoreUncompressedFileExtensions>$(AndroidStoreUncompressedFileExtensions);.pkpack</AndroidStoreUncompressedFileExtensions>
@@ -31,6 +38,7 @@
     <DebugSymbols>false</DebugSymbols>
   </PropertyGroup>
   <ItemGroup>
+    <AndroidAotProfile Include="PerfilAot\pokekeep.aprof" />
     <PackageReference Include="Avalonia.Android" />
     <ProjectReference Include="..\Pokekeep.Mobile.Ui\Pokekeep.Mobile.Ui.csproj" />
     <ProjectReference Include="..\Pokekeep.Mobile.Platform\Pokekeep.Mobile.Platform.csproj" />

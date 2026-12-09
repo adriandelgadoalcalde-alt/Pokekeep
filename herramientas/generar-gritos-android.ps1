@@ -41,7 +41,7 @@ if ($SinPikachuUltrasol) {
 $modo = if ($Origen) { 'pikachu-ultrasol' } elseif ($Verificar) { 'verificar' } elseif ($Formas) { 'formas' } else { 'generar' }
 $old = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
 $aislado = if ($ArtifactsPath) { @('--artifacts-path', [IO.Path]::GetFullPath($ArtifactsPath)) } else { @() }
-& $script:DotnetAndroid build $proyecto -c Release --nologo -v q -p:SourceRevisionId=bfe89c74a3f5 -p:UsedAvaloniaProducts= @aislado
+& $script:DotnetAndroid build $proyecto -c Release --nologo -v q -p:SourceRevisionId=2a98ea6c4eff -p:UsedAvaloniaProducts= @aislado
 $codigo = $LASTEXITCODE
 if ($codigo -eq 0) {
     $bin = if ($ArtifactsPath) { Join-Path $ArtifactsPath 'bin\Pokekeep.Gritos.Build\release' } else { Join-Path $repo 'android\Pokekeep.Gritos.Build\bin\Release' }

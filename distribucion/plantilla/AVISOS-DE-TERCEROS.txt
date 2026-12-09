@@ -4,14 +4,14 @@ AVISOS DE TERCEROS - PKHeX-Pokekeep
 Este paquete es una obra derivada de PKHeX y se distribuye bajo GPL-3.0-or-later (ver
 GPL-3.0-Pokekeep-y-PKHeX.txt). Componentes:
 
-1. PKHeX 26.10.18 (commit bfe89c74a3f5265805e364b79bc04ad38ebbc5ea)
+1. PKHeX 26.12.02 (commit 2a98ea6c4effad00c8db8100ebc4505e0fa2ae34)
    Copyright (C) Kurt (kwsch) y colaboradores de PKHeX. Licencia GPL-3.0-or-later.
    https://github.com/kwsch/PKHeX
    PKHeX.WinForms está modificado (puntos de integración de Pokekeep, ver los parches en el
    código fuente correspondiente, carpeta «parches»). PKHeX.Core se usa sin cambios de legalidad.
    PKHeX incluye QRCoder (MIT) y sprites de pokesprite (MIT).
 
-2. Auto Legality Mod (ALM) / PKHeX-Plugins 26.10.18 (commit b13c011bb0c4c3d475ca7f0a30b880f5b24dbed7)
+2. Auto Legality Mod (ALM) / PKHeX-Plugins 26.12.02 (commit d60c2d9a51e5045361113018d01ad9c23a8500dc)
    Copyright (c) 2018 Archit Date. Licencia MIT (ver MIT-ALM-PKHeX-Plugins.txt).
    https://github.com/santacrab2/PKHeX-Plugins. Se usa su generador de legalidad, aislado detrás de
    un adaptador y SIEMPRE verificado de forma independiente con el PKHeX.Core oficial.
@@ -26,6 +26,12 @@ GPL-3.0-Pokekeep-y-PKHeX.txt). Componentes:
    (DotNet-LICENSE.txt y DotNet-THIRD-PARTY-NOTICES.TXT).
 
 5. Microsoft.Data.Sqlite 10.0.12 (MIT) y SQLitePCLRaw 2.1.12 (Apache-2.0) con SQLite (dominio público).
+
+6. Localizador de Feebas (Android, Más > Herramientas)
+   Algoritmos tomados del código de pret (github.com/pret: pokeemerald, pokeruby, pokeplatinum; sin
+   licencia declarada). Las casillas de la Ruta 119 salen de los mapas de pret y las del Monte Corona,
+   de la tabla de PKHeXFeebasLocatorPlugin (BlackShark, GPL-3.0,
+   https://github.com/Bl4ckSh4rk/PKHeXFeebasLocatorPlugin). No se incluye código del complemento.
 
 Pokémon y sus nombres son marcas de Nintendo, Game Freak y The Pokémon Company. Pokekeep no está
 afiliado a ellas. No se distribuyen ROMs, guardados, claves ni binarios de juego.

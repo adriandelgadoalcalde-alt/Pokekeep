@@ -1,0 +1,81 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="clr-namespace:Pokekeep.Mobile.Ui.Design"
+             xmlns:e="clr-namespace:Pokekeep.Mobile.Ui.Herramientas.Encuentros"
+             x:Class="Pokekeep.Mobile.Ui.Views.PorLugarView"
+             x:DataType="e:PorLugarViewModel">
+  <!-- I-04: Pokémon por lugar (lista de lugares con buscador y, al tocar uno, sus Pokémon) -->
+  <ScrollViewer Name="Desplazamiento" VerticalScrollBarVisibility="Auto">
+    <StackPanel Margin="16,0,16,24" Spacing="10">
+      <Button Classes="texto" HorizontalAlignment="Left" Command="{Binding VolverCommand}" Padding="8,0" MinHeight="48" IsVisible="{Binding !VeDetalle}" AutomationProperties.Name="{DynamicResource Loc.ImportarHex.VolverHerramientas}">
+        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8"><d:Icono Glifo="ArrowLeft" Width="20" Height="20" VerticalAlignment="Center" /><d:TextoEntero Grid.Column="1" Text="{DynamicResource Loc.ImportarHex.VolverHerramientas}" TextWrapping="Wrap" VerticalAlignment="Center" /></Grid>
+      </Button>
+      <Button Name="BotonTodosLosLugares" Classes="texto" HorizontalAlignment="Left" Command="{Binding VolverALugaresCommand}" Padding="8,0" MinHeight="48" IsVisible="{Binding VeDetalle}" AutomationProperties.Name="{DynamicResource Loc.PorLugar.TodosLosLugares}">
+        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8"><d:Icono Glifo="ArrowLeft" Width="20" Height="20" VerticalAlignment="Center" /><d:TextoEntero Grid.Column="1" Text="{DynamicResource Loc.PorLugar.TodosLosLugares}" TextWrapping="Wrap" VerticalAlignment="Center" /></Grid>
+      </Button>
+      <StackPanel Spacing="2" Margin="0,4,0,4" IsVisible="{Binding !VeDetalle}">
+        <TextBlock Classes="titulo" Text="{Binding Titulo}" TextWrapping="Wrap" />
+        <TextBlock Classes="sec" TextWrapping="Wrap" Text="{Binding Subtitulo}" />
+      </StackPanel>
+
+      <StackPanel Spacing="6" IsVisible="{Binding Ocupado}">
+        <ProgressBar IsIndeterminate="{Binding FraccionIndeterminada}" Value="{Binding Fraccion}" Minimum="0" Maximum="100" AutomationProperties.Name="{DynamicResource Loc.PorLugar.Cargando}" />
+        <TextBlock Classes="sec" Text="{Binding TextoAvance}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+        <Button Classes="secundario" HorizontalAlignment="Stretch" MinHeight="48" Command="{Binding CancelarCommand}" AutomationProperties.Name="{DynamicResource Loc.Comun.Cancelar}"><TextBlock Text="{DynamicResource Loc.Comun.Cancelar}" TextAlignment="Center" /></Button>
+      </StackPanel>
+      <StackPanel Spacing="8" IsVisible="{Binding PuedeReintentar}">
+        <TextBlock Classes="sec" Text="{Binding Estado}" TextWrapping="Wrap" IsVisible="{Binding HayEstado}" />
+        <Button Classes="primario" HorizontalAlignment="Stretch" MinHeight="48" Command="{Binding ReintentarCommand}" AutomationProperties.Name="{DynamicResource Loc.PorLugar.Cargar}"><TextBlock Text="{DynamicResource Loc.PorLugar.Cargar}" TextAlignment="Center" /></Button>
+      </StackPanel>
+
+      <!-- Lista de lugares -->
+      <StackPanel Spacing="10" IsVisible="{Binding VeLista}">
+        <TextBox Name="BuscarLugar" Text="{Binding Filtro}" Watermark="{DynamicResource Loc.PorLugar.Buscar}" AutomationProperties.Name="{DynamicResource Loc.PorLugar.BuscarNombre}" AutomationProperties.HelpText="{DynamicResource Loc.PorLugar.BuscarAyuda}" />
+        <TextBlock Name="ResumenLugares" Classes="sec" Text="{Binding Resumen}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+        <Border Classes="tarjeta" Padding="14,10" IsVisible="{Binding SinResultados}"><TextBlock Classes="sec" Text="{DynamicResource Loc.PorLugar.Ninguno}" TextWrapping="Wrap" /></Border>
+        <ItemsControl ItemsSource="{Binding Lugares}">
+          <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="6" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="e:LugarVm">
+              <Button Classes="fila" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" MinHeight="56" Padding="14,8" Command="{Binding AbrirCommand}" AutomationProperties.Name="{Binding Accesible}">
+                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                  <d:Icono Glifo="Map" Width="20" Height="20" VerticalAlignment="Center" Foreground="{DynamicResource TextoSecundario}" />
+                  <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Nombre}" FontWeight="Medium" TextWrapping="Wrap" />
+                    <TextBlock Classes="sec" Text="{Binding Resumen}" TextWrapping="Wrap" />
+                  </StackPanel>
+                  <d:Icono Grid.Column="2" Glifo="ChevronRight" Width="20" Height="20" VerticalAlignment="Center" Foreground="{DynamicResource TextoSecundario}" />
+                </Grid>
+              </Button>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <Button Classes="secundario" HorizontalAlignment="Stretch" MinHeight="48" Command="{Binding MostrarMasCommand}" IsVisible="{Binding HayMas}" AutomationProperties.Name="{Binding TextoMas}"><TextBlock Text="{Binding TextoMas}" TextWrapping="Wrap" TextAlignment="Center" /></Button>
+      </StackPanel>
+
+      <!-- Un lugar -->
+      <StackPanel Spacing="10" IsVisible="{Binding VeDetalle}">
+        <StackPanel Spacing="2">
+          <TextBlock Name="TituloLugar" Classes="titulo" Text="{Binding TituloDetalle}" TextWrapping="Wrap" />
+          <TextBlock Classes="sec" Text="{Binding ResumenDetalle}" TextWrapping="Wrap" />
+        </StackPanel>
+        <ItemsControl ItemsSource="{Binding PokemonDelLugar}">
+          <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="6" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="e:PokemonEnLugarVm">
+              <Border Classes="tarjeta" Padding="12,8" AutomationProperties.Name="{Binding Accesible}">
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                  <d:SpritePokemon UnSoloPokemon="True" Width="56" Height="48" Especie="{Binding Especie}" Forma="{Binding Forma}" Contexto="{Binding Contexto}" Modo="{Binding Modo}" Foreground="{DynamicResource TextoSecundario}" VerticalAlignment="Center" />
+                  <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Nombre}" FontWeight="Medium" TextWrapping="Wrap" />
+                    <TextBlock Classes="sec" Text="{Binding Detalle}" TextWrapping="Wrap" />
+                  </StackPanel>
+                </Grid>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

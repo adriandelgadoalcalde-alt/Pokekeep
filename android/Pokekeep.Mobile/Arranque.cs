@@ -43,22 +43,32 @@ internal static class Arranque
     }
 
     /// <summary>Paquetes de sprites de PKHeX empaquetados como assets (<c>sprites/manifest.json</c> y un <c>.pkpack</c> por familia, sin comprimir). Cada paquete se lee entero la primera vez que se pide un recurso suyo.</summary>
+    /// <summary>
+    /// I-01: qué emuladores de la lista están instalados. Desde Android 11 solo se ven los paquetes declarados en &lt;queries&gt; del manifiesto (sin
+    /// QUERY_ALL_PACKAGES); un paquete que no está lanza NameNotFoundException.
+    /// </summary>
+    private static IReadOnlySet<string> EmuladoresInstalados(global::Android.Content.Context contexto, IEnumerable<string> paquetes)
+    {
+        var instalados = new HashSet<string>(StringComparer.Ordinal);
+        var pm = contexto.PackageManager;
+        if (pm is null) return instalados;
+        foreach (var p in paquetes)
+        {
+            try
+            {
+#pragma warning disable CA1422   // la sobrecarga con int es la de Android 10-12; desde 13, la de PackageInfoFlags
+                var info = OperatingSystem.IsAndroidVersionAtLeast(33) ? pm.GetPackageInfo(p, global::Android.Content.PM.PackageManager.PackageInfoFlags.Of(0L)) : pm.GetPackageInfo(p, 0);
+#pragma warning restore CA1422
+                if (info is not null) instalados.Add(p);
+            }
+            catch (global::Android.Content.PM.PackageManager.NameNotFoundException) { }
+        }
+        return instalados;
+    }
+
     private static void ConfigurarSprites(global::Android.Content.Context contexto)
     {
-        LogosDeJuego.Actual = null;
-        try
-        {
-            byte[] LeerLogo(string nombre)
-            {
-                using var s = contexto.Assets!.Open(LogosDeJuego.Carpeta + "/" + nombre, global::Android.Content.Res.Access.Streaming);
-                using var ms = new MemoryStream();
-                s.CopyTo(ms);
-                return ms.ToArray();
-            }
-            LogosDeJuego.Actual = new LogosDeJuego(LeerLogo(LogosDeJuego.Manifiesto), LeerLogo);
-        }
-        catch (Exception ex) when (ex is Java.IO.IOException or Java.Lang.Exception or IOException or System.Text.Json.JsonException)
-        { Log.Warn(Etiqueta, "Logos no cargados; se conserva el icono de partida / Game icons unavailable: " + ex.GetType().Name); }
+        LogosDeJuego.Actual = null;   // los logos se cargan una sola vez, al final (antes se leían dos veces: auditoría A-10)
         byte[] Leer(string nombre)
         {
             using var s = contexto.Assets!.Open("sprites/" + nombre, global::Android.Content.Res.Access.Streaming);
@@ -91,7 +101,24 @@ internal static class Arranque
                 return ms.ToArray();
             }
             var manifiestos = (contexto.Assets!.List(Pokekeep.Sprites.SpritesDeJuego.Carpeta) ?? []).Where(n => n.StartsWith("manifest", StringComparison.Ordinal) && n.EndsWith(".json", StringComparison.Ordinal)).Order(StringComparer.Ordinal).Select(LeerJuegos).ToList();
-            if (manifiestos.Count > 0) Pokekeep.Mobile.Ui.Design.Sprites.ConfigurarJuegos(manifiestos, LeerJuegos);
+            if (manifiestos.Count > 0)
+            {
+                // Auditoría A-01: los paquetes de vistas (hasta 90 MB el de Escarlata) se leen por rango, sprite a sprite, y su huella se comprueba una vez por versión instalada,
+                // en segundo plano al arrancar (antes se cargaban enteros en memoria la primera vez y no se soltaban).
+                var registro = new Pokekeep.Sprites.RegistroHuellasEnCarpeta(Path.Combine(contexto.CacheDir!.AbsolutePath, "huellas-sprites"));
+                Pokekeep.Mobile.Ui.Design.Sprites.ConfigurarJuegos(manifiestos, new PaquetesAsset(contexto, Pokekeep.Sprites.SpritesDeJuego.Carpeta), registro);
+                Pokekeep.Mobile.Ui.Design.Sprites.VistaEnSegundoPlano = true;   // la vista grande se lee y decodifica fuera del hilo de la interfaz
+                var juegos = Pokekeep.Mobile.Ui.Design.Sprites.RecursosDeJuego;
+                new Thread(() =>
+                {
+                    try
+                    {
+                        var malos = juegos?.ComprobarPendientes() ?? [];
+                        foreach (var m in malos) Log.Warn(Etiqueta, "AVISO paquete de sprites de juego que no casa con su huella: " + m);
+                    }
+                    catch (Exception ex) when (ex is not OutOfMemoryException) { Log.Warn(Etiqueta, "AVISO comprobación de sprites de juego: " + ex.GetType().Name); }
+                }) { IsBackground = true, Priority = ThreadPriority.BelowNormal, Name = "huellas-sprites" }.Start();
+            }
             else Log.Warn(Etiqueta, "AVISO sin sprites propios de cada juego (APK compilado sin ellos)");
         }
         catch (Exception ex) when (ex is Java.IO.IOException or Java.Lang.Exception or IOException or InvalidDataException) { Log.Warn(Etiqueta, "AVISO sprites de juego no cargados: " + ex.GetType().Name); }
@@ -162,6 +189,7 @@ internal static class Arranque
         // 1.3.3: la frecuencia de refresco elegida, antes del primer fotograma (un archivo de pocos bytes); la actividad la aplica al cambiar.
         try { Pokekeep.Mobile.Ui.Design.Refresco.Poner(new Pokekeep.Mobile.Ui.Ajustes.PreferenciasPantalla(global::Android.App.Application.Context.FilesDir!.AbsolutePath).LeerRefresco()); }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+        Pokekeep.Mobile.Ui.Cajas.ModeloInformeLegalidad.VersionApp = AutoLegalidad.Ui.AcercaDe.AcercaDeModelo.VersionEnsamblado();   // I-22: cabecera del informe copiado (también en la APK sin sprites de juego)
         AnalizadorLegalidad.Asincrono = true;   // los avisos de legalidad de la caja se rellenan en segundo plano: deslizar entre cajas no espera al analisis (120 Hz)
         var vm = new ArranqueViewModel();
         var host = new ContentControl { Content = new ArranqueView { DataContext = vm }, HorizontalContentAlignment = Avalonia.Layout.HorizontalAlignment.Stretch, VerticalContentAlignment = Avalonia.Layout.VerticalAlignment.Stretch };
@@ -189,7 +217,10 @@ internal static class Arranque
                 var recientes = new RecientesStore(privada, ajustes: ajustesPkhex) { Avisar = (mensaje, ex) => Log.Warn(Etiqueta, mensaje + " " + ex.GetType().Name) };   // sin el mensaje de la excepción: podría llevar rutas del usuario
                 var servicios = new ServiciosPartida(almacen, new GestorSesiones(almacen, privada), recientes, almacen, new CarpetaStore(privada));
                 var carpetasPkhex = new Pokekeep.Mobile.Ui.Guardados.ModeloCarpetas(ajustesPkhex, almacen, almacen, servicios.Recientes);
-                almacen.SugerirInicial = carpetasPkhex.SugerenciaAlAbrirAsync;
+                // I-01: sin partida reciente que sugerir, el selector se abre donde se abrió la última partida desde el asistente de emuladores.
+                var preferenciasEmuladores = new Pokekeep.Mobile.Ui.Ajustes.PreferenciasEmuladores(privada);
+                almacen.SugerirInicial = async c => await carpetasPkhex.SugerenciaAlAbrirAsync(c).ConfigureAwait(false) ?? preferenciasEmuladores.UbicacionDelUltimo();
+                Pokekeep.Mobile.Ui.Guardados.EmuladoresAndroid.Instalados = paquetes => EmuladoresInstalados(contexto, paquetes);
                 var registros = new RegistrosAndroid(contexto);
                 // Carpetas de trabajo de PKHeX (bloque 10-1): la copia de las carpetas del usuario elegidas en Ajustes se pone al día DESPUÉS de enseñar la Shell (abajo), sin hacer esperar al arranque.
                 var carpetasTrabajo = new CarpetasTrabajoPkhex(ajustesPkhex, privada, () => almacen, new ExploradorCarpetasAndroid(contexto));

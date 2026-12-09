@@ -1,7 +1,7 @@
-From 40d331f4268698d5cd6886bfb9d1dc33470ff210 Mon Sep 17 00:00:00 2001
+From 2178d64653d949830b7445f1246aa3d6fd9adad4 Mon Sep 17 00:00:00 2001
 From: Pokekeep <pokekeep@invalid>
 Date: Thu, 8 Oct 2026 17:12:51 +0200
-Subject: [PATCH 11/11] Pokekeep Android F1: el anfitrion de WinForms
+Subject: [PATCH 11/20] Pokekeep Android F1: el anfitrion de WinForms
  implementa IWinFormsHost
 
 IPokekeepHost pasa a AutoLegalidad.App sin tipos de WinForms (IEditEnvironment). Lo que PKHeX.WinForms

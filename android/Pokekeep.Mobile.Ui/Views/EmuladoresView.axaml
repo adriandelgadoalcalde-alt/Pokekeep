@@ -1,0 +1,42 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="clr-namespace:Pokekeep.Mobile.Ui.Design"
+             xmlns:vm="clr-namespace:Pokekeep.Mobile.Ui.ViewModels"
+             x:Class="Pokekeep.Mobile.Ui.Views.EmuladoresView"
+             x:DataType="vm:EmuladoresViewModel">
+  <!-- I-01: el asistente de emuladores. Cada tarjeta dice qué archivo buscar y dónde está de verdad, y abre el selector del sistema en su carpeta cuando se sabe. -->
+  <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <StackPanel Margin="16,8,16,24" Spacing="16">
+      <Button Classes="texto" Command="{Binding VolverCommand}" HorizontalAlignment="Left" MinHeight="48" AutomationProperties.Name="{DynamicResource Loc.Emuladores.Volver}">
+        <StackPanel Orientation="Horizontal" Spacing="8"><d:Icono Glifo="ArrowLeft" Width="20" Height="20" /><TextBlock Text="{DynamicResource Loc.Emuladores.Volver}" /></StackPanel>
+      </Button>
+      <TextBlock Classes="titulo" Text="{Binding Titulo}" TextWrapping="Wrap" AutomationProperties.HeadingLevel="1" />
+      <TextBlock Classes="sec" Text="{Binding Introduccion}" TextWrapping="Wrap" />
+      <ItemsControl ItemsSource="{Binding Filas}">
+        <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="12" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:FilaEmulador">
+            <Border Classes="tarjeta">
+              <StackPanel Spacing="8">
+                <WrapPanel ItemSpacing="8" LineSpacing="4">
+                  <TextBlock Classes="titulo2" Text="{Binding Nombre}" TextWrapping="Wrap" VerticalAlignment="Center" AutomationProperties.HeadingLevel="2" />
+                  <Border Classes="insignia ok" Padding="8,2" VerticalAlignment="Center" IsVisible="{Binding Instalado}">
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="4"><d:Icono Glifo="CircleCheck" VerticalAlignment="Center" /><d:TextoEntero Grid.Column="1" Text="{DynamicResource Loc.Emuladores.Instalado}" TextWrapping="Wrap" /></Grid>
+                  </Border>
+                </WrapPanel>
+                <TextBlock Classes="sec" Text="{Binding Consolas}" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding Archivo}" FontWeight="Medium" Foreground="{DynamicResource Dorado}" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding Donde}" TextWrapping="Wrap" />
+                <TextBlock Classes="sec" Text="{DynamicResource Loc.Emuladores.Recordada}" TextWrapping="Wrap" IsVisible="{Binding HayRecordada}" />
+                <Button Classes="secundario" HorizontalAlignment="Stretch" MinHeight="48" Command="{Binding AbrirCommand}" AutomationProperties.Name="{Binding Accesible}">
+                  <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8" HorizontalAlignment="Center"><d:Icono Glifo="FolderOpen" Width="20" Height="20" /><d:TextoEntero Grid.Column="1" Text="{Binding TextoBoton}" TextWrapping="Wrap" TextAlignment="Center" VerticalAlignment="Center" /></Grid>
+                </Button>
+              </StackPanel>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+      <TextBlock Classes="sec" Text="{DynamicResource Loc.Emuladores.Nota}" TextWrapping="Wrap" />
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

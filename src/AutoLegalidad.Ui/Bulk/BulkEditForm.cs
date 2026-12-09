@@ -11,7 +11,7 @@ namespace AutoLegalidad.Ui.Bulk;
 /// «Edición masiva» (diseño §2.4): ámbito (todo, cajas concretas, Pokémon marcados, este Pokémon), operaciones combinables con su valor por defecto y una línea de ayuda cada una,
 /// recuento en vivo de lo que entra y lo que se omite, Workers y tiempo estimado. PKHeX no tiene selección múltiple de casillas: los Pokémon se marcan aquí.
 /// </summary>
-public sealed class BulkEditForm : Form
+public sealed class BulkEditForm : AutoLegalidad.Ui.Controls.FormularioPokekeep
 {
     private readonly BulkCoordinator _coordinator;
     private readonly SaveFile _sav;
@@ -77,7 +77,7 @@ public sealed class BulkEditForm : Form
         scopeLayout.Controls.Add(_marked, 1, 1);
         _boxList.Dock = DockStyle.Fill;
         scopeLayout.Controls.Add(_boxList, 0, 2);
-        var boxButtons = new FlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.TopDown, WrapContents = false };
+        var boxButtons = new FlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.LeftToRight, WrapContents = true };   // E-01: en fila que baja de línea (en columna, tres botones no cabían en la celda a 125 y 150 %)
         boxButtons.Controls.AddRange([_allBoxes, _noBoxes, _pick]);
         scopeLayout.Controls.Add(boxButtons, 1, 2);
         scopeLayout.Controls.Add(_count, 0, 3);
@@ -96,20 +96,21 @@ public sealed class BulkEditForm : Form
         ops.Controls.Add(opsLayout);
 
         // Hito 5d (ADR 0046): la opción que CAMBIA EL ORIGEN va aparte y siempre visible (no entre las operaciones con desplazamiento), para que nadie la pase por alto.
-        var eventBox = new GroupBox { Name = "GB_PokekeepVersionEvento", Text = BulkEditTexts.PreferEventGroup, Dock = DockStyle.Top, Height = 112, Padding = new Padding(10, 4, 10, 4) };
-        var eventFlow = new FlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.TopDown, WrapContents = false };
+        var eventBox = new GroupBox { Name = "GB_PokekeepVersionEvento", Text = BulkEditTexts.PreferEventGroup, Dock = DockStyle.Top, Height = 112, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, Padding = new Padding(10, 4, 10, 4) };   // E-01: la caja mide lo que ocupe su ayuda (con 112 px fijos se cortaba ya a 100 % en el tamaño mínimo)
+        var eventFlow = new FlowLayoutPanel { Dock = DockStyle.Top, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, FlowDirection = FlowDirection.TopDown, WrapContents = false };
         _preferEvent.Margin = new Padding(0, 2, 0, 0);
         eventFlow.Controls.Add(_preferEvent);
-        eventFlow.Controls.Add(new Label { Text = BulkEditTexts.PreferEventHelp, AutoSize = true, MaximumSize = new Size(800, 0), Margin = new Padding(22, 0, 0, 0) });
+        var eventHelp = new Label { Text = BulkEditTexts.PreferEventHelp, AutoSize = true, MaximumSize = new Size(700, 0), Margin = new Padding(22, 0, 0, 0) };   // E-01: 700 (y no 800) para que quepa en el tamaño mínimo sin barra horizontal
+        eventFlow.Controls.Add(eventHelp);
         eventBox.Controls.Add(eventFlow);
 
-        var run = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 38, Padding = new Padding(0, 4, 0, 0) };
+        var run = new FlowLayoutPanel { Dock = DockStyle.Top, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowOnly, Height = 38, Padding = new Padding(0, 4, 0, 0) };
         run.Controls.Add(new Label { Text = BulkEditTexts.Workers, AutoSize = true, Margin = new Padding(0, 6, 6, 0) });
         run.Controls.Add(_workers);
         run.Controls.Add(_estimate);
         _estimate.Margin = new Padding(14, 6, 0, 0);
 
-        var buttons = new FlowLayoutPanel { Dock = DockStyle.Bottom, FlowDirection = FlowDirection.RightToLeft, Height = 44, Padding = new Padding(0, 6, 0, 0) };
+        var buttons = new FlowLayoutPanel { Dock = DockStyle.Bottom, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowOnly, FlowDirection = FlowDirection.RightToLeft, Height = 44, Padding = new Padding(0, 6, 0, 0) };
         buttons.Controls.Add(_cancel);
         buttons.Controls.Add(_apply);
         var body = new Panel { Dock = DockStyle.Fill, Padding = new Padding(12, 8, 12, 4) };
@@ -138,10 +139,13 @@ public sealed class BulkEditForm : Form
     private void AddOp(TableLayoutPanel layout, string key, string text, bool isDefault, string help)
     {
         var cb = new CheckBox { Name = "CHK_PokekeepOp" + key, Text = text, Checked = isDefault, AutoSize = true, Font = new Font(SystemFonts.MessageBoxFont ?? SystemFonts.DefaultFont, FontStyle.Bold), Margin = new Padding(0, 6, 0, 0) };
-        var label = new Label { Text = help, AutoSize = true, MaximumSize = new Size(760, 0), Margin = new Padding(22, 0, 0, 2) };
+        var label = new Label { Text = help, AutoSize = true, MaximumSize = new Size(700, 0), Margin = new Padding(22, 0, 0, 2) };   // E-01: 700 (y no 760) para que quepa en el tamaño mínimo sin barra horizontal
         _ops[key] = cb;
-        layout.Controls.Add(cb);
-        layout.Controls.Add(label);
+        // La casilla y su ayuda van juntas en su propia columna: así cada operación es un bloque y los huecos entre operaciones se miden bien.
+        var bloque = new FlowLayoutPanel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, FlowDirection = FlowDirection.TopDown, WrapContents = false, Margin = new Padding(0) };
+        bloque.Controls.Add(cb);
+        bloque.Controls.Add(label);
+        layout.Controls.Add(bloque);
     }
 
     public AdjustOptions Operations => new()
@@ -221,7 +225,7 @@ public sealed class BulkEditForm : Form
 }
 
 /// <summary>Selector de Pokémon marcados (rejilla con casillas de verificación) para la edición masiva: PKHeX no tiene selección múltiple de casillas.</summary>
-public sealed class PokemonPickerForm : Form
+public sealed class PokemonPickerForm : AutoLegalidad.Ui.Controls.FormularioPokekeep
 {
     private readonly ListView _list = new() { Name = "LV_PokekeepElegir", Dock = DockStyle.Fill, View = View.Details, CheckBoxes = true, FullRowSelect = true, GridLines = true };
     private readonly AccessibleButton _ok = new() { Name = "B_PokekeepElegirAceptar", Text = BulkEditTexts.Accept, AutoSize = true, MinimumSize = new Size(100, 28), DialogResult = DialogResult.OK };
@@ -249,7 +253,7 @@ public sealed class PokemonPickerForm : Form
             _list.Items.Add(new ListViewItem([label, PokekeepCoordinator.SpeciesName(c.Pokemon.Species), c.Pokemon.CurrentLevel.ToString()]) { Tag = c.Slot, Checked = marked.Contains(label) });
         }
         _list.EndUpdate();
-        var buttons = new FlowLayoutPanel { Dock = DockStyle.Bottom, Height = 44, FlowDirection = FlowDirection.RightToLeft, Padding = new Padding(8, 6, 8, 0) };
+        var buttons = new FlowLayoutPanel { Dock = DockStyle.Bottom, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowOnly, Height = 44, FlowDirection = FlowDirection.RightToLeft, Padding = new Padding(8, 6, 8, 0) };
         buttons.Controls.Add(_cancel);
         buttons.Controls.Add(_ok);
         buttons.Controls.Add(_none);

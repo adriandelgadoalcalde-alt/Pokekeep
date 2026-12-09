@@ -286,7 +286,14 @@ public sealed class SpritePokemon : Control
         if (bmp is null && Sprites.Configurado)
         {
             // X51: la vista previa grande de una partida de Gen. 1 a 5 enseña el sprite pixelado del PROPIO juego; si falta, el de PKHeX de siempre.
-            if (Grande && Sprites.VistaDeJuego(Modo, (GameVersion)VersionJuego, Especie, Forma, Genero, Brillante, Huevo) is { } propio)
+            // A-01: en la app se lee fuera del hilo de la interfaz; mientras llega no se dibuja nada encima del fondo y al llegar se vuelve a dibujar.
+            SpriteImage? vistaPropia = null;
+            if (Grande && !Sprites.VistaDeJuegoLista(Modo, (GameVersion)VersionJuego, Especie, Forma, Genero, Brillante, Huevo, InvalidateVisual, out vistaPropia))
+            {
+                UltimoDestino = default; UltimoOrigen = default; JuegoIconoDibujado = null;
+                return;
+            }
+            if (Grande && vistaPropia is { } propio)
             {
                 var visible = Sprites.Recuadro(propio);
                 UltimoDestino = default; UltimoOrigen = visible; UltimoPorPixel = 1;

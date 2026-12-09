@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pokekeep contributors
 using PKHeX.Core;
+using Pokekeep.Mobile.Ui.Cajas;
 using Pokekeep.Mobile.Ui.Localizacion;
 
 namespace Pokekeep.Mobile.Ui.Herramientas.EdicionLotes;
@@ -167,7 +168,7 @@ public static class ModeloLotes
 
     /// <summary>
     /// Escribe en la partida las entradas modificadas: UNA entrada del historial del Core sobre sus casillas (el equipo, con una sola reversión de equipo entero, <c>GetChangelogSlots</c>) y
-    /// <c>slot.WriteTo(sav, pk, EntityImportSettings.None)</c> para las cajas. DIVERGENCIA CON PKHEX (ADR 0082 §1 y §2): <c>B_Save_Click</c> recorre solo las casillas del historial y por eso escribe únicamente el primer
+    /// <c>slot.WriteTo(sav, pk, EscrituraCasillas.SinImportar)</c> para las cajas. DIVERGENCIA CON PKHEX (ADR 0082 §1 y §2): <c>B_Save_Click</c> recorre solo las casillas del historial y por eso escribe únicamente el primer
     /// miembro del equipo modificado (defecto de PKHeX); aquí se escriben TODOS, y el equipo se escribe ENTERO DE UNA VEZ (<see cref="EscribirEquipo"/>), porque <c>SlotInfoParty.WriteTo</c> con especie 0 borra y
     /// compacta el equipo, y escribir casilla a casilla acabaría borrando «uno de cada dos». Devuelve las casillas anotadas (vacío si no había nada que escribir).
     /// </summary>
@@ -177,7 +178,7 @@ public static class ModeloLotes
         var slots = modificadas.Select(m => m.Source).Where(z => z is not SlotInfoParty).ToList();
         if (modificadas.Any(z => z.Source is SlotInfoParty)) slots.Add(modificadas.First(z => z.Source is SlotInfoParty).Source);
         using var cambio = historial.Begin(slots);
-        foreach (var m in modificadas) if (m.Source is not SlotInfoParty) m.Source.WriteTo(sav, m.Entity, EntityImportSettings.None);
+        foreach (var m in modificadas) if (m.Source is not SlotInfoParty) m.Source.WriteTo(sav, m.Entity, EscrituraCasillas.SinImportar);
         EscribirEquipo(sav, modificadas.Where(z => z.Source is SlotInfoParty).ToList());
         cambio.Commit();
         return slots;
@@ -201,8 +202,8 @@ public static class ModeloLotes
             if (pk.Species != 0) resultado.Add((pk, i, modificado));
         }
         for (var k = 0; k < resultado.Count; k++)
-            if (resultado[k].Modificado || resultado[k].Origen != k) sav.SetPartySlotAtIndex(resultado[k].Pk, k, EntityImportSettings.None);
-        for (var k = resultado.Count; k < antes; k++) sav.SetPartySlotAtIndex(sav.BlankPKM, k, EntityImportSettings.None);
+            if (resultado[k].Modificado || resultado[k].Origen != k) sav.SetPartySlotAtIndex(resultado[k].Pk, k, EscrituraCasillas.SinImportar);
+        for (var k = resultado.Count; k < antes; k++) sav.SetPartySlotAtIndex(sav.BlankPKM, k, EntityImportSettings.Verbatim);
     }
 
     /// <summary>Los bytes que PKHeX escribe por cada Pokémon de carpeta modificado (<c>ForcePartyData</c> + <c>WriteDecryptedDataParty</c>), con el mismo nombre de archivo.</summary>

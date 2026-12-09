@@ -1,0 +1,88 @@
+From 2fa3f2592b207101cd23e84c97042b2acc637e67 Mon Sep 17 00:00:00 2001
+From: Pokekeep <pokekeep@invalid>
+Date: Tue, 8 Dec 2026 05:38:17 +0100
+Subject: [PATCH] =?UTF-8?q?Pokekeep:=20Feebas,=20incursiones=20variocolor,?=
+ =?UTF-8?q?=20cobertura=20y=20plantillas=20del=20equipo,=20tarjeta=20del?=
+ =?UTF-8?q?=20equipo=20y=20=C2=AB=C2=BFD=C3=B3nde=20se=20edita=E2=80=A6=3F?=
+ =?UTF-8?q?=C2=BB=20en=20el=20men=C3=BA=20Herramientas=20(1.4.0)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+I-21, I-08, cobertura de tipos y plantillas, tarjeta del equipo y buscador «¿Dónde se edita…?»: las mismas funciones de la app de Android, con la lógica compartida. El menú recorre el registro HerramientasEscritorio de AutoLegalidad.Ui; SAVEditor.BotonesDeEditores ofrece al buscador los botones de editor de la partida.
+---
+ .../Controls/SAV Editor/SAVEditor.cs          |  3 +++
+ PKHeX.WinForms/Pokekeep/Main.Pokekeep.cs      | 24 ++++++++++++++++++-
+ .../Pokekeep/PokekeepIntegration.cs           |  7 ++++++
+ 3 files changed, 33 insertions(+), 1 deletion(-)
+
+diff --git a/PKHeX.WinForms/Controls/SAV Editor/SAVEditor.cs b/PKHeX.WinForms/Controls/SAV Editor/SAVEditor.cs
+index 328551b14..4474733cf 100644
+--- a/PKHeX.WinForms/Controls/SAV Editor/SAVEditor.cs	
++++ b/PKHeX.WinForms/Controls/SAV Editor/SAVEditor.cs	
+@@ -31,6 +31,9 @@ public void SetEditEnvironment(SaveDataEditor<PictureBox> value)
+ 
+     public SaveFile SAV { get; private set; } = FakeSaveFile.Default;
+     public int CurrentBox => Box.CurrentBox;
++
++    /// <summary>Pokekeep (1.4.0): los botones de editor de la partida que se ven y se pueden pulsar (datos del entrenador, mochila, Pokédex, eventos…). «¿Dónde se edita…?» los ofrece como destinos y los pulsa para abrir el formulario real.</summary>
++    public IReadOnlyList<Button> BotonesDeEditores() => [.. FLP_SAVtools.Controls.OfType<Button>().Where(b => b.Visible && b.Enabled)];
+     public SlotChangeManager M { get; }
+     public readonly ContextMenuSAV menu;
+     public readonly BoxMenuStrip SortMenu;
+diff --git a/PKHeX.WinForms/Pokekeep/Main.Pokekeep.cs b/PKHeX.WinForms/Pokekeep/Main.Pokekeep.cs
+index 9607466c4..c02f98846 100644
+--- a/PKHeX.WinForms/Pokekeep/Main.Pokekeep.cs
++++ b/PKHeX.WinForms/Pokekeep/Main.Pokekeep.cs
+@@ -71,7 +71,29 @@ private void InitializePokekeep()
+         var pkMenuByLocation = new ToolStripMenuItem(PorLugarTextos.Menu) { Name = "Menu_PokekeepPorLugar", Image = Resources.database, ToolTipText = PorLugarTextos.MenuAyuda };
+         pkMenuByLocation.Click += (_, _) => Pokekeep.RunByLocation();
+         Menu_Tools.DropDownItems.Add(pkMenuByLocation);
+-        Menu_Tools.DropDownOpening += (_, _) => { UpdatePokekeepBulkAvailability(); pkMenuByLocation.Enabled = C_SAV.SAV.State.Exportable; };
++        // 1.4.0 (tramo 10, paridad del escritorio): las herramientas que Android ya tenía (localizador de Feebas, incursiones variocolor, cobertura y plantillas del equipo, tarjeta del equipo) y «¿Dónde se edita…?».
++        // La lista, su texto y cuándo aplican a la partida son los de AutoLegalidad.Ui.Herramientas.HerramientasEscritorio: aquí solo se cuelgan del menú.
++        var pkMenuTools = new System.Collections.Generic.List<(ToolStripMenuItem Item, AutoLegalidad.Ui.Herramientas.HerramientaEscritorio Tool)>();
++        foreach (var tool in AutoLegalidad.Ui.Herramientas.HerramientasEscritorio.ParaElMenu)
++        {
++            var item = new ToolStripMenuItem(tool.Menu) { Name = tool.NombreMenu, Image = Resources.database, ToolTipText = tool.Ayuda };
++            item.Click += (_, _) => Pokekeep.RunTool(tool);
++            Menu_Tools.DropDownItems.Add(item);
++            pkMenuTools.Add((item, tool));
++        }
++        // «Aplicar a la partida» (cobertura y plantillas) escribe en la partida abierta: la ventana principal repinta sus cajas y su equipo.
++        AutoLegalidad.Ui.Herramientas.HerramientasEscritorio.AlModificarLaPartida = () => C_SAV.ReloadSlots();
++        var pkMenuWhere = new ToolStripMenuItem(DondeSeEditaTextos.Menu) { Name = "Menu_PokekeepDondeSeEdita", Image = Resources.settings, ToolTipText = DondeSeEditaTextos.MenuAyuda };
++        pkMenuWhere.Click += (_, _) => Pokekeep.RunWhereToEdit(C_SAV.BotonesDeEditores(), System.Linq.Enumerable.OfType<ToolStripMenuItem>(Menu_Tools.DropDownItems));
++        Menu_Tools.DropDownItems.Add(pkMenuWhere);
++        Menu_Tools.DropDownOpening += (_, _) =>
++        {
++            UpdatePokekeepBulkAvailability();
++            var abierta = C_SAV.SAV.State.Exportable;
++            pkMenuByLocation.Enabled = abierta;
++            foreach (var (item, tool) in pkMenuTools) item.Enabled = tool.Aplica(abierta ? C_SAV.SAV : null);
++            pkMenuWhere.Enabled = abierta;
++        };
+ 
+         // ---- Archivo: «Exportar para otro emulador…» (I-19, 1.4.0), justo después de «Exportar archivo de guardado» ----
+         var pkMenuExportEmu = new ToolStripMenuItem(ExportarEmuladorTextos.Menu) { Name = "Menu_PokekeepExportarEmulador", Image = Resources.export, ToolTipText = ExportarEmuladorTextos.MenuAyuda };
+diff --git a/PKHeX.WinForms/Pokekeep/PokekeepIntegration.cs b/PKHeX.WinForms/Pokekeep/PokekeepIntegration.cs
+index 9bd360d9b..266e74f18 100644
+--- a/PKHeX.WinForms/Pokekeep/PokekeepIntegration.cs
++++ b/PKHeX.WinForms/Pokekeep/PokekeepIntegration.cs
+@@ -93,6 +93,13 @@ private static System.Collections.Generic.IEnumerable<LibraryView> FindLibraryVi
+     // ---- 1.4.0: I-19 «Exportar para otro emulador…» (Archivo) e I-18 (la pista de por qué no abre un archivo) ----
+     /// <summary>I-04: «Pokémon por lugar…» del menú Herramientas.</summary>
+     public static void RunByLocation() => AutoLegalidad.Ui.Cajas.FormPorLugar.Mostrar(MainWindow, _sav?.SAV);
++
++    // ---- 1.4.0 (tramo 10): herramientas que Android ya tenía y «¿Dónde se edita…?» ----
++    /// <summary>Abre una herramienta del registro de Pokekeep (Feebas, incursiones variocolor, cobertura y plantillas del equipo, tarjeta del equipo) sobre la partida abierta.</summary>
++    public static void RunTool(AutoLegalidad.Ui.Herramientas.HerramientaEscritorio tool) => tool.Mostrar(MainWindow, _sav?.SAV);
++    /// <summary>«¿Dónde se edita…?»: el índice se hace con los botones de editor de la partida y las entradas del menú Herramientas; elegir una abre el formulario real.</summary>
++    public static void RunWhereToEdit(System.Collections.Generic.IEnumerable<Button> editorButtons, System.Collections.Generic.IEnumerable<ToolStripMenuItem> menus)
++        => AutoLegalidad.Ui.Herramientas.FormDondeSeEdita.Mostrar(MainWindow, _sav?.SAV, editorButtons, menus);
+     public static void RunExportEmulator() => AutoLegalidad.Ui.Cajas.FormExportarEmulador.Mostrar(MainWindow, _sav?.SAV);
+     /// <summary>I-18: lo que se añade al aviso de PKHeX cuando un archivo no abre (una ROM, un estado guardado, un .zip, un tamaño casi bueno). Vacío si no hay nada concreto que decir.</summary>
+     public static string FileHint(string path, ReadOnlySpan<byte> data) => DiagnosticoArchivoTextos.Anexo(path, data);
+-- 
+2.55.0.windows.5
+

@@ -38,11 +38,12 @@ public sealed partial class ColeccionPVm : ObservableObject
     public bool HayEditados => !string.IsNullOrEmpty(Editados);
     public bool PuedeAnterior => Indice > 0;
     public bool PuedeSiguiente => Indice < Total - 1;
-    public string Accesible => IdiomaInterfaz.F("Form.Coleccion.Accesible", Posicion);
+    public string Accesible => IdiomaInterfaz.F("Form.Coleccion.Accesible", Posicion, Titulo);
 
     partial void OnIndiceChanged(int value) { OnPropertyChanged(nameof(PuedeAnterior)); OnPropertyChanged(nameof(PuedeSiguiente)); }
     partial void OnEditadosChanged(string? value) => OnPropertyChanged(nameof(HayEditados));
     partial void OnPosicionChanged(string value) => OnPropertyChanged(nameof(Accesible));
+    partial void OnTituloChanged(string value) => OnPropertyChanged(nameof(Accesible));
 
     /// <summary>Abre el elemento <paramref name="i"/> (si existe): crea los VM de sus campos y los pone en pantalla.</summary>
     public void Abrir(int i)

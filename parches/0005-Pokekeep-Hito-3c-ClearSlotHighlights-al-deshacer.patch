@@ -1,7 +1,7 @@
-From 290b630c90634382af55bce73285071167e16bb8 Mon Sep 17 00:00:00 2001
+From 951aeeeb2716ce7ed8e17edef708d600a8f6dfc9 Mon Sep 17 00:00:00 2001
 From: Pokekeep <pokekeep@invalid>
 Date: Sun, 4 Oct 2026 10:00:37 +0200
-Subject: [PATCH 05/11] Pokekeep Hito 3c: ClearSlotHighlights al deshacer
+Subject: [PATCH 05/20] Pokekeep Hito 3c: ClearSlotHighlights al deshacer
 
 ---
  PKHeX.WinForms/Pokekeep/PokekeepIntegration.cs | 6 ++++++

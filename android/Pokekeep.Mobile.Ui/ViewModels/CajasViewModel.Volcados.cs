@@ -59,9 +59,9 @@ public sealed partial class CajasViewModel
         var pokemon = CargaCajas.Pokemon(archivos, sav, out var noReconocidos);
         if (pokemon.Count == 0) { Aviso(MessageStrings.MsgSaveBoxImportNoFiles + (archivos.Count > 0 ? IdiomaInterfaz.F("Cajas.NingunoArchivosPokemon", archivos.Count, nombreCarpeta) : IdiomaInterfaz.F("Cajas.TieneArchivos", nombreCarpeta)), ok: false); return; }
         var vaciar = new InterruptorHoja(IdiomaInterfaz.T("Cajas.VaciarCajasPosteriores"), IdiomaInterfaz.F("Cajas.SoloQuieresRellenarHuecos", MessageStrings.MsgSaveBoxImportClear, NombreCaja));
-        var ajustes = SaveFile.SetUpdateSettings;
-        static string Estado(EntityImportOption o) => o == EntityImportOption.Enable ? IdiomaInterfaz.T("Cajas.Si") : IdiomaInterfaz.T("Cajas.No");
-        var actual = IdiomaInterfaz.F("Cajas.AjustesActuales", Estado(ajustes.UpdateToSaveFile), Estado(ajustes.UpdatePokeDex), Estado(ajustes.UpdateRecord));
+        var ajustes = SaveFile.DefaultImportFlags;
+        string Estado(EntityImportFlags f) => (ajustes & f) != 0 ? IdiomaInterfaz.T("Cajas.Si") : IdiomaInterfaz.T("Cajas.No");
+        var actual = IdiomaInterfaz.F("Cajas.AjustesActuales", Estado(EntityImportFlags.Adapt), Estado(EntityImportFlags.Dex), Estado(EntityImportFlags.Records));
         var filas = new List<EntradaHoja>
         {
             new(IdiomaInterfaz.T("Cajas.ModificarAlColocar"),IdiomaInterfaz.T("Cajas.AdaptaCadaPokemonPartida"), "Wand", () => AplicarCarga(pokemon, vaciar.Activo, AdaptarAlCargar.Modificar)),

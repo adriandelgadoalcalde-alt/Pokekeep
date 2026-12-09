@@ -215,12 +215,35 @@ public sealed class RecursosJuego : IRecursosSprites
         }
     }
 
+    /// <summary>
+    /// Auditoría A-01 (dic-2026): lectura POR RANGO. Antes cada paquete de vistas (hasta 90 MB el de Escarlata) se cargaba entero en memoria la primera vez y no se soltaba; ahora
+    /// solo se leen los bytes de cada sprite. La huella de cada paquete se comprueba por trozos antes de su primera lectura, y con <paramref name="registro"/> una sola vez por
+    /// versión instalada (<see cref="ComprobarPendientes"/> lo adelanta en segundo plano).
+    /// </summary>
+    public RecursosJuego(IEnumerable<byte[]> manifiestos, IPaquetesPorRango paquetes, long topeCacheBytes = 24L * 1024 * 1024, IRegistroHuellas? registro = null)
+    {
+        foreach (var json in manifiestos)
+            _fuentes.Add(new RecursosEmpaquetados(Manifiesto.Leer(json), paquetes, topeCacheBytes, comprobarHuella: true, registro));
+    }
+
     public int Recursos => _fuentes.Sum(f => f.Manifiesto.Recursos.Count);
+
+    /// <summary>Bytes de paquetes enteros retenidos (con lectura por rango, 0).</summary>
+    public long BytesPaquetesCargados => _fuentes.Sum(f => f.BytesPaquetesCargados);
+
+    /// <summary>Suelta la caché de sprites decodificados de todos los paquetes (presión de memoria).</summary>
+    public void Liberar() { foreach (var f in _fuentes) f.Liberar(); }
+
+    /// <summary>Comprueba ya las huellas pendientes (en segundo plano al arrancar). Devuelve los paquetes que no casan.</summary>
+    public IReadOnlyList<string> ComprobarPendientes(CancellationToken cancelar = default) => [.. _fuentes.SelectMany(f => f.ComprobarPendientes(cancelar))];
 
     /// <summary>X53d: los iconos de ese juego vienen recortados por el lienzo (propiedad del conjunto, anotada en el manifiesto por el generador).</summary>
     public bool EsRecortado(string juego) => _fuentes.Any(f => f.Manifiesto.Recortados.Contains(juego));
     public IReadOnlyList<RecursosEmpaquetados> Fuentes => _fuentes;
     public bool Contiene(string nombre) => _fuentes.Any(f => f.Contiene(nombre));
+
+    /// <summary>1.4.0 (A-03): true si algún manifiesto cargado trae ese paquete (la APK ligera no lleva los <c>vista-*</c> de Gen. 6 a 9).</summary>
+    public bool TienePaquete(string id) => _fuentes.Any(f => f.Manifiesto.Paquetes.Any(p => p.Id == id));
 
     public SpriteImage? Obtener(string nombre)
     {

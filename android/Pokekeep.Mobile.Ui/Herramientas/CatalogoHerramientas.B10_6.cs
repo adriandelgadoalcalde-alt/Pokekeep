@@ -21,6 +21,34 @@ public static partial class CatalogoHerramientas
                 new EstadoPantalla("criterios", vm => ((Encuentros.EncuentrosViewModel)vm).VerPestanaCommand.Execute("criterios")),
                 new EstadoPantalla("ajustes", vm => ((Encuentros.EncuentrosViewModel)vm).VerPestanaCommand.Execute("ajustes")),
             ]));
+        // I-04 (auditoría de diciembre): la misma búsqueda del generador de encuentros, agrupada por lugar. No es una pantalla de PKHeX: no tiene filas de su catálogo.
+        l.Add(new DefHerramienta(
+            Id: "por-lugar", Titulo: IdiomaInterfaz.T("PorLugar.Titulo"), Descripcion: IdiomaInterfaz.T("PorLugar.Descripcion"), Glifo: "Map", Categoria: IdiomaInterfaz.T("CatalogoHerramientas.BuscarGenerar"), Bloque: "I-04",
+            Filas: [], Motivo: DefHerramienta.ExigePartida, Crear: (ctx, volver) => new Encuentros.PorLugarViewModel(ctx, volver), ConCampos: true,
+            Estados:
+            [
+                new EstadoPantalla("lista", vm => ((Encuentros.PorLugarViewModel)vm).CargarSincrono()),
+                new EstadoPantalla("lugar", vm => { var p = (Encuentros.PorLugarViewModel)vm; p.CargarSincrono(); p.Lugares[0].AbrirCommand.Execute(null); }),
+                new EstadoPantalla("buscando", vm => { var p = (Encuentros.PorLugarViewModel)vm; p.CargarSincrono(); p.Filtro = "Pikachu"; }, ConTeclado: true),
+            ]));
+        // I-08 (auditoría de diciembre): qué incursiones de Escarlata o Púrpura salen variocolor y con qué Pokémon. Tampoco es una pantalla de PKHeX.
+        l.Add(new DefHerramienta(
+            Id: "incursiones-variocolor", Titulo: IdiomaInterfaz.T("Incursiones.Titulo"), Descripcion: IdiomaInterfaz.T("Incursiones.Descripcion"), Glifo: "Sparkles", Categoria: IdiomaInterfaz.T("CatalogoHerramientas.BuscarGenerar"), Bloque: "I-08",
+            Filas: [], Motivo: s => s is null ? DefHerramienta.SinPartida : AutoLegalidad.Compartido.BuscadorIncursiones.Aplica(s.Guardado) ? null : IdiomaInterfaz.T("Incursiones.SoloSV"),
+            Crear: (ctx, volver) => new Incursiones.IncursionesVariocolorViewModel(ctx, volver),
+            Estados:
+            [
+                new EstadoPantalla("solo-variocolor", vm => ((Incursiones.IncursionesVariocolorViewModel)vm).SoloVariocolor = true),
+            ]));
+        // I-21 (auditoría de diciembre): en qué casillas se pesca Feebas con la semilla de la partida (Ruta 119 o Monte Corona B1F). Tampoco es una pantalla de PKHeX.
+        l.Add(new DefHerramienta(
+            Id: "feebas", Titulo: IdiomaInterfaz.T("Feebas.Titulo"), Descripcion: IdiomaInterfaz.T("Feebas.Descripcion"), Glifo: "Search", Categoria: IdiomaInterfaz.T("CatalogoHerramientas.BuscarGenerar"), Bloque: "I-21",
+            Filas: [], Motivo: s => s is null ? DefHerramienta.SinPartida : AutoLegalidad.Compartido.LocalizadorFeebas.Aplica(s.Guardado) ? null : IdiomaInterfaz.T("Feebas.SoloJuegos"),
+            Crear: (ctx, volver) => new Feebas.FeebasViewModel(ctx, volver),
+            Estados:
+            [
+                new EstadoPantalla("dia-siguiente", vm => ((Feebas.FeebasViewModel)vm).DiaSiguienteCommand.Execute(null)),
+            ]));
         l.Add(new DefHerramienta(
             Id: "regalos-db", Titulo: IdiomaInterfaz.T("CatalogoHerramientas.BaseDatosRegalosMisteriosos"), Descripcion: IdiomaInterfaz.T("CatalogoHerramientas.BuscaEntreRegalosEvento"), Glifo: "Gift", Categoria: IdiomaInterfaz.T("CatalogoHerramientas.BuscarGenerar"), Bloque: "10-6",
             Filas: ["PK-SUB-018", "PK-SUB-019", "PK-SUB-020", "PK-MENU-020", "PK-SET-020", "PK-SET-154", "PK-SET-155", "PK-IO-016", "PK-IO-025"],
@@ -40,5 +68,8 @@ public sealed partial class VistasHerramientas
     {
         r.Registrar<Encuentros.EncuentrosViewModel>(vm => new Views.EncuentrosView { DataContext = vm });
         r.Registrar<RegalosDb.RegalosDbViewModel>(vm => new Views.RegalosDbView { DataContext = vm });
+        r.Registrar<Encuentros.PorLugarViewModel>(vm => new Views.PorLugarView { DataContext = vm });
+        r.Registrar<Incursiones.IncursionesVariocolorViewModel>(vm => new Views.IncursionesVariocolorView { DataContext = vm });
+        r.Registrar<Feebas.FeebasViewModel>(vm => new Views.FeebasView { DataContext = vm });
     }
 }

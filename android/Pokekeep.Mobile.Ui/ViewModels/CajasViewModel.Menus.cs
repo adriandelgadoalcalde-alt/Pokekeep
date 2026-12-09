@@ -51,6 +51,7 @@ public sealed partial class CajasViewModel
                 new(IdiomaInterfaz.T("Cajas.Mover"), IdiomaInterfaz.T("Cajas.EligeCasillaDestinoOcupada"), "ArrowLeftRight", () => IniciarColocacion([r], copia: false), Motivo: escribible ? null : IdiomaInterfaz.T("Cajas.SoloLecturaUsaDuplicar")),
                 new(IdiomaInterfaz.T("Cajas.Duplicar"), IdiomaInterfaz.T("Cajas.CopiaPokemonOtraCasilla"), "Copy", () => IniciarColocacion([r], copia: true)),
             };
+            if (EntradaLiteral(r, escribible) is { } literalOcupada) mover.Add(literalOcupada);
             if (sav.HasBox) mover.Add(new(IdiomaInterfaz.T("Cajas.ClonarTodaCaja"), IdiomaInterfaz.T("Cajas.RellenaCajaActualCopias"), "Layers", () => ConfirmarClonarACaja(c), Destructiva: true));
             secciones.Add(new SeccionHoja(IdiomaInterfaz.T("Cajas.MoverCopiar"), mover));
             secciones.Add(new SeccionHoja(null,
@@ -66,12 +67,29 @@ public sealed partial class CajasViewModel
             [
                 new(IdiomaInterfaz.T("Cajas.NuevoPokemon"), IdiomaInterfaz.T("Cajas.AbreEditorPlantillaPKHeX"), "Plus", () => _anfitrion?.AbrirEditor(r, Pokekeep.Mobile.Ui.Editor.PlantillaEditor.Crear(sav)), Motivo: libre),   // PK-IO-018 (bloque 10-3)
                 new(IdiomaInterfaz.T("Cajas.ImportarArchivo"), IdiomaInterfaz.T("Cajas.PoneAquiPokemonArchivo"), "FileUp", () => ImportarArchivo(r), Motivo: libre ?? (_anfitrion?.Documentos is null ? IdiomaInterfaz.T("Cajas.ImportarDisponibleAqui") : null)),
+                .. EntradasLiteral(r, escribible),
                 new(IdiomaInterfaz.T("Cajas.AnadirDesdeLibreria"), IdiomaInterfaz.T("Cajas.EligePokemonJuegoPuede"), "BookOpen", () => _anfitrion?.IrALibreria(), Motivo: libre),
                 new(IdiomaInterfaz.T("Cajas.AnadirEvento"), IdiomaInterfaz.T("Cajas.AnadirEventoAyuda"), "Gift", () => _anfitrion?.AbrirEventos(r), Motivo: libre),
                 new(IdiomaInterfaz.T("Cajas.SeleccionarCaja"), IdiomaInterfaz.T("Cajas.MarcaTodosPokemonCaja"), "ListChecks", SeleccionarCaja),
             ]));
         }
         Mostrar(new MenuHojaViewModel(c.Ocupada ? Descripcion(c) : IdiomaInterfaz.T("Cajas.CasillaVacia"), secciones, c.Ocupada ? null : r.Descripcion));
+    }
+
+    /// <summary>
+    /// «Importar archivo y colocarlo literalmente» (PKHeX 26.12.02: <c>mnuSetVerbatim</c>, que en el escritorio sale con Ctrl+Mayús o con <c>Display.SlotVerbatimAlwaysVisible</c>). En el móvil no hay teclas: la entrada solo sale con el ajuste
+    /// activo y en una casilla que se puede escribir (<c>canSetVerbatim = canSet &amp;&amp; ...</c>), como en <c>ContextMenuSAV.MenuOpening</c>.
+    /// </summary>
+    private EntradaHoja? EntradaLiteral(CasillaRef r, bool escribible)
+    {
+        if (!AjustesPkhexActuales.Display.SlotVerbatimAlwaysVisible || !escribible) return null;
+        return new(IdiomaInterfaz.T("Cajas.ImportarLiteral"), IdiomaInterfaz.T("Cajas.ImportarLiteralAyuda"), "FileUp", () => ImportarArchivoLiteral(r),
+            Motivo: _anfitrion?.Documentos is null ? IdiomaInterfaz.T("Cajas.ImportarDisponibleAqui") : null);
+    }
+
+    private IEnumerable<EntradaHoja> EntradasLiteral(CasillaRef r, bool escribible)
+    {
+        if (EntradaLiteral(r, escribible) is { } e) yield return e;
     }
 
     /// <summary>«Edición masiva de este Pokémon…» (parche 0006: clic derecho de la casilla), con la ayuda y la disponibilidad de la casilla del escritorio. Nada si la ventana no tiene operaciones masivas.</summary>
@@ -186,7 +204,9 @@ public sealed partial class CajasViewModel
         var inter = categoria is CategoriaCaja.Modificar ? new[] { todas } : new[] { todas, invertir };
         var filas = entradas.Select(e => new EntradaHoja(e.Titulo, e.Descripcion, GlifoManip(e), () => ConfirmarManip(e, todas.Activo, invertir.Activo), e.Destructiva)).ToList();
         if (filas.Count == 0) filas.Add(new EntradaHoja(IdiomaInterfaz.T("Cajas.NadaDisponible"), null, "Info", null, Motivo: IdiomaInterfaz.T("Cajas.PartidaAdmiteNingunaEstas")));
-        Mostrar(new MenuHojaViewModel(MenuCaja.NombreCategoria(categoria), [new SeccionHoja(null, filas)], NombreCaja, inter, volver: AbrirMenuMas));
+        List<SeccionHoja> secciones = [new SeccionHoja(null, filas)];
+        if (categoria == CategoriaCaja.Ordenar) secciones.Add(SeccionOrdenesPropios(todas));   // I-14: los órdenes propios, con el mismo «todas las cajas»
+        Mostrar(new MenuHojaViewModel(MenuCaja.NombreCategoria(categoria), secciones, NombreCaja, inter, volver: AbrirMenuMas));
     }
 
     private static string GlifoManip(EntradaManip e) => e.Categoria switch

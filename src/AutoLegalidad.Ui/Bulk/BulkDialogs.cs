@@ -41,7 +41,7 @@ public sealed class BulkDialogs(BulkCoordinator coordinator)
         }
         var initial = new LivingDexOptions { Forms = settings.LivingDexForms, Order = settings.LivingDexOrder, SkipOwned = settings.LivingDexSkipOwned, PreferEvent = settings.PreferEventVersion, IncludeHome = settings.AllowHomeTrackerless, StartBox = Math.Max(0, Coordinator.Host.CurrentBox) };
         initial = initial with { StartBox = 0 };    // por defecto la caja 1 (diseño §1.6)
-        using var form = new LivingDexPreviewForm(Coordinator, owned, initial, settings.BulkWorkers);
+        using var form = new LivingDexPreviewForm(Coordinator, owned, initial, settings.BulkWorkers, () => BancoEscritorio.AbrirSiExiste());
         Show(form);
         if (form.ShowDialog(owner) != DialogResult.OK || form.Plan is null) { CurrentDialog = null; return null; }
         CurrentDialog = null;

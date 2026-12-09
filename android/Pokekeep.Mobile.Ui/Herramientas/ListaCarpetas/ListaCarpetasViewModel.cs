@@ -57,6 +57,59 @@ public sealed partial class ListaCarpetasViewModel : HerramientaViewModel
     /// <summary>La carpeta abierta desde la pestaña «Carpetas» (null = se ve la lista de carpetas).</summary>
     [ObservableProperty] private CarpetaListada? _carpetaAbierta;
     [ObservableProperty] private string _textoVacio = string.Empty;
+    /// <summary>Auditoría N-04: lo que hay en la carpeta de copias de la app, que se pierde al desinstalarla.</summary>
+    [ObservableProperty] private ResumenCopiasApp _resumenCopias = new(0, 0);
+
+    public string TextoResumenCopias => IdiomaInterfaz.P("ListaCarpetas.ResumenCopias", ResumenCopias.Cantidad, ModeloCarpetas.Tamano(ResumenCopias.Bytes));
+    public bool VerResumenCopias => EsCopias;
+    public bool HayCopias => ResumenCopias.Cantidad > 0;
+    public bool PuedeLimpiarCopias => ResumenCopias.Cantidad > ModeloCarpetas.CopiasQueSeConservan;
+    public string TextoLimpiarCopias => IdiomaInterfaz.F("ListaCarpetas.LimpiarCopias.Ayuda", ModeloCarpetas.CopiasQueSeConservan);
+
+    partial void OnResumenCopiasChanged(ResumenCopiasApp value)
+    {
+        OnPropertyChanged(nameof(TextoResumenCopias)); OnPropertyChanged(nameof(HayCopias)); OnPropertyChanged(nameof(PuedeLimpiarCopias));
+    }
+
+    /// <summary>Vuelve a contar las copias de la app (también tras borrar una o limpiar).</summary>
+    public void ActualizarResumenCopias() => ResumenCopias = _modelo.ResumenCopias();
+
+    /// <summary>«Limpiar las antiguas»: pregunta cuántas se borran y cuánto se libera, y deja las más recientes.</summary>
+    [RelayCommand]
+    public void LimpiarCopias()
+    {
+        var sobra = _modelo.CopiasSobrantes();
+        if (sobra.Cantidad == 0) { Contexto.Informar(IdiomaInterfaz.F("ListaCarpetas.LimpiarCopias.Nada", ModeloCarpetas.CopiasQueSeConservan), "aviso", "CircleAlert"); return; }
+        Contexto.AbrirHoja(new ConfirmarHojaViewModel(IdiomaInterfaz.T("ListaCarpetas.LimpiarCopias"),
+            [IdiomaInterfaz.F("ListaCarpetas.LimpiarCopias.Pregunta", sobra.Cantidad, ModeloCarpetas.Tamano(sobra.Bytes), ModeloCarpetas.CopiasQueSeConservan)],
+            IdiomaInterfaz.T("ListaCarpetas.LimpiarCopias.Boton"), () => LimpiarCopiasConfirmado()));
+    }
+
+    /// <summary>Lo que hace «Limpiar» tras confirmar (también lo llaman las pruebas).</summary>
+    public ResumenCopiasApp LimpiarCopiasConfirmado()
+    {
+        var r = _modelo.LimpiarCopias();
+        Contexto.Informar(IdiomaInterfaz.F("ListaCarpetas.LimpiarCopias.Hecho", r.Cantidad, ModeloCarpetas.Tamano(r.Bytes)), "ok", "CircleCheck");
+        ActualizarResumenCopias();
+        if (EsCopias) _ = RecargarAsync();
+        return r;
+    }
+
+    /// <summary>«Exportar todas…»: las copias de la app a una carpeta del móvil, donde sobreviven a desinstalar la app.</summary>
+    [RelayCommand]
+    public async Task ExportarCopias()
+    {
+        if (Contexto.Carpetas() is not { } almacen || Contexto.Documentos() is null) { Contexto.Informar(IdiomaInterfaz.T("Ajustes.Carpetas.NoDisponible"), "aviso", "CircleAlert"); return; }
+        CarpetaRef? destino;
+        try { destino = await almacen.ElegirCarpetaAsync(CancellationToken.None); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException) { Contexto.Informar(IdiomaInterfaz.T("ListaCarpetas.PudoElegirCarpeta") + ex.Message, "error", "TriangleAlert"); return; }
+        if (destino is null) return;
+        var r = await EjecutarAsync(IdiomaInterfaz.T("ListaCarpetas.ExportarCopias.Avance"), (ct, _) => _modelo.ExportarCopiasAsync(destino, ct).GetAwaiter().GetResult());
+        if (r == default) return;
+        Contexto.Informar(r.Fallidas == 0
+            ? IdiomaInterfaz.F("ListaCarpetas.ExportarCopias.Hecho", r.Exportadas, destino.Nombre)
+            : IdiomaInterfaz.F("ListaCarpetas.ExportarCopias.ConFallos", r.Exportadas, r.Fallidas, destino.Nombre), r.Fallidas == 0 ? "ok" : "aviso", r.Fallidas == 0 ? "CircleCheck" : "CircleAlert");
+    }
 
     public bool EsReciente => Pestana == Reciente;
     public bool EsCopias => Pestana == Copias;
@@ -78,6 +131,7 @@ public sealed partial class ListaCarpetasViewModel : HerramientaViewModel
     {
         OnPropertyChanged(nameof(EsReciente)); OnPropertyChanged(nameof(EsCopias)); OnPropertyChanged(nameof(EsCarpetas));
         OnPropertyChanged(nameof(VerCarpetas)); OnPropertyChanged(nameof(VerTabla)); OnPropertyChanged(nameof(HayCarpetaAbierta)); OnPropertyChanged(nameof(TituloCarpetaAbierta)); OnPropertyChanged(nameof(HayVacio));
+        OnPropertyChanged(nameof(VerResumenCopias));
     }
 
     [RelayCommand]
@@ -114,6 +168,7 @@ public sealed partial class ListaCarpetasViewModel : HerramientaViewModel
     public void MostrarGuardados(IReadOnlyList<GuardadoListado> guardados)
     {
         Tabla.Establecer(guardados);
+        if (Pestana == Copias) ActualizarResumenCopias();
         TextoVacio = (Pestana, CarpetaAbierta) switch
         {
             (Reciente, _) => IdiomaInterfaz.T("ListaCarpetas.TodaviaPartidasRecientesAbras"),
@@ -287,7 +342,11 @@ public sealed partial class ListaCarpetasViewModel : HerramientaViewModel
     public IReadOnlyList<GuardadoListado> Ejemplo()
         => Sesion is null ? [] : [new GuardadoListado(Sesion.Guardado, Sesion.NombreArchivo, ModeloCarpetas.NombreCopias, Sesion.NombreArchivo, true, new DateTime(2026, 10, 12, 10, 30, 0, DateTimeKind.Utc))];
 
-    public void EstadoConGuardados(string pestana) { Pestana = pestana; CarpetaAbierta = null; MostrarGuardados(Ejemplo()); }
+    public void EstadoConGuardados(string pestana)
+    {
+        Pestana = pestana; CarpetaAbierta = null; MostrarGuardados(Ejemplo());
+        if (pestana == Copias) ResumenCopias = new(34, 52_428_800);   // fijo para el gate: no depende de la carpeta de copias del equipo que lo pasa
+    }
 
     public void EstadoCarpetas()
     {

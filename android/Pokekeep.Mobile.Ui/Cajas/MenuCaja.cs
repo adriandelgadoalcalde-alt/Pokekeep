@@ -126,7 +126,7 @@ public sealed class MenuCaja(EditorCasillas editor)
         var param = new BoxManipParam(inicio, fin, invertir);
         int tocadas;
         lock (Pokekeep.Sprites.LegalityGate.Cerrojo)
-            tocadas = editor.Lote(casillas, () => manip.Execute(Sav, param), notificar);
+            tocadas = editor.Lote(casillas, () => Ejecutar(Sav, manip, param), notificar);
         if (tocadas <= 0) return new(InformeOperacion.Falla(TipoResultado.SinCambios, IdiomaInterfaz.T("MenuCaja.CambiadoNadaNingunaCasilla")), inicio, fin);
         var mensaje = manip.GetSuccess(todas);
         if (string.IsNullOrWhiteSpace(mensaje)) mensaje = IdiomaInterfaz.T("MenuCaja.Hecho");
@@ -142,5 +142,81 @@ public sealed class MenuCaja(EditorCasillas editor)
         var r = await Task.Run(() => Ejecutar(entrada, caja, todas, invertir, notificar: false));
         if (r.Informe.Correcto) editor.Notificar(EditorCasillas.TipoCambio.Masivo, []);
         return r;
+    }
+
+    // ---- I-14: órdenes propios de varios criterios ----
+
+    /// <summary>Las ordenaciones que puede llevar un orden propio en esta partida (las de «Ordenar» y «Ordenar (avanzado)»).</summary>
+    public IReadOnlyList<EntradaManip> CriteriosPosibles() => [.. Entradas(CategoriaCaja.Ordenar).Concat(Entradas(CategoriaCaja.OrdenarAvanzado))];
+
+    /// <summary>«Especie › Nivel (al revés)»: el nombre que se le da a un orden propio.</summary>
+    public static string NombreOrden(IEnumerable<CriterioOrden> criterios)
+        => string.Join(" › ", criterios.Select(c => { var t = Textos.TryGetValue(c.Tipo, out var x) ? x.Titulo : c.Tipo.ToString(); return c.Invertir ? IdiomaInterfaz.F("OrdenesCaja.AlReves", t) : t; }));
+
+    /// <summary>
+    /// Aplica un orden propio en UNA entrada del historial. Los criterios se aplican del último al primero con las mismas ordenaciones del Core: cada una es estable (los empates conservan el orden que traían),
+    /// así que el primero manda y los siguientes ordenan dentro de sus empates. Un criterio al revés se hace dando la vuelta a la caja antes y después de ordenarla, para que sus empates no se inviertan
+    /// (el «orden inverso» del Core da la vuelta a todo, empates incluidos).
+    /// </summary>
+    public ResultadoManip EjecutarOrden(OrdenGuardado orden, int caja, bool todas, bool notificar = true)
+    {
+        var inicio = todas ? 0 : caja;
+        var fin = todas ? Sav.BoxCount - 1 : caja;
+        var posibles = CriteriosPosibles();
+        var pasos = orden.Criterios.Select(c => (Criterio: c, Entrada: posibles.FirstOrDefault(e => e.Tipo == c.Tipo))).ToList();
+        if (pasos.Count == 0 || pasos.Any(p => p.Entrada is null)) return new(InformeOperacion.Falla(TipoResultado.NoAdmitido, IdiomaInterfaz.T("OrdenesCaja.NoEnEstaPartida")), inicio, fin);
+        var primera = pasos[0].Entrada!.Manip;
+        if (Sav.IsAnySlotLockedInBox(inicio, fin)) return new(InformeOperacion.Falla(TipoResultado.Bloqueada, primera.GetFail(todas)), inicio, fin);
+
+        var casillas = new List<ISlotInfo>();
+        for (var b = inicio; b <= fin; b++)
+            for (var s = 0; s < Sav.BoxSlotCount; s++) casillas.Add(new SlotInfoBox(b, s, Sav));
+
+        int tocadas;
+        lock (Pokekeep.Sprites.LegalityGate.Cerrojo)
+            tocadas = editor.Lote(casillas, () => OrdenCajaPropio.Aplicar(Sav, orden, inicio, fin), notificar);   // 1.4.0: el recorrido es el mismo del escritorio (AutoLegalidad.Compartido)
+        if (tocadas <= 0) return new(InformeOperacion.Falla(TipoResultado.SinCambios, IdiomaInterfaz.T("MenuCaja.CambiadoNadaNingunaCasilla")), inicio, fin);
+        var mensaje = primera.GetSuccess(todas);
+        if (string.IsNullOrWhiteSpace(mensaje)) mensaje = IdiomaInterfaz.T("MenuCaja.Hecho");
+        return new(InformeOperacion.Ok(IdiomaInterfaz.F("MenuCaja.PuedesDeshacerlo", mensaje, tocadas), tocadas), inicio, fin);
+    }
+
+    public async Task<ResultadoManip> EjecutarOrdenAsync(OrdenGuardado orden, int caja, bool todas)
+    {
+        var r = await Task.Run(() => EjecutarOrden(orden, caja, todas, notificar: false));
+        if (r.Informe.Correcto) editor.Notificar(EditorCasillas.TipoCambio.Masivo, []);
+        return r;
+    }
+
+    /// <summary>
+    /// Aplica una manipulación del Core. Las de «Modificar» (<see cref="BoxManipModify"/> y <see cref="BoxManipModifyComplex"/>) NO pasan por <c>SaveFile.ModifyBoxes</c>: en PKHeX 26.12.02 escribe
+    /// con <c>EntityImportSettings.None</c>, que desde esa versión es la escritura literal (sin rehacer la suma de comprobación), y cada Pokémon que la acción cambia queda con la suma mal: el juego lo lee
+    /// como huevo malo (en Gen. 3 la propia lectura del Core lo da por vacío). Hasta la 26.10.18, <c>None</c> acondicionaba la casilla y rehacía la suma; aquí se hace el mismo recorrido que
+    /// <c>ModifyBoxes</c> (casillas protegidas fuera, solo las ocupadas, la misma acción) escribiendo con <see cref="EscrituraCasillas.SinImportar"/>, que es aquel comportamiento. El resto, igual que el Core.
+    /// </summary>
+    public static int Ejecutar(SaveFile sav, IBoxManip manip, BoxManipParam param) => manip switch
+    {
+        BoxManipModify m => ModificarCajas(sav, m.Action, param.Start, param.Stop),
+        BoxManipModifyComplex c => ModificarCajas(sav, pk => c.Action(pk, sav), param.Start, param.Stop),
+        _ => manip.Execute(sav, param),
+    };
+
+    private static int ModificarCajas(SaveFile sav, Action<PKM> accion, int inicio, int fin)
+    {
+        if ((uint)fin >= sav.BoxCount) fin = sav.BoxCount - 1;
+        var bruto = new byte[sav.SIZE_BOXSLOT];
+        var modificadas = 0;
+        for (var b = inicio; b <= fin; b++)
+            for (var s = 0; s < sav.BoxSlotCount; s++)
+            {
+                if (sav.IsBoxSlotOverwriteProtected(b, s)) continue;
+                sav.GetBoxSlotRaw(b, s, bruto);
+                if (!sav.IsPKMPresent(bruto)) continue;
+                var pk = sav.GetBoxSlotAtIndex(b, s);
+                accion(pk);
+                modificadas++;
+                sav.SetBoxSlotAtIndex(pk, b, s, EscrituraCasillas.SinImportar);
+            }
+        return modificadas;
     }
 }

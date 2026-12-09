@@ -1,0 +1,18 @@
+<v:CampoBaseView xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="clr-namespace:Pokekeep.Mobile.Ui.Design"
+             xmlns:vm="clr-namespace:Pokekeep.Mobile.Ui.ViewModels"
+             xmlns:v="clr-namespace:Pokekeep.Mobile.Ui.Views"
+             x:Class="Pokekeep.Mobile.Ui.Views.CampoVisorView"
+             x:DataType="vm:CampoPVm">
+  <!-- El visor de una zona del Safari de HeartGold/SoulSilver: el terreno y los 30 objetos de la zona. Un toque elige un objeto o coloca/mueve uno en una casilla vacía; «Ampliar» lo agranda con desplazamiento. -->
+  <StackPanel Spacing="6" Margin="0,4">
+    <TextBlock Classes="etiqueta" Text="{Binding Etiqueta}" TextWrapping="Wrap" />
+    <ToggleButton Name="AmpliarVisor" Classes="chip" Content="{DynamicResource Loc.Form.Vista.CampoPView.0}" AutomationProperties.Name="{DynamicResource Loc.Safari4.AmpliarVisor}" HorizontalAlignment="Left" MinHeight="48" />
+    <ScrollViewer Name="Desplazar" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Disabled">
+      <d:VisorZona Name="Zona" HorizontalAlignment="Center" Margin="0,4" AutomationProperties.Name="{Binding Etiqueta}" AutomationProperties.HelpText="{Binding Ayuda}" />
+    </ScrollViewer>
+    <TextBlock Name="Estado" Classes="sec" TextWrapping="Wrap" Text="{DynamicResource Loc.Safari4.AyudaToque}" />
+    <TextBlock Classes="sec" Text="{Binding Detalle}" IsVisible="{Binding HayDetalle}" TextWrapping="Wrap" />
+  </StackPanel>
+</v:CampoBaseView>

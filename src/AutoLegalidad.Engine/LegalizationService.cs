@@ -396,7 +396,7 @@ public sealed partial class LegalizationService(CatalogReader catalog, IReadOnly
             dest.ApplyParseSettings();
             foreach (var enc in CoreVersions.Encounters(blank, dest.Trainer, ReadOnlyMemory<ushort>.Empty))
             {
-                if (enc.IsEgg || EncounterKeys.For(enc) is not { } key || !catalog.GenerableKeys.Contains(key)) continue;
+                if (enc.IsEgg || EncounterKeys.For(enc) is not { } key || !catalog.IsGenerableKey(key)) continue;
                 if (EncounterKeys.SameOriginLine(key, chosenKey) || alternatives.Contains(key)) continue;
                 if (HomeTrackerRule.IsRequired(enc, dest.Context)) continue; // regla 6
                 alternatives.Add(key);
@@ -482,7 +482,7 @@ public sealed partial class LegalizationService(CatalogReader catalog, IReadOnly
         // ---------- Origen fijado (Libreria / «anadir desde el catalogo»): solo se genera dentro de esa entrada aprobada ----------
         var generating = IsGenerating(op.Request); // R-005: generar desde la Libreria (con o sin encuentro concreto: las crias no lo tienen) o NewPokemon (Hito 4b)
         var pinnedKey = op.Request.OriginEventKey == LanguagePolicy.LibraryEggKey ? null : op.Request.OriginEventKey;
-        if (pinnedKey is not null && !catalog.GenerableKeys.Contains(pinnedKey) && !pinnedKey.EndsWith(":egg", StringComparison.Ordinal))
+        if (pinnedKey is not null && !catalog.IsGenerableKey(pinnedKey) && !pinnedKey.EndsWith(":egg", StringComparison.Ordinal))
             return op.Fail(ResponseStatus.UnsupportedData, "El origen pedido no está aprobado para generar.",
                 $"La clave '{pinnedKey}' no está entre los orígenes aprobados del catálogo (v_encounter_generable; regla 8: se excluyen los encuentros no lanzados, de origen desconocido o solo de investigación).", complete: true);
 
@@ -685,7 +685,7 @@ public sealed partial class LegalizationService(CatalogReader catalog, IReadOnly
                     TrackerlessRepair.StripRibbonsInvalidByDefault(cand, dest); // R-009: solo con el ajuste explicito; el Core decide despues
                     var outcome = _validator.Validate(cand, original, dest, requireCatalogGate: true);
                     if (outcome.BlockedByHomeTracker) trackerBlocked++;
-                    _settings.Trace?.Invoke($"[{step.Code}/{strategy.Name}] valido={outcome.Valid} esp={cand.Species} nv={cand.CurrentLevel} mj={cand.CurrentHandler} enc={outcome.EncounterKey} fallos={string.Join(",", outcome.Failures)} bloqueoHOME={outcome.BlockedByHomeTracker}{(outcome.Valid ? "" : " informe=" + string.Join(" / ", outcome.Proof.Report.Where(l => l.Contains("nvalid", StringComparison.OrdinalIgnoreCase) || l.Contains("nválid", StringComparison.OrdinalIgnoreCase)).Take(10)) + string.Join(" | ", outcome.Proof.Checks.Where(c => !c.Passed && c.Detail is { Length: > 0 }).Select(c => c.Name + ":" + c.Detail)))}");
+                    _settings.Trace?.Invoke($"[{step.Code}/{strategy.Name}] valido={outcome.Valid} esp={cand.Species} nv={cand.CurrentLevel} hab={cand.Ability} mj={cand.CurrentHandler} enc={outcome.EncounterKey} fallos={string.Join(",", outcome.Failures)} bloqueoHOME={outcome.BlockedByHomeTracker}{(outcome.Valid ? "" : " informe=" + string.Join(" / ", outcome.Proof.Report.Where(l => l.Contains("nvalid", StringComparison.OrdinalIgnoreCase) || l.Contains("nválid", StringComparison.OrdinalIgnoreCase)).Take(10)) + string.Join(" | ", outcome.Proof.Checks.Where(c => !c.Passed && c.Detail is { Length: > 0 }).Select(c => c.Name + ":" + c.Detail)))}");
                     // «Mismo encuentro»: un candidato que cae en otro encuentro no cuenta como resultado de este escalon (lo regenerara el siguiente).
                     var equivalentOrigin = false;
                     if (sameKeyRequired && originalKey is not null && outcome.EncounterKey is { } ck && !EncounterKeys.SameOriginLine(ck, originalKey))
@@ -1029,7 +1029,7 @@ public sealed partial class LegalizationService(CatalogReader catalog, IReadOnly
         var finalOutcome = outcome;
         OptimizationReport? report = null;
 
-        _settings.Trace?.Invoke($"[t] fase E: optimizar={optimizeStats} {op.Clock.ElapsedMilliseconds} ms");
+        _settings.Trace?.Invoke($"[t] fase E: optimizar={optimizeStats} hab={candidate.Ability} {op.Clock.ElapsedMilliseconds} ms");
         if (optimizeStats)
         {
             var optimizeDeadline = Min(op.Deadline, DateTime.UtcNow + OptimizeBudget(op.Request));
@@ -1039,6 +1039,7 @@ public sealed partial class LegalizationService(CatalogReader catalog, IReadOnly
             {
                 // Revalidacion INDEPENDIENTE del candidato optimizado: si no es valido, se queda el mejor valido anterior.
                 var reval = _validator.Validate(result.Candidate, original, dest, requireCatalogGate: regenerated);
+                _settings.Trace?.Invoke($"[t] optimizado: valido={reval.Valid} hab={result.Candidate.Ability}");
                 if (reval.Valid) { final = result.Candidate; finalOutcome = reval; }
                 else report = report with { LimitReason = "La optimización dejaba el candidato inválido: se conserva el mejor candidato válido. " + report.LimitReason, IvsAfter = report.IvsBefore, SumAfter = report.SumBefore };
             }

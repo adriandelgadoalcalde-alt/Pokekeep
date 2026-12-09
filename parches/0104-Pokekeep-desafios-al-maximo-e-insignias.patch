@@ -1,8 +1,8 @@
-From 237f7449e1c680a98845bcf2462ab3cb2b795ff7 Mon Sep 17 00:00:00 2001
+From b06a691f82443b0af6f437e8c41f13f9cc02fade Mon Sep 17 00:00:00 2001
 From: Pokekeep <pokekeep@invalid>
 Date: Sat, 14 Nov 2026 17:15:46 +0100
-Subject: [PATCH] =?UTF-8?q?Pokekeep:=20desaf=C3=ADos=20al=20m=C3=A1ximo=20?=
- =?UTF-8?q?e=20insignias=20en=20el=20escritorio=20(R-013)?=
+Subject: [PATCH 12/20] =?UTF-8?q?Pokekeep:=20desaf=C3=ADos=20al=20m=C3=A1x?=
+ =?UTF-8?q?imo=20e=20insignias=20en=20el=20escritorio=20(R-013)?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -22,8 +22,8 @@ Claude-Session: https://claude.ai/code/session_01K7SsmyJLJN7mL9bZmtPKMP
  PKHeX.WinForms/Resources/text/lang_es.txt     | 10 ++--
  .../Subforms/Save Editors/Gen3/SAV_Misc3.cs   | 13 ++++++
  .../PokeathlonParticipant4Editor.cs           | 25 ++++++++++
+ .../Gen4/Pokeathlon/SAV_Pokeathlon4.cs        | 35 ++++++++++++++
  .../Subforms/Save Editors/Gen4/SAV_Misc4.cs   |  7 +++
- .../Save Editors/Gen4/SAV_Pokeathlon4.cs      | 35 ++++++++++++++
  .../Subforms/Save Editors/Gen5/SAV_Misc5.cs   |  4 ++
  10 files changed, 180 insertions(+), 6 deletions(-)
  create mode 100644 PKHeX.WinForms/Pokekeep/PokekeepDesafios.cs
@@ -78,7 +78,7 @@ index f58ff4858..972a02771 100644
  
      private void UpdateOriginGame(object sender, EventArgs e)
 diff --git a/PKHeX.WinForms/Controls/SAV Editor/SAVEditor.cs b/PKHeX.WinForms/Controls/SAV Editor/SAVEditor.cs
-index f794c602b..124a138a7 100644
+index be41fba01..e62a01222 100644
 --- a/PKHeX.WinForms/Controls/SAV Editor/SAVEditor.cs	
 +++ b/PKHeX.WinForms/Controls/SAV Editor/SAVEditor.cs	
 @@ -70,6 +70,8 @@ public void ReloadSlots()
@@ -90,10 +90,10 @@ index f794c602b..124a138a7 100644
  
          L_SlotOccupied = [L_DC1, L_DC2];
          TB_SlotEXP = [TB_Daycare1XP, TB_Daycare2XP];
-@@ -645,6 +647,22 @@ private static void OpenDialog(Form f)
-     private void B_OpenGiftRibbons_Click(object sender, EventArgs e) => OpenDialog(new SAV_GiftRibbons((IGiftRibbons)SAV));
+@@ -646,6 +648,22 @@ private static void OpenDialog(Form f)
      private void B_OpenApricorn_Click(object sender, EventArgs e) => OpenDialog(new SAV_Apricorn((SAV4HGSS)SAV));
      private void B_OpenPokeathlon_Click(object sender, EventArgs e) => OpenDialog(new SAV_Pokeathlon4((SAV4HGSS)SAV));
+     private void B_OpenSafariZone_Click(object sender, EventArgs e) => OpenDialog(new SAV_Safari4((SAV4HGSS)SAV));
 +
 +    // Pokekeep (R-013): desafíos que PKHeX no tenía editor (Torre de DBPR, PWT, PB del Metro, Colina Entrenador, Maison, Árbol Batalla, Torre de EpEs, Royale de Z-A).
 +    private readonly Button B_PokekeepDesafios = new()
@@ -113,10 +113,10 @@ index f794c602b..124a138a7 100644
      private void B_OpenTrainerInfo_Click(object sender, EventArgs e) => OpenDialog(GetTrainerEditor(SAV));
      private void B_OpenOPowers_Click(object sender, EventArgs e) => OpenDialog(new SAV_OPower((ISaveBlock6Main)SAV));
      private void B_OpenHoneyTreeEditor_Click(object sender, EventArgs e) => OpenDialog(new SAV_HoneyTree((SAV4Sinnoh)SAV));
-@@ -1360,6 +1378,8 @@ private void ToggleViewSubEditors(SaveFile sav)
+@@ -1361,6 +1379,8 @@ private void ToggleViewSubEditors(SaveFile sav)
          B_OpenSealStickers.Visible = B_Poffins.Visible = sav is SAV8BS;
          B_OpenApricorn.Visible = sav is SAV4HGSS;
-         B_OpenPokeathlon.Visible = sav is SAV4HGSS;
+         B_OpenPokeathlon.Visible = B_OpenSafariZone.Visible = sav is SAV4HGSS;
 +        B_PokekeepDesafios.Visible = PokekeepDesafios.Disponible(sav); // Pokekeep (R-013)
 +        B_PokekeepDesafios.Text = PokekeepDesafios.TextoBoton;
          B_OpenRTCEditor.Visible = (sav.Generation == 2 && sav is not SAV2Stadium) || sav is SAV3 { SmallBlock: ISaveBlock3SmallHoenn };
@@ -175,10 +175,10 @@ index 000000000..7b68012ae
 +    public static string TextoBoton => TextosDesafiosUi.DesafiosPuntos(Espanol);
 +}
 diff --git a/PKHeX.WinForms/Resources/text/lang_es-419.txt b/PKHeX.WinForms/Resources/text/lang_es-419.txt
-index bcfb5dc66..ab96950e9 100644
+index d71e25266..d464a3b6a 100644
 --- a/PKHeX.WinForms/Resources/text/lang_es-419.txt
 +++ b/PKHeX.WinForms/Resources/text/lang_es-419.txt
-@@ -2252,7 +2252,7 @@ SAV_Pokeathlon4.Tab_Connection=Conexión
+@@ -2283,7 +2283,7 @@ SAV_Pokeathlon4.Tab_Connection=Conexión
  SAV_Pokeathlon4.Tab_Counters=Contadores
  SAV_Pokeathlon4.Tab_Courses=Cursos
  SAV_Pokeathlon4.Tab_General=General
@@ -188,10 +188,10 @@ index bcfb5dc66..ab96950e9 100644
  SAV_Pokebean.B_All=Todos
  SAV_Pokebean.B_Cancel=Cancelar
 diff --git a/PKHeX.WinForms/Resources/text/lang_es.txt b/PKHeX.WinForms/Resources/text/lang_es.txt
-index d42189bec..b0400127c 100644
+index 881fc4ba9..26fda9cb7 100644
 --- a/PKHeX.WinForms/Resources/text/lang_es.txt
 +++ b/PKHeX.WinForms/Resources/text/lang_es.txt
-@@ -1078,8 +1078,8 @@ PokeathlonEvent4.RelayRun=Carrera de Relevos
+@@ -1091,8 +1091,8 @@ PokeathlonEvent4.RelayRun=Carrera de Relevos
  PokeathlonEvent4.RingDrop=Caída de Anillos
  PokeathlonEvent4.SnowThrow=Lanzamiento de Nieve
  PokeathlonStat4.Jump=Salto
@@ -202,7 +202,7 @@ index d42189bec..b0400127c 100644
  PokeathlonStat4.Speed=Velocidad
  PokeathlonStat4.Stamina=Resistencia
  PokeSize.L=L
-@@ -2186,8 +2186,8 @@ SAV_Pokeathlon4.B_MedalsGiveAll=Dar todo
+@@ -2217,8 +2217,8 @@ SAV_Pokeathlon4.B_MedalsGiveAll=Dar todo
  SAV_Pokeathlon4.B_Save=Guardar
  SAV_Pokeathlon4.CHK_IsShiny=Variocolor
  SAV_Pokeathlon4.DGV_Jump=Salto
@@ -213,7 +213,7 @@ index d42189bec..b0400127c 100644
  SAV_Pokeathlon4.DGV_Species=Especie
  SAV_Pokeathlon4.DGV_Speed=Velocidad
  SAV_Pokeathlon4.DGV_Sprite=Sprite
-@@ -2252,7 +2252,7 @@ SAV_Pokeathlon4.Tab_Connection=Conexión
+@@ -2283,7 +2283,7 @@ SAV_Pokeathlon4.Tab_Connection=Conexión
  SAV_Pokeathlon4.Tab_Counters=Contadores
  SAV_Pokeathlon4.Tab_Courses=Cursos
  SAV_Pokeathlon4.Tab_General=General
@@ -295,37 +295,10 @@ index 79ec167a4..5189df0a9 100644
      }
  
      public void LoadObject(PokeathlonParticipant4 entity)
-diff --git a/PKHeX.WinForms/Subforms/Save Editors/Gen4/SAV_Misc4.cs b/PKHeX.WinForms/Subforms/Save Editors/Gen4/SAV_Misc4.cs
-index c616f709c..8335bd552 100644
---- a/PKHeX.WinForms/Subforms/Save Editors/Gen4/SAV_Misc4.cs	
-+++ b/PKHeX.WinForms/Subforms/Save Editors/Gen4/SAV_Misc4.cs	
-@@ -4,6 +4,7 @@
- using System.Globalization;
- using System.Linq;
- using System.Windows.Forms;
-+using AutoLegalidad.Desafios;
- using PKHeX.Core;
- using static System.Buffers.Binary.BinaryPrimitives;
- using static PKHeX.WinForms.PoketchDotMatrix;
-@@ -94,8 +95,14 @@ public SAV_Misc4(SAV4 sav)
-             pokeGear4Editor1.Initialize(hgss);
-             TC_Misc.Controls.Remove(Tab_Poffins);
-         }
-+
-+        // Pokekeep (R-013): pestaña «Desafíos» con «Ir al jefe» y «Máximo» de las instalaciones del Frente de Batalla de esta partida.
-+        PokekeepDesafios.AgregarPestana(TC_Misc, SAV, i => i is Frente4, null, RefrescarDesafios);
-     }
- 
-+    /// <summary>Pokekeep (R-013): tras «Ir al jefe» o «Máximo» los controles del Frente enseñan lo que ha quedado en la partida (los valores se escriben directamente en la copia de la partida al cambiar cada control).</summary>
-+    private void RefrescarDesafios() => ChangeStat(CB_Stats2, EventArgs.Empty);
-+
-     private void B_Save_Click(object sender, EventArgs e)
-     {
-         SaveMain();
-diff --git a/PKHeX.WinForms/Subforms/Save Editors/Gen4/SAV_Pokeathlon4.cs b/PKHeX.WinForms/Subforms/Save Editors/Gen4/SAV_Pokeathlon4.cs
+diff --git a/PKHeX.WinForms/Subforms/Save Editors/Gen4/Pokeathlon/SAV_Pokeathlon4.cs b/PKHeX.WinForms/Subforms/Save Editors/Gen4/Pokeathlon/SAV_Pokeathlon4.cs
 index 1e49dce94..e33d81052 100644
---- a/PKHeX.WinForms/Subforms/Save Editors/Gen4/SAV_Pokeathlon4.cs	
-+++ b/PKHeX.WinForms/Subforms/Save Editors/Gen4/SAV_Pokeathlon4.cs	
+--- a/PKHeX.WinForms/Subforms/Save Editors/Gen4/Pokeathlon/SAV_Pokeathlon4.cs	
++++ b/PKHeX.WinForms/Subforms/Save Editors/Gen4/Pokeathlon/SAV_Pokeathlon4.cs	
 @@ -1,3 +1,5 @@
 +using AutoLegalidad.Desafios;
 +using AutoLegalidad.Ui.Desafios;
@@ -373,8 +346,35 @@ index 1e49dce94..e33d81052 100644
      }
  
      private void B_Save_Click(object sender, EventArgs e)
+diff --git a/PKHeX.WinForms/Subforms/Save Editors/Gen4/SAV_Misc4.cs b/PKHeX.WinForms/Subforms/Save Editors/Gen4/SAV_Misc4.cs
+index c616f709c..8335bd552 100644
+--- a/PKHeX.WinForms/Subforms/Save Editors/Gen4/SAV_Misc4.cs	
++++ b/PKHeX.WinForms/Subforms/Save Editors/Gen4/SAV_Misc4.cs	
+@@ -4,6 +4,7 @@
+ using System.Globalization;
+ using System.Linq;
+ using System.Windows.Forms;
++using AutoLegalidad.Desafios;
+ using PKHeX.Core;
+ using static System.Buffers.Binary.BinaryPrimitives;
+ using static PKHeX.WinForms.PoketchDotMatrix;
+@@ -94,8 +95,14 @@ public SAV_Misc4(SAV4 sav)
+             pokeGear4Editor1.Initialize(hgss);
+             TC_Misc.Controls.Remove(Tab_Poffins);
+         }
++
++        // Pokekeep (R-013): pestaña «Desafíos» con «Ir al jefe» y «Máximo» de las instalaciones del Frente de Batalla de esta partida.
++        PokekeepDesafios.AgregarPestana(TC_Misc, SAV, i => i is Frente4, null, RefrescarDesafios);
+     }
+ 
++    /// <summary>Pokekeep (R-013): tras «Ir al jefe» o «Máximo» los controles del Frente enseñan lo que ha quedado en la partida (los valores se escriben directamente en la copia de la partida al cambiar cada control).</summary>
++    private void RefrescarDesafios() => ChangeStat(CB_Stats2, EventArgs.Empty);
++
+     private void B_Save_Click(object sender, EventArgs e)
+     {
+         SaveMain();
 diff --git a/PKHeX.WinForms/Subforms/Save Editors/Gen5/SAV_Misc5.cs b/PKHeX.WinForms/Subforms/Save Editors/Gen5/SAV_Misc5.cs
-index 87e1436fb..3b9345c3c 100644
+index 9011843bd..57ede4cb2 100644
 --- a/PKHeX.WinForms/Subforms/Save Editors/Gen5/SAV_Misc5.cs	
 +++ b/PKHeX.WinForms/Subforms/Save Editors/Gen5/SAV_Misc5.cs	
 @@ -3,6 +3,7 @@

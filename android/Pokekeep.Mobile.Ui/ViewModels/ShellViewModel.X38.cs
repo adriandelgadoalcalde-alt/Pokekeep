@@ -30,6 +30,20 @@ public sealed partial class ShellViewModel
         Pantalla = new BancoViewModel(ContextoDeHerramientas(), CerrarPantalla, UbicacionDelBanco);
     }
 
+    /// <summary>I-07: las entradas del banco para «Completar el juego» (la misma carga que al abrir el banco, fuera del hilo de la interfaz).</summary>
+    internal Task<IReadOnlyList<EntradaBanco>> LeerBancoParaCompletar(CancellationToken cancelar)
+    {
+        var ubicacion = UbicacionDelBanco;
+        return Task.Run<IReadOnlyList<EntradaBanco>>(() => { ubicacion.Cargar(cancelar); return [.. ubicacion.Banco.Activas]; }, cancelar);
+    }
+
+    /// <summary>I-07: «Traerlos del banco» abre el banco con esas entradas elegidas y su plan de «Sacar a la partida».</summary>
+    internal void TraerDelBancoACompletar(IReadOnlyList<string> ids)
+    {
+        AbrirBanco();
+        if (Pantalla is BancoViewModel banco) _ = banco.SacarEstasAsync(ids);
+    }
+
     /// <summary>Añade «Banco de Pokémon» a «Más», justo tras «Herramientas»: el banco se usa con o sin partida abierta.</summary>
     private IReadOnlyList<EntradaMenu> ConEntradaBanco(IReadOnlyList<EntradaMenu> entradas)
     {

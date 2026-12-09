@@ -11,7 +11,7 @@ namespace AutoLegalidad.Ui.Desafios;
 /// agrupada en «Estrellas de la ficha» (Gen 3-5) y «Resto del 100 %». Cada fila enseña lo que lleva frente a lo que pide el juego, la regla y dónde se edita a mano; «Cumplir» actúa sobre las
 /// filas elegidas y «Cumplir todo» sobre todas. Trabaja sobre una copia y la vuelca con «Guardar», como los demás editores de PKHeX (<see cref="SaveFile.CopyChangesFrom"/>).
 /// </summary>
-public sealed class FormHaciaCien : Form
+public sealed class FormHaciaCien : AutoLegalidad.Ui.Controls.FormularioPokekeep
 {
     private readonly SaveFile _origen;
     private readonly SaveFile _sav;
@@ -75,12 +75,12 @@ public sealed class FormHaciaCien : Form
         AcceptButton = guardar;
         CancelButton = cancelar;
 
-        _estado = new Label { Name = "L_Estado", Dock = DockStyle.Bottom, AutoSize = true, Padding = new Padding(8, 4, 8, 0), MaximumSize = new Size(4000, 0), Text = TextosDesafiosUi.CienAyuda(_es) };
+        _estado = new Label { Name = "L_Estado", Dock = DockStyle.Bottom, AutoSize = false, Height = 26, Padding = new Padding(8, 4, 8, 0), Text = TextosDesafiosUi.CienAyuda(_es) };   // la altura la ajusta la base (FormularioPokekeep) a las líneas que pida el texto
         var acciones = new FlowLayoutPanel { Name = "FLP_CienAcciones", Dock = DockStyle.Left, FlowDirection = FlowDirection.LeftToRight, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, WrapContents = false };
         acciones.Controls.AddRange([_cumplir, _cumplirTodo]);
         var cierre = new FlowLayoutPanel { Name = "FLP_CienPie", Dock = DockStyle.Right, FlowDirection = FlowDirection.RightToLeft, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, WrapContents = false };
         cierre.Controls.AddRange([cancelar, guardar]);
-        var pie = new Panel { Name = "P_CienPie", Dock = DockStyle.Bottom, Height = 44, Padding = new Padding(6) };
+        var pie = new Panel { Name = "P_CienPie", Dock = DockStyle.Bottom, Height = 52, Padding = new Padding(6) };
         pie.Controls.Add(acciones);
         pie.Controls.Add(cierre);
 
@@ -93,6 +93,18 @@ public sealed class FormHaciaCien : Form
     }
 
     public ListView Lista => _lista;
+
+    /// <summary>Elige en la lista el objetivo con esa clave (lo usa «¿Dónde se edita…?» para llevar a la fila que mide lo buscado). Devuelve false si no está.</summary>
+    public bool Seleccionar(string clave)
+    {
+        var item = _lista.Items.Cast<ListViewItem>().FirstOrDefault(i => i.Tag is ObjetivoCien o && o.Clave == clave);
+        if (item is null) return false;
+        _lista.SelectedItems.Clear();
+        item.Selected = true;
+        item.Focused = true;
+        item.EnsureVisible();
+        return true;
+    }
     public SaveFile Copia => _sav;
 
     private void Rellenar()

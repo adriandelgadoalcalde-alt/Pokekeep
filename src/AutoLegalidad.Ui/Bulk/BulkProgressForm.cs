@@ -7,7 +7,7 @@ namespace AutoLegalidad.Ui.Bulk;
 /// Ventana de progreso de una operación masiva (diseño §1.8 y §3.1): modal respecto a PKHeX mientras dura (la partida no se edita), con barra, porcentaje, «Generando 213 de 866 ·
 /// Pikachu · 4 en paralelo · quedan ~3 min», los últimos resultados y Cancelar. Se alimenta de <see cref="BulkCoordinator.ProgressChanged"/>.
 /// </summary>
-public sealed class BulkProgressForm : Form
+public sealed class BulkProgressForm : AutoLegalidad.Ui.Controls.FormularioPokekeep
 {
     private readonly Label _title = new() { Name = "L_PokekeepProgresoTitulo", Dock = DockStyle.Top, Height = 26, Font = new Font(SystemFonts.MessageBoxFont ?? SystemFonts.DefaultFont, FontStyle.Bold) };
     private readonly Label _text = new() { Name = "L_PokekeepProgresoTexto", Dock = DockStyle.Top, Height = 38, AutoEllipsis = true };
@@ -36,7 +36,7 @@ public sealed class BulkProgressForm : Form
         ControlBox = false;                 // solo se sale con Cancelar o al terminar (no se deja a medias sin decidir)
         ClientSize = new Size(620, 380);
 
-        var buttons = new FlowLayoutPanel { Dock = DockStyle.Bottom, FlowDirection = FlowDirection.RightToLeft, Height = 44, Padding = new Padding(0, 6, 0, 0) };
+        var buttons = new FlowLayoutPanel { Dock = DockStyle.Bottom, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowOnly, FlowDirection = FlowDirection.RightToLeft, Height = 44, Padding = new Padding(0, 6, 0, 0) };
         buttons.Controls.Add(_cancel);
         var body = new Panel { Dock = DockStyle.Fill, Padding = new Padding(14, 10, 14, 6) };
         body.Controls.Add(_recent);
@@ -116,7 +116,7 @@ public sealed class BulkProgressForm : Form
 }
 
 /// <summary>La ÚNICA pregunta que hace una operación masiva (diseño §1.8): al cancelar con Pokémon ya generados, ¿se colocan o se descartan? No es un diálogo de alternativas (regla 4): es la confirmación de qué hacer con lo ya hecho.</summary>
-public sealed class BulkPlacementDialog : Form
+public sealed class BulkPlacementDialog : AutoLegalidad.Ui.Controls.FormularioPokekeep
 {
     public BulkPlacementDialog(int generated, bool edit)
     {
@@ -138,7 +138,7 @@ public sealed class BulkPlacementDialog : Form
         };
         var place = new AccessibleButton { Name = "B_PokekeepColocar", Text = edit ? "Aplicar" : "Colocar", AutoSize = true, MinimumSize = new Size(110, 30), DialogResult = DialogResult.Yes };
         var discard = new AccessibleButton { Name = "B_PokekeepDescartar", Text = "Descartar", AutoSize = true, MinimumSize = new Size(110, 30), DialogResult = DialogResult.No };
-        var buttons = new FlowLayoutPanel { Dock = DockStyle.Bottom, FlowDirection = FlowDirection.RightToLeft, Height = 48, Padding = new Padding(0, 6, 12, 0) };
+        var buttons = new FlowLayoutPanel { Dock = DockStyle.Bottom, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowOnly, FlowDirection = FlowDirection.RightToLeft, Height = 48, Padding = new Padding(0, 6, 12, 0) };
         buttons.Controls.Add(discard);
         buttons.Controls.Add(place);
         Controls.Add(label);

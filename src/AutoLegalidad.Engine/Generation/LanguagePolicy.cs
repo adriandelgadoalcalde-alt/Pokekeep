@@ -160,7 +160,7 @@ public static class LanguagePolicy
                 if (cand is not DataMysteryGift c || c.GetType() != g.GetType() || c.Species != g.Species || c.Form != g.Form || c.CardID != g.CardID) continue;
                 if (FixedLanguageOf(c) != Preferred) continue;
                 var key = EncounterKeys.For(c);
-                if (key is null || !catalog.GenerableKeys.Contains(key)) continue;
+                if (key is null || !catalog.IsGenerableKey(key)) continue;
                 if (best is null || (c.Version == g.Version && best.Version != g.Version)) best = c; // misma version del juego primero
             }
         }

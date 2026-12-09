@@ -6,6 +6,8 @@
     <Project Path="src/AutoLegalidad.Contracts/AutoLegalidad.Contracts.csproj" />
     <Project Path="src/AutoLegalidad.Registro/AutoLegalidad.Registro.csproj" />
     <Project Path="src/AutoLegalidad.Desafios/AutoLegalidad.Desafios.csproj" />
+    <Project Path="src/AutoLegalidad.Compartido/AutoLegalidad.Compartido.csproj" />
+    <Project Path="src/AutoLegalidad.Reglas/AutoLegalidad.Reglas.csproj" />
     <Project Path="src/AutoLegalidad.Engine/AutoLegalidad.Engine.csproj" />
     <Project Path="src/AutoLegalidad.AlmSource/AutoLegalidad.AlmSource.csproj" />
     <Project Path="src/AutoLegalidad.ALMAdapter/AutoLegalidad.ALMAdapter.csproj" />

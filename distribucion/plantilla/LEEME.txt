@@ -3,7 +3,7 @@ PKHeX-Pokekeep {{VERSION}}  -  guía corta
 
 Qué es
 ------
-PKHeX portable (26.10.18) con «Legalizar automáticamente» y «Optimizar stats», una pestaña
+PKHeX portable (26.12.02) con «Legalizar automáticamente» y «Optimizar stats», una pestaña
 «Librería» para añadir Pokémon legales a tus cajas, «Completar el juego» (Pokédex completa) y
 «Edición masiva». Todo en castellano de España. Forma parte de la familia Keep, de IncrediBad.
 No es oficial ni está afiliado a Nintendo, Game Freak ni The Pokémon Company.
@@ -53,4 +53,4 @@ Aviso
 Los datos de eventos proceden de EventsGallery (Project Pokémon), un repositorio sin licencia
 declarada. Ver Licencias\AVISO-EventsGallery.txt.
 
-Versión: {{VERSION}}   -   PKHeX 26.10.18 (bfe89c74a3f5)   -   ALM 26.10.18 (b13c011bb0c4)
+Versión: {{VERSION}}   -   PKHeX 26.12.02 (2a98ea6c4eff)   -   ALM 26.12.02 (d60c2d9a51e5)

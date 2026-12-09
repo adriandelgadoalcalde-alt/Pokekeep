@@ -1,7 +1,7 @@
-From f3d8ada7f345d6faf1b1669ffee82a0e54f6aa7d Mon Sep 17 00:00:00 2001
+From 46b6774d203e1256de30ea43f785824bf844fefb Mon Sep 17 00:00:00 2001
 From: Pokekeep <pokekeep@invalid>
 Date: Wed, 7 Oct 2026 23:13:31 +0200
-Subject: [PATCH 10/11] Pokekeep: entrada Acerca de Pokekeep en el menu
+Subject: [PATCH 10/20] Pokekeep: entrada Acerca de Pokekeep en el menu
  Opciones
 
 Abre la ventana propia AutoLegalidad.Ui.AcercaDe.VentanaAcercaDe junto al Acerca de de PKHeX, que no se toca.

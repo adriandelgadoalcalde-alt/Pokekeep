@@ -1,0 +1,48 @@
+From 348750a2f120bb298b935cfa95f57dadc5a41213 Mon Sep 17 00:00:00 2001
+From: Pokekeep <pokekeep@invalid>
+Date: Tue, 8 Dec 2026 03:03:27 +0100
+Subject: [PATCH] =?UTF-8?q?Pokekeep:=20=C2=ABPok=C3=A9mon=20por=20lugar?=
+ =?UTF-8?q?=E2=80=A6=C2=BB=20en=20el=20men=C3=BA=20Herramientas=20(1.4.0)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+I-04: abre la ventana que lee las tablas de encuentros del juego de la partida y las agrupa por lugar, la misma lógica de la app de Android.
+---
+ PKHeX.WinForms/Pokekeep/Main.Pokekeep.cs       | 6 +++++-
+ PKHeX.WinForms/Pokekeep/PokekeepIntegration.cs | 2 ++
+ 2 files changed, 7 insertions(+), 1 deletion(-)
+
+diff --git a/PKHeX.WinForms/Pokekeep/Main.Pokekeep.cs b/PKHeX.WinForms/Pokekeep/Main.Pokekeep.cs
+index 5c2f2dc1e..9607466c4 100644
+--- a/PKHeX.WinForms/Pokekeep/Main.Pokekeep.cs
++++ b/PKHeX.WinForms/Pokekeep/Main.Pokekeep.cs
+@@ -67,7 +67,11 @@ private void InitializePokekeep()
+         _pkMenuOtherCartridge = new ToolStripMenuItem(AutoLegalidad.Ui.Bulk.OtherCartridgeFixTexts.Menu) { Name = "Menu_PokekeepOtraEdicion", Image = Resources.settings };
+         _pkMenuOtherCartridge.Click += (_, _) => Pokekeep.RunOtherCartridgeFix();
+         Menu_Tools.DropDownItems.AddRange([_pkMenuLegalize, _pkMenuOptimize, _pkMenuLibrary, _pkMenuComplete, _pkMenuBulk, _pkMenuOtherCartridge]);
+-        Menu_Tools.DropDownOpening += (_, _) => UpdatePokekeepBulkAvailability();
++        // 1.4.0: «Pokémon por lugar…» (I-04), lo que en Android es Herramientas > Pokémon por lugar. Solo lee las tablas de encuentros del juego de la partida.
++        var pkMenuByLocation = new ToolStripMenuItem(PorLugarTextos.Menu) { Name = "Menu_PokekeepPorLugar", Image = Resources.database, ToolTipText = PorLugarTextos.MenuAyuda };
++        pkMenuByLocation.Click += (_, _) => Pokekeep.RunByLocation();
++        Menu_Tools.DropDownItems.Add(pkMenuByLocation);
++        Menu_Tools.DropDownOpening += (_, _) => { UpdatePokekeepBulkAvailability(); pkMenuByLocation.Enabled = C_SAV.SAV.State.Exportable; };
+ 
+         // ---- Archivo: «Exportar para otro emulador…» (I-19, 1.4.0), justo después de «Exportar archivo de guardado» ----
+         var pkMenuExportEmu = new ToolStripMenuItem(ExportarEmuladorTextos.Menu) { Name = "Menu_PokekeepExportarEmulador", Image = Resources.export, ToolTipText = ExportarEmuladorTextos.MenuAyuda };
+diff --git a/PKHeX.WinForms/Pokekeep/PokekeepIntegration.cs b/PKHeX.WinForms/Pokekeep/PokekeepIntegration.cs
+index 93ed23ecc..9bd360d9b 100644
+--- a/PKHeX.WinForms/Pokekeep/PokekeepIntegration.cs
++++ b/PKHeX.WinForms/Pokekeep/PokekeepIntegration.cs
+@@ -91,6 +91,8 @@ private static System.Collections.Generic.IEnumerable<LibraryView> FindLibraryVi
+     public static void RunOnSlot(PokekeepAction action, ISlotInfo slot) => Fire(App?.Coordinator.RunOnSlotAsync(action, slot));
+ 
+     // ---- 1.4.0: I-19 «Exportar para otro emulador…» (Archivo) e I-18 (la pista de por qué no abre un archivo) ----
++    /// <summary>I-04: «Pokémon por lugar…» del menú Herramientas.</summary>
++    public static void RunByLocation() => AutoLegalidad.Ui.Cajas.FormPorLugar.Mostrar(MainWindow, _sav?.SAV);
+     public static void RunExportEmulator() => AutoLegalidad.Ui.Cajas.FormExportarEmulador.Mostrar(MainWindow, _sav?.SAV);
+     /// <summary>I-18: lo que se añade al aviso de PKHeX cuando un archivo no abre (una ROM, un estado guardado, un .zip, un tamaño casi bueno). Vacío si no hay nada concreto que decir.</summary>
+     public static string FileHint(string path, ReadOnlySpan<byte> data) => DiagnosticoArchivoTextos.Anexo(path, data);
+-- 
+2.55.0.windows.5
+

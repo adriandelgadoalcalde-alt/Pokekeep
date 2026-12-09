@@ -31,7 +31,7 @@ public static class GuardadoEnBanco
         => [.. casillas.Where(c => !sesion.Casillas.EstaVacia(c.Info)).Select(c => (c, sesion.Casillas.Leer(c).Clone()))];
 
     /// <summary>Tras guardar: con <paramref name="mover"/>, quita de la partida (un Deshacer) lo que quedó a salvo en el banco, y resume lo ocurrido.</summary>
-    public static InformeGuardadoBanco Concluir(Sesion sesion, IReadOnlyList<(CasillaRef Casilla, PKM Pokemon)> origen, IReadOnlyList<ResultadoGuardado> resultados, bool mover)
+    public static InformeGuardadoBanco Concluir(Sesion sesion, IReadOnlyList<(CasillaRef Casilla, PKM Pokemon)> origen, IReadOnlyList<ResultadoGuardadoBanco> resultados, bool mover)
     {
         var motivo = resultados.FirstOrDefault(r => r.Tipo == TipoGuardado.Fallo)?.Motivo;
         int quitados = 0, noQuitados = 0;

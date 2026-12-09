@@ -11,7 +11,7 @@ namespace Pokekeep.Mobile.Ui.Modelo;
 /// Sesion de trabajo: la copia privada del guardado ya leida por el Core, su nombre original y el estado de cambios. Los textos salen de las listas del Core en espanol (GameInfo).
 /// El original del usuario no se toca nunca (regla 13): aqui solo vive la copia de sesion.
 /// </summary>
-public sealed partial class Sesion : ObservableObject
+public sealed partial class Sesion : ObservableObject, IOrigenTarjetaEquipo
 {
     public Sesion(SaveFile sav, string nombreArchivo)
     {
@@ -158,6 +158,9 @@ public sealed partial class Sesion : ObservableObject
 
     /// <summary>Nombre OFICIAL del juego («Pokémon Espada»): lo que enseña la cabecera, porque el nombre del archivo de los guardados modernos («main», «savedata») no dice qué juego es.</summary>
     public string JuegoOficial => NombresJuego.Oficial(Guardado.Version);
+
+    /// <summary>El título de la tarjeta del equipo (<see cref="TarjetaEquipo"/>), en el idioma de la app.</summary>
+    string IOrigenTarjetaEquipo.TituloTarjeta(string? entrenador) => entrenador is null ? IdiomaInterfaz.T("Tarjeta.Titulo") : IdiomaInterfaz.F("Tarjeta.TituloDe", entrenador);
 
     /// <summary>Nombre del juego en español según el Core, sin sesión (lo que la Shell enseña antes de crearla, bloque 10-3).</summary>
     public static string JuegoDe(GameVersion version)

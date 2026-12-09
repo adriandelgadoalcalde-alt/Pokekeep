@@ -42,13 +42,13 @@
         "dependencies": {
           "AutoLegalidad.AlmSource": "[1.0.0, )",
           "AutoLegalidad.Engine": "[1.0.0, )",
-          "PKHeX.Core": "[26.10.18, )"
+          "PKHeX.Core": "[26.12.2, )"
         }
       },
       "autolegalidad.almsource": {
         "type": "Project",
         "dependencies": {
-          "PKHeX.Core": "[26.10.18, )"
+          "PKHeX.Core": "[26.12.2, )"
         }
       },
       "autolegalidad.catalog": {
@@ -56,7 +56,7 @@
         "dependencies": {
           "AutoLegalidad.Contracts": "[1.0.0, )",
           "Microsoft.Data.Sqlite": "[10.0.12, 10.0.12]",
-          "PKHeX.Core": "[26.10.18, )"
+          "PKHeX.Core": "[26.12.2, )"
         }
       },
       "autolegalidad.contracts": {
@@ -67,11 +67,18 @@
         "dependencies": {
           "AutoLegalidad.Catalog": "[1.0.0, )",
           "AutoLegalidad.Contracts": "[1.0.0, )",
-          "PKHeX.Core": "[26.10.18, )"
+          "AutoLegalidad.Reglas": "[1.0.0, )",
+          "PKHeX.Core": "[26.12.2, )"
         }
       },
       "autolegalidad.registro": {
         "type": "Project"
+      },
+      "autolegalidad.reglas": {
+        "type": "Project",
+        "dependencies": {
+          "PKHeX.Core": "[26.12.2, )"
+        }
       },
       "autolegalidad.workerhost": {
         "type": "Project",

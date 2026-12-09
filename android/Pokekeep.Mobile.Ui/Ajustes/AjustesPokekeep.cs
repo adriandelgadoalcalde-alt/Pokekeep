@@ -66,7 +66,7 @@ public sealed class AjustesPokekeep
     {
         get;
         set => field = Math.Clamp(value, 1, 8);
-    } = Math.Max(1, Math.Clamp(Environment.ProcessorCount / 2, 1, 4));
+    } = NucleosDelDispositivo.ProcesosPorDefecto();
 
     [Category("Pokekeep"), NombreLocalizado("Ajustes.Propiedad.LivingDexForms.Nombre")]
     [DescripcionLocalizada("Ajustes.Propiedad.LivingDexForms.Descripcion")]

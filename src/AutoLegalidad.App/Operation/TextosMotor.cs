@@ -15,9 +15,13 @@ namespace AutoLegalidad.Ui.Operation;
 /// </summary>
 public static class TextosMotor
 {
-    private sealed record Plantilla(Regex Es, string En, bool Entera, int Longitud, string Literal)
+    private sealed record Plantilla(Regex Es, string En, bool Entera, int Longitud, string Literal, string Fijo)
     {
-        public string Aplicar(string texto) => Entera ? (texto == Literal ? En : texto) : Es.Replace(texto, m => Rellenar(En, m));
+        // Auditoría T-06: «Fijo» es el trozo de texto fijo más largo de la plantilla. Toda coincidencia de la expresión lo contiene, así que si el
+        // texto no lo tiene no hace falta pasar la expresión (antes, cada texto recorría las ~400 expresiones: 1.000 textos, unos 5 s).
+        public string Aplicar(string texto) => Entera ? (texto == Literal ? En : texto)
+            : Fijo.Length > 0 && !texto.Contains(Fijo, StringComparison.Ordinal) ? texto
+            : Es.Replace(texto, m => Rellenar(En, m));
     }
 
     private static readonly Regex Marcador = new(@"\{(\d+)(?::[^}]*)?\}", RegexOptions.CultureInvariant);
@@ -60,17 +64,19 @@ public static class TextosMotor
     // ------------------------------------------------------------------------------------------------------------- carga
     private static Plantilla Construir(string es, string en)
     {
-        if (!Marcador.IsMatch(es)) return new Plantilla(new Regex(Regex.Escape(es), RegexOptions.CultureInvariant), en, es.Length < 12, es.Length, es);
-        var patron = new StringBuilder(); var vistos = new HashSet<string>(); var pos = 0; var ultimo = 0;
+        if (!Marcador.IsMatch(es)) return new Plantilla(new Regex(Regex.Escape(es), RegexOptions.CultureInvariant), en, es.Length < 12, es.Length, es, es);
+        var patron = new StringBuilder(); var vistos = new HashSet<string>(); var pos = 0; var ultimo = 0; var fijo = string.Empty;
         foreach (Match m in Marcador.Matches(es))
         {
+            if (m.Index - pos > fijo.Length) fijo = es[pos..m.Index];
             patron.Append(Regex.Escape(es[pos..m.Index]));
             var n = m.Groups[1].Value; var final = m.Index + m.Length == es.Length;
             patron.Append(vistos.Add(n) ? (final ? $"(?<g{n}>[^\\r\\n]+?)(?=$|[\\r\\n])" : $"(?<g{n}>.+?)") : $"\\k<g{n}>");
             pos = m.Index + m.Length; ultimo = pos;
         }
+        if (es.Length - ultimo > fijo.Length) fijo = es[ultimo..];
         patron.Append(Regex.Escape(es[ultimo..]));
-        return new Plantilla(new Regex(patron.ToString(), RegexOptions.CultureInvariant | RegexOptions.Singleline), en, false, es.Length, es);
+        return new Plantilla(new Regex(patron.ToString(), RegexOptions.CultureInvariant | RegexOptions.Singleline), en, false, es.Length, es, fijo);
     }
 
     private static string Unesc(string s)

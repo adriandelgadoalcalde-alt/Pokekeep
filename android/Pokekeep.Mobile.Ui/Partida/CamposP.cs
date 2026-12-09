@@ -188,7 +188,22 @@ public sealed class CampoP
     /// vuelve a pedir en cada cambio. Nunca escribe nada.
     /// </summary>
     public Func<ContextoP, ImagenJugador?>? Vista { get; init; }
+    /// <summary>
+    /// El campo se pinta como el VISOR de una zona del Safari de HeartGold/SoulSilver (<c>SafariArea4View</c>): su valor es el borrador de los 30 objetos de la zona (120 bytes, en el orden del Core) y los
+    /// campos que nombra <see cref="VisorZonaP"/> son los que se leen y se tocan al pulsar el visor.
+    /// </summary>
+    public VisorZonaP? Visor { get; init; }
 }
+
+/// <summary>Los campos de una zona del Safari que el visor lee y escribe en el borrador, con su id completo dentro del editor.</summary>
+/// <param name="Mapa">Mapa de la zona (<c>SafariZoneType4</c>, opción).</param>
+/// <param name="Seleccion">Objeto elegido, de 1 a 30.</param>
+/// <param name="Tipo">Tipo del objeto elegido (opción).</param>
+/// <param name="X">X del objeto elegido.</param>
+/// <param name="Z">Z del objeto elegido.</param>
+/// <param name="Y">Y (altura) del objeto elegido.</param>
+/// <param name="Mover">Interruptor «Mover el objeto elegido al tocar una casilla vacía».</param>
+public sealed record VisorZonaP(string Mapa, string Seleccion, string Tipo, string X, string Z, string Y, string Mover);
 
 /// <summary>Forma de una rejilla táctil de tonos: casillas de ancho × alto y un color (0xRRGGBB) por tono. <c>RejillaTonos.Grises</c> hace una paleta de grises.</summary>
 public sealed record RejillaP(int Ancho, int Alto, IReadOnlyList<uint> Paleta);

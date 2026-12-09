@@ -89,15 +89,39 @@ public sealed partial class BancoViewModel
         if (Sesion is not { } sesion) { Avisar(TextosBanco.SacarSinPartida, false); return; }
         var e = Elegidas;
         if (e.Count == 0) { Avisar(TextosBanco.ElegirAntes, false); return; }
-        var leidos = new List<(EntradaBanco, PKM)>(); var fallos = new List<string>();
-        foreach (var x in e)
+        // A-05: leer los archivos del banco en una carpeta del usuario va fuera del hilo de la interfaz (Escribir decide); planificar, en él.
+        Escribir(() =>
         {
-            var l = Banco.Leer(x.Id);
-            if (l.Pokemon is { } pk) leidos.Add((x, pk)); else fallos.Add(l.Error ?? TextosBanco.ArchivoIlegible(x.Archivo));
-        }
-        if (leidos.Count == 0) { Avisar(string.Join(" ", fallos), false); return; }
-        PrepararPlan(SacadorBanco.Planificar(sesion, leidos, Contexto.CajaActual?.Invoke() ?? 0, Textos));
-        if (fallos.Count > 0) Estado = string.Join(" ", fallos);
+            var leidos = new List<(EntradaBanco, PKM)>(); var fallos = new List<string>();
+            foreach (var x in e)
+            {
+                var l = Banco.Leer(x.Id);
+                if (l.Pokemon is { } pk) leidos.Add((x, pk)); else fallos.Add(l.Error ?? TextosBanco.ArchivoIlegible(x.Archivo));
+            }
+            return (leidos, fallos);
+        }, r =>
+        {
+            var (leidos, fallos) = r;
+            if (leidos.Count == 0) { Avisar(string.Join(" ", fallos), false); return; }
+            PrepararPlan(SacadorBanco.Planificar(sesion, leidos, Contexto.CajaActual?.Invoke() ?? 0, Textos));
+            if (fallos.Count > 0) Estado = string.Join(" ", fallos);
+        });
+    }
+
+    /// <summary>
+    /// I-07: «Traerlos del banco» desde «Completar el juego». Espera a que el banco cargue, elige estas entradas (las que sigan en el banco y fuera de la papelera) en la lista de Pokémon y abre el plan de
+    /// «Sacar a la partida». No coloca nada: el usuario ve el plan y decide.
+    /// </summary>
+    public async Task SacarEstasAsync(IReadOnlyCollection<string> ids)
+    {
+        await CargaInicial.ConfigureAwait(true);
+        if (!Cargado) return;
+        Modo = ModoBanco.Pokemon;
+        _marcadas.Clear();
+        _marcadas.UnionWith(ids.Where(id => Banco.Buscar(id) is { EnPapelera: false }));
+        Refrescar();
+        if (Elegidas.Count == 0) { Avisar(TextosBanco.ElegirAntes, false); return; }
+        Sacar();
     }
 
     private void PrepararPlan(PlanSacar plan)

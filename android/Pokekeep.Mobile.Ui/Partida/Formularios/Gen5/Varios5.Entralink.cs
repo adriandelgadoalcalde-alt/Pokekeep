@@ -133,6 +133,9 @@ internal static partial class Varios5
         ]);
         yield return new SeccionP(string.Empty,
         [
+            // PKHeX 26.12.02 lee Ctrl (promoción) y Mayús (demo en B2/N2) al pulsar el botón; aquí son dos opciones que solo afectan a «Rellenar al azar».
+            new CampoP { Id = "promo", Etiqueta = IdiomaInterfaz.T("Varios5.BosquePromo"), Tipo = TipoP.Marca, Leer = _ => false, Escribir = null, SinEscritura = true, Ayuda = IdiomaInterfaz.T("Varios5.BosquePromoAyuda"), Prioridad = -2 },
+            new CampoP { Id = "demo", Etiqueta = IdiomaInterfaz.T("Varios5.BosqueDemo"), Tipo = TipoP.Marca, Leer = _ => false, Escribir = null, SinEscritura = true, Ayuda = IdiomaInterfaz.T("Varios5.BosqueDemoAyuda"), Prioridad = -2, Visible = c => S(c) is not SAV5BW },
             new CampoP
             {
                 Id = "aleatorizar", Etiqueta = L("B_RandForest"), Tipo = TipoP.Accion, TextoBoton = L("B_RandForest"), Prioridad = -2, Leer = _ => false,
@@ -147,7 +150,7 @@ internal static partial class Varios5
 
     private static void AleatorizarBosque(ContextoP c)
     {
-        var origen = (S(c) is SAV5BW ? Encounters5BW.DreamWorld_BW : Encounters5B2W2.DreamWorld_B2W2).Concat(Encounters5DR.DreamWorld_Common).ToList();
+        var origen = Encounters5Dream.GetAll(S(c) is SAV5BW, includePromo: c.Marca("promo"), allowDemoBypass: c.Marca("demo"));
         var rnd = Util.Rand;
         ConBosque(c, b =>
         {

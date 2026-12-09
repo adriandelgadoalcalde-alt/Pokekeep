@@ -1,0 +1,27 @@
+From cd4130118e68d93265561f4016133cd2c73c5328 Mon Sep 17 00:00:00 2001
+From: Pokekeep <pokekeep@invalid>
+Date: Tue, 8 Dec 2026 00:49:26 +0100
+Subject: [PATCH 20/20] Pokekeep: la ruta por defecto de la interfaz es la del
+ repositorio que contiene la copia (1.4.0)
+
+---
+ PKHeX.WinForms/PKHeX.WinForms.csproj | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/PKHeX.WinForms/PKHeX.WinForms.csproj b/PKHeX.WinForms/PKHeX.WinForms.csproj
+index d5a780d1f..71d4ee451 100644
+--- a/PKHeX.WinForms/PKHeX.WinForms.csproj
++++ b/PKHeX.WinForms/PKHeX.WinForms.csproj
+@@ -22,7 +22,8 @@
+ 
+   <PropertyGroup>
+     <!-- Pokekeep (Hito 6): proyecto de interfaz como propiedad (cada rama/worktree compila SU AutoLegalidad.Ui; herramientas\construir-winforms.ps1 la fija). -->
+-    <PokekeepUiProject Condition="'$(PokekeepUiProject)' == ''">..\..\..\Pokekeep\src\AutoLegalidad.Ui\AutoLegalidad.Ui.csproj</PokekeepUiProject>
++    <!-- Por defecto, el de este repositorio: la copia vive en <repo>\fuentes\<copia>\. Con la ruta antigua (..\..\..\Pokekeep\src) la restauracion de NuGet no encontraba el proyecto y dejaba fuera sus dependencias. -->
++    <PokekeepUiProject Condition="'$(PokekeepUiProject)' == ''">$(MSBuildThisFileDirectory)..\..\..\src\AutoLegalidad.Ui\AutoLegalidad.Ui.csproj</PokekeepUiProject>
+   </PropertyGroup>
+ 
+   <PropertyGroup>
+-- 
+2.55.0.windows.5
+

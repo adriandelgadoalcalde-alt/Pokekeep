@@ -63,12 +63,13 @@
       </StackPanel></d:ColumnaCentrada>
 
       <!-- Contenido -->
+      <!-- O-04 (auditoría de dic-2026): Mochila, Partida, Librería y Registros se crean la primera vez que se enseñan (PaginaPerezosa), no al montar la Shell. -->
       <d:ColumnaCentrada Grid.Row="1"><Grid RowDefinitions="Auto,*"><Panel Name="ContenidoPagina" Grid.Row="1">
         <Panel Classes="pagina" IsVisible="{Binding MostrarPokemon}"><v:CajasView DataContext="{Binding Cajas}" /></Panel>
         <Panel Classes="pagina" IsVisible="{Binding MostrarSinPartida}"><v:SinPartidaView /></Panel>
-        <Panel Classes="pagina" IsVisible="{Binding MostrarMochila}"><v:MochilaView DataContext="{Binding MochilaVm}" /></Panel>
-        <Panel Classes="pagina" IsVisible="{Binding MostrarPartida}"><v:PartidaView DataContext="{Binding PartidaVm}" /></Panel>
-        <Panel Classes="pagina" IsVisible="{Binding MostrarLibreria}"><v:LibreriaView DataContext="{Binding Libreria}" /></Panel>
+        <Panel Classes="pagina" IsVisible="{Binding MostrarMochila}"><d:PaginaPerezosa Activa="{Binding MostrarMochila}"><d:PaginaPerezosa.Plantilla><Template><v:MochilaView x:DataType="vm:ShellViewModel" DataContext="{Binding MochilaVm}" /></Template></d:PaginaPerezosa.Plantilla></d:PaginaPerezosa></Panel>
+        <Panel Classes="pagina" IsVisible="{Binding MostrarPartida}"><d:PaginaPerezosa Activa="{Binding MostrarPartida}"><d:PaginaPerezosa.Plantilla><Template><v:PartidaView x:DataType="vm:ShellViewModel" DataContext="{Binding PartidaVm}" /></Template></d:PaginaPerezosa.Plantilla></d:PaginaPerezosa></Panel>
+        <Panel Classes="pagina" IsVisible="{Binding MostrarLibreria}"><d:PaginaPerezosa Activa="{Binding MostrarLibreria}"><d:PaginaPerezosa.Plantilla><Template><v:LibreriaView x:DataType="vm:ShellViewModel" DataContext="{Binding Libreria}" /></Template></d:PaginaPerezosa.Plantilla></d:PaginaPerezosa></Panel>
         <Panel Classes="pagina" IsVisible="{Binding MostrarMas}"><v:MenuView Titulo="{DynamicResource Loc.Nav.Mas}" Subtitulo="{DynamicResource Loc.Nav.Mas.Ayuda}" Entradas="{Binding MenuMas}">
           <!-- Créditos a la vista (propietario, 19-oct): autoría de Pokekeep y PKHeX con su desarrollador y un enlace a su página. El detalle sigue en «Acerca de». -->
           <v:MenuView.Pie>
@@ -82,8 +83,10 @@
             </StackPanel>
           </v:MenuView.Pie>
         </v:MenuView></Panel>
-        <Panel Classes="pagina" IsVisible="{Binding Editando}"><v:EditorView Name="VistaEditor" /></Panel>   <!-- su DataContext lo pone ShellView.EnlazarEditor (1.3.3: desmontar al cerrar va después del fotograma) -->
-        <Panel Classes="pagina" IsVisible="{Binding ViendoRegistros}"><v:RegistrosView DataContext="{Binding RegistrosVm}" /></Panel>
+        <Panel Classes="pagina" IsVisible="{Binding Editando}"><v:EditorView Name="VistaEditor" /></Panel>
+        <!-- O-06: aquí se monta UNA vez, invisible y sin toques, un editor de usar y tirar para que la primera apertura no pague las plantillas (ShellView.Precalentar) -->
+        <Panel Name="HostPrecalentado" IsHitTestVisible="False" Opacity="0" ClipToBounds="True" AutomationProperties.AccessibilityView="Raw" />   <!-- su DataContext lo pone ShellView.EnlazarEditor (1.3.3: desmontar al cerrar va después del fotograma) -->
+        <Panel Classes="pagina" IsVisible="{Binding ViendoRegistros}"><d:PaginaPerezosa Activa="{Binding ViendoRegistros}"><d:PaginaPerezosa.Plantilla><Template><v:RegistrosView x:DataType="vm:ShellViewModel" DataContext="{Binding RegistrosVm}" /></Template></d:PaginaPerezosa.Plantilla></d:PaginaPerezosa></Panel>
         <Panel Classes="pagina" IsVisible="{Binding ViendoPantalla}">
           <ContentControl Content="{Binding Pantalla}">
             <ContentControl.DataTemplates>
@@ -91,6 +94,7 @@
               <DataTemplate x:DataType="vm:AjustesViewModel"><v:AjustesView /></DataTemplate>
               <DataTemplate x:DataType="vm:AcercaDeViewModel"><v:AcercaDeView /></DataTemplate>
               <DataTemplate x:DataType="vm:GuiaGuardadosViewModel"><v:GuiaGuardadosView /></DataTemplate>
+              <DataTemplate x:DataType="vm:EmuladoresViewModel"><v:EmuladoresView /></DataTemplate>
               <DataTemplate x:DataType="vm:AjustesPkhexGrupoViewModel"><v:AjustesPkhexGrupoView /></DataTemplate>
               <h:VistasHerramientas />
               <DataTemplate x:DataType="vm:EdicionMasivaViewModel"><v:EdicionMasivaView /></DataTemplate>

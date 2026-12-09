@@ -1,0 +1,29 @@
+From 11f08fba224430bbdd3db9657d3853fe9893403f Mon Sep 17 00:00:00 2001
+From: Pokekeep <pokekeep@invalid>
+Date: Tue, 8 Dec 2026 02:41:55 +0100
+Subject: [PATCH] =?UTF-8?q?Pokekeep:=20las=20acciones=20=C2=ABModificar?=
+ =?UTF-8?q?=C2=BB=20del=20men=C3=BA=20de=20caja=20escriben=20con=20suma=20?=
+ =?UTF-8?q?(1.4.0)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+---
+ PKHeX.WinForms/Controls/SAV Editor/BoxMenuStrip.cs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/PKHeX.WinForms/Controls/SAV Editor/BoxMenuStrip.cs b/PKHeX.WinForms/Controls/SAV Editor/BoxMenuStrip.cs
+index 16d83e599..50173e086 100644
+--- a/PKHeX.WinForms/Controls/SAV Editor/BoxMenuStrip.cs	
++++ b/PKHeX.WinForms/Controls/SAV Editor/BoxMenuStrip.cs	
+@@ -64,6 +64,7 @@ private void UpdatePokekeepItems()
+ 
+     private void AddItem(ISaveFileProvider sav, ToolStripDropDownItem parent, IBoxManip item)
+     {
++        item = BoxManipSinSuma.Adaptar(item);   // Pokekeep (1.4.0, ADR 0109 §6): ModifyBoxes del Core deja huevos malos; las «Modificar» escriben con suma
+         var name = item.Type.ToString();
+         ManipTypeImage.TryGetValue(item.Type, out var img);
+         var tsi = new ToolStripMenuItem { Name = $"mnu_{name}", Text = name, Image = img };
+-- 
+2.55.0.windows.5
+

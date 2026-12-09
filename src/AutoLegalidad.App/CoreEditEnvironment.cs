@@ -32,7 +32,7 @@ public sealed class CoreEditEnvironment : IEditEnvironment, ISlotEditor
     /// <summary>Historial del Core (¿se puede deshacer / rehacer?).</summary>
     public SlotChangelog Changelog => _slots.Changelog;
 
-    public SlotTouchResult Set(ISlotInfo slot, PKM pk) => _slots.Set(slot, pk, SlotWrites.Exact);   // sin importar al guardado (SlotWrites)
+    public SlotTouchResult Set(ISlotInfo slot, PKM pk) => _slots.Set(slot, pk, SlotWrites.SinImportar, SlotWrites.Exact);   // sin importar al guardado (SlotWrites)
     public bool Batch(IEnumerable<ISlotInfo> slots, Action<IReadOnlyList<ISlotInfo>> action) => _slots.Batch(slots, action);
     public void Undo() => _slots.Undo();
     public void Redo() => _slots.Redo();

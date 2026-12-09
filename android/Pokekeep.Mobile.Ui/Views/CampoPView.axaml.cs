@@ -62,7 +62,8 @@ public partial class CampoPView : UserControl
     }
 
     private static Type? TipoDe(CampoPVm c) =>
-        c.EsNumero ? typeof(CampoNumeroView)
+        c.EsVisor ? typeof(CampoVisorView)
+        : c.EsNumero ? typeof(CampoNumeroView)
         : c.EsRejilla ? null
         : c.EsTexto ? typeof(CampoTextoView)
         : c.EsOpcion ? typeof(CampoOpcionView)
@@ -82,7 +83,8 @@ public partial class CampoPView : UserControl
         if (_cuerpo is not null) Cuerpo.Children.Remove(_cuerpo);
         _cuerpo = null; _tipoCuerpo = tipo;
         if (tipo is null) return;
-        CampoBaseView pieza = tipo == typeof(CampoNumeroView) ? new CampoNumeroView()
+        CampoBaseView pieza = tipo == typeof(CampoVisorView) ? new CampoVisorView()
+            : tipo == typeof(CampoNumeroView) ? new CampoNumeroView()
             : tipo == typeof(CampoTextoView) ? new CampoTextoView()
             : tipo == typeof(CampoOpcionView) ? new CampoOpcionView()
             : tipo == typeof(CampoMarcaView) ? new CampoMarcaView()

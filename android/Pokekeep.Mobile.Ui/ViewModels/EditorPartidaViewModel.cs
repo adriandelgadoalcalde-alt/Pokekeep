@@ -23,8 +23,13 @@ public sealed partial class CampoPVm : ObservableObject
     public CampoPVm(EditorPartidaViewModel ed, CampoP def)
     {
         _ed = ed; Def = def;
+        if (def.Visor is not null) Visor = new VisorSafariVm(ed, this);
         Releer();
     }
+
+    /// <summary>El visor de una zona del Safari (<see cref="CampoP.Visor"/>), o null si el campo no es uno.</summary>
+    public VisorSafariVm? Visor { get; }
+    public bool EsVisor => Def.Visor is not null;
 
     public CampoP Def { get; private set; }
     internal void ActualizarDefinicion(CampoP def)
@@ -137,7 +142,7 @@ public sealed partial class CampoPVm : ObservableObject
     {
         TipoP.Opcion => IdiomaInterfaz.F("Form.ElegirAccesible", Etiqueta, Valor),
         TipoP.Marca => $"{Etiqueta}: {TextoMarca}",
-        TipoP.Accion => $"{Etiqueta}: {IdiomaInterfaz.T(Def.Inmediata ? "Form.AccionInmediataAccesible" : Marcado ? "Form.AccionPendienteAccesible" : "Form.AccionAccesible")}",
+        TipoP.Accion => Def.Inmediata ? IdiomaInterfaz.F("Form.AccionInmediataAccesible", Etiqueta, TextoMarca) : $"{Etiqueta}: {IdiomaInterfaz.T(Marcado ? "Form.AccionPendienteAccesible" : "Form.AccionAccesible")}",
         TipoP.Archivo => $"{Etiqueta}: {ResumenArchivo}",
         TipoP.Info => $"{Etiqueta}: {Valor}",
         _ => Modificado ? IdiomaInterfaz.F("Form.Modificado", Etiqueta) : Etiqueta,
@@ -221,6 +226,7 @@ public sealed partial class CampoPVm : ObservableObject
             else if (!conservarTexto) Valor = m.Formatear(Def, v);
             if (!conservarTexto) Aviso = null;
             ActualizarVista();
+            Visor?.Refrescar();
         }
         finally { _releyendo = false; }
     }

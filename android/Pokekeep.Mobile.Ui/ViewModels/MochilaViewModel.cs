@@ -64,6 +64,10 @@ public sealed partial class FilaObjetoVm : ObservableObject
     public bool MostrarGlifo => Datos.Id > 0 && Imagen is null;
     public int Maximo => Datos.Id == 0 ? _bolsillo.MaxCount : M.MaximoDe(_bolsillo, Datos.Id);
     public string TextoMaximo => IdiomaInterfaz.F("Mochila.Maximo", Maximo);
+    /// <summary>Nombre del botón de cambiar objeto: lo que enseña (objeto y máximo), para que el lector no pierda el máximo (A-04).</summary>
+    public string CambiarAccesible => IdiomaInterfaz.F("Mochila.CambiarAccesible", Nombre, Maximo);
+    /// <summary>A-04: ayuda del campo de cantidad; TalkBack la dice después del valor escrito, así que nombra el objeto.</summary>
+    public string CantidadAccesible => IdiomaInterfaz.F("Mochila.CantidadAccesible", Nombre, Maximo);
     public bool PuedeCambiarObjeto => true;
     public bool ObjetoFijo => false;
     public bool PuedeQuitar => true;
@@ -156,7 +160,7 @@ public sealed partial class FilaObjetoVm : ObservableObject
     public void ActualizarNombres()
     {
         if (_textoRechazado is { } texto) Error = M.RechazoCantidad(_bolsillo, Datos.Id, texto);
-        OnPropertyChanged(nameof(Nombre)); OnPropertyChanged(nameof(Imagen)); OnPropertyChanged(nameof(MostrarGlifo)); OnPropertyChanged(nameof(Maximo)); OnPropertyChanged(nameof(TextoMaximo)); OnPropertyChanged(nameof(Accesible));
+        OnPropertyChanged(nameof(Nombre)); OnPropertyChanged(nameof(Imagen)); OnPropertyChanged(nameof(MostrarGlifo)); OnPropertyChanged(nameof(Maximo)); OnPropertyChanged(nameof(TextoMaximo)); OnPropertyChanged(nameof(CambiarAccesible)); OnPropertyChanged(nameof(CantidadAccesible)); OnPropertyChanged(nameof(Accesible));
     }
 
     [RelayCommand] private void Cambiar() => _vm.ElegirObjeto(this);

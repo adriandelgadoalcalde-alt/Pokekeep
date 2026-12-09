@@ -39,6 +39,21 @@
         <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8"><d:Icono Glifo="ArrowLeft" Width="20" Height="20" VerticalAlignment="Center" /><d:TextoEntero Grid.Column="1" Text="{lz:Formato ListaCarpetas.Carpetas2, {Binding TituloCarpetaAbierta}}" TextWrapping="Wrap" VerticalAlignment="Center" /></Grid>
       </Button>
 
+      <!-- Auditoría N-04: lo que ocupan las copias de la app, que Android borra al desinstalarla; exportarlas o limpiar las antiguas -->
+      <Border Classes="tarjeta" Padding="14,10" IsVisible="{Binding VerResumenCopias}">
+        <StackPanel Spacing="8">
+          <TextBlock Text="{Binding TextoResumenCopias}" FontWeight="Medium" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+          <TextBlock Classes="sec" Text="{DynamicResource Loc.ListaCarpetas.CopiasVivenEnLaApp}" TextWrapping="Wrap" />
+          <Button Classes="secundario" HorizontalAlignment="Stretch" Command="{Binding ExportarCopiasCommand}" IsEnabled="{Binding HayCopias}" AutomationProperties.Name="{DynamicResource Loc.ListaCarpetas.ExportarCopias}" AutomationProperties.HelpText="{DynamicResource Loc.ListaCarpetas.ExportarCopias.Ayuda}">
+            <Grid ColumnDefinitions="Auto,*" HorizontalAlignment="Center" ColumnSpacing="8"><d:Icono Glifo="Download" Width="20" Height="20" VerticalAlignment="Center" /><d:TextoEntero Grid.Column="1" Text="{DynamicResource Loc.ListaCarpetas.ExportarCopias}" TextWrapping="Wrap" TextAlignment="Center" VerticalAlignment="Center" /></Grid>
+          </Button>
+          <Button Classes="secundario" HorizontalAlignment="Stretch" Command="{Binding LimpiarCopiasCommand}" IsEnabled="{Binding PuedeLimpiarCopias}" AutomationProperties.Name="{DynamicResource Loc.ListaCarpetas.LimpiarCopias}" AutomationProperties.HelpText="{Binding TextoLimpiarCopias}">
+            <Grid ColumnDefinitions="Auto,*" HorizontalAlignment="Center" ColumnSpacing="8"><d:Icono Glifo="Trash2" Width="20" Height="20" VerticalAlignment="Center" /><d:TextoEntero Grid.Column="1" Text="{DynamicResource Loc.ListaCarpetas.LimpiarCopias}" TextWrapping="Wrap" TextAlignment="Center" VerticalAlignment="Center" /></Grid>
+          </Button>
+          <TextBlock Classes="sec" Text="{Binding TextoLimpiarCopias}" TextWrapping="Wrap" />
+        </StackPanel>
+      </Border>
+
       <!-- Guardados -->
       <StackPanel Spacing="10" IsVisible="{Binding VerTabla}">
         <Border Classes="tarjeta" Padding="14,10" IsVisible="{Binding HayVacio}">

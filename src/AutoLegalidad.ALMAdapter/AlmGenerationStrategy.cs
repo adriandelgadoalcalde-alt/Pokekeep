@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pokekeep contributors
+using AutoLegalidad.Reglas;
 using AutoLegalidad.Engine.Generation;
 using AutoLegalidad.Engine.Infra;
 using PKHeX.Core;
@@ -8,7 +9,7 @@ using PKHeX.Core.AutoMod;
 namespace AutoLegalidad.ALMAdapter;
 
 /// <summary>
-/// Adaptador AISLADO de Auto Legality Mod (ALM) 26.10.18 (commit fijado). Ningun tipo de ALM sale de este ensamblado: la salida son <see cref="PKM"/> del Core
+/// Adaptador AISLADO de Auto Legality Mod (ALM) 26.12.02 (commit fijado). Ningun tipo de ALM sale de este ensamblado: la salida son <see cref="PKM"/> del Core
 /// fijado y el motor los revalida SIEMPRE con el validador oficial independiente (nunca se acepta por el bool de ALM). Cada intento usa una copia nueva y un
 /// registro de entrenadores limpio; los ajustes ESTATICOS de ALM se fijan antes de cada llamada (ver docs/alm-fiabilidad.md): sin easter eggs, sin comandos
 /// batch, sin leer ni escribir ficheros (ni trainers\ ni error_log.txt) y sin red.
@@ -70,7 +71,7 @@ public sealed class AlmGenerationStrategy : IGenerationStrategy
         {
             case LegalizationResult.Regenerated:
                 // 1.3.1: lo que nace en otra edición conserva el entrenador de «tu otro cartucho» (el que ALM usó para crearlo: ver AlmSettings).
-                pk.SetAllTrainerData(OtherCartridge.Applies(pk.Version, pk.Version.Generation, dest) ? OtherCartridge.Trainer(trainer, pk.Version) : trainer);
+                pk.SetAllTrainerData(OtherCartridgeDestination.Applies(pk.Version, pk.Version.Generation, dest) ? OtherCartridge.Trainer(trainer, pk.Version) : trainer);
                 return pk;
             case LegalizationResult.Timeout:
                 ctx.Report.TimedOut = true;
@@ -121,7 +122,7 @@ internal static class AlmSettings
             var info = new SimpleTrainerInfo(v)
             {
                 OT = t.Ot,
-                ID32 = OtherCartridge.Applies(v, v.Generation, ctx.Dest) ? OtherCartridge.Id32((uint)((ushort)t.Tid16 | ((ushort)t.Sid16 << 16)), v) : (uint)((ushort)t.Tid16 | ((ushort)t.Sid16 << 16)),
+                ID32 = OtherCartridgeDestination.Applies(v, v.Generation, ctx.Dest) ? OtherCartridge.Id32((uint)((ushort)t.Tid16 | ((ushort)t.Sid16 << 16)), v) : (uint)((ushort)t.Tid16 | ((ushort)t.Sid16 << 16)),
                 Gender = (byte)t.Gender,
                 Language = t.Language,
             };

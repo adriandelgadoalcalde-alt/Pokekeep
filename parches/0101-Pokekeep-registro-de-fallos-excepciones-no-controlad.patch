@@ -1,7 +1,7 @@
-From 1a3ea653f108528ec5c10c309b2d24451cc69899 Mon Sep 17 00:00:00 2001
+From 9421c820c8e6374f6f9cc1a0e9bbcf55017657ad Mon Sep 17 00:00:00 2001
 From: Pokekeep <pokekeep@invalid>
 Date: Tue, 6 Oct 2026 19:51:22 +0200
-Subject: [PATCH 09/11] Pokekeep: registro de fallos (excepciones no
+Subject: [PATCH 09/20] Pokekeep: registro de fallos (excepciones no
  controladas, errores que PKHeX muestra al usuario, inicio y cierre de sesion)
  y entrada Abrir carpeta de registros
 
@@ -79,10 +79,10 @@ index be8b2c8f9..7f5e2054a 100644
          Pokekeep.AddLibraryTab(C_SAV.AddExtraTab);
  
 diff --git a/PKHeX.WinForms/Program.cs b/PKHeX.WinForms/Program.cs
-index c91f56e53..6e5896f50 100644
+index 2494ebf40..6bcdc7b18 100644
 --- a/PKHeX.WinForms/Program.cs
 +++ b/PKHeX.WinForms/Program.cs
-@@ -2,6 +2,7 @@
+@@ -3,6 +3,7 @@
  using System.IO;
  using System.Threading;
  using System.Windows.Forms;
@@ -90,7 +90,7 @@ index c91f56e53..6e5896f50 100644
  using PKHeX.Core;
  
  #if !DEBUG
-@@ -28,6 +29,10 @@ internal static class Program
+@@ -29,6 +30,10 @@ internal static class Program
      public static bool HaX { get; private set; }
      static Program()
      {
@@ -101,7 +101,7 @@ index c91f56e53..6e5896f50 100644
  #if !DEBUG
          Application.ThreadException += UIThreadException;
          Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
-@@ -48,6 +53,7 @@ private static void Main()
+@@ -59,6 +64,7 @@ private static void Main()
      {
          // Load settings first
          var settings = Settings;
@@ -109,7 +109,7 @@ index c91f56e53..6e5896f50 100644
          settings.LocalResources.SetLocalPath(WorkingDirectory);
          StartupUtil.ReloadSettings(settings);
  
-@@ -136,13 +142,13 @@ private static string GetErrorMessage(Exception e)
+@@ -147,13 +153,13 @@ private static string GetErrorMessage(Exception e)
          try
          {
              if (IsPluginError<IPlugin>(e, out var pluginName))
@@ -125,7 +125,7 @@ index c91f56e53..6e5896f50 100644
      }
  
      private static void CurrentDomain_UnhandledException(object sender, UnhandledExceptionEventArgs e)
-@@ -152,20 +158,20 @@ private static void CurrentDomain_UnhandledException(object sender, UnhandledExc
+@@ -163,20 +169,20 @@ private static void CurrentDomain_UnhandledException(object sender, UnhandledExc
          {
              if (IsOldPkhexCorePresent(ex))
              {

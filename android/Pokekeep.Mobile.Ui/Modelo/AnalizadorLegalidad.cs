@@ -21,6 +21,9 @@ public static class AnalizadorLegalidad
 
     public static void VaciarCache() => Cache.Clear();
     public static int EnCache => Cache.Count;
+    /// <summary>Tope de entradas (unos 60 bytes cada una). Sin él, una sesión larga de edición masiva hacía crecer la caché sin fin (auditoría A-10); al
+    /// pasarlo se vacía entera, que solo cuesta volver a analizar lo que se vea.</summary>
+    public static int TopeCache { get; set; } = 50_000;
 
     private static (Guid, byte, int, string) Clave(PKM pk, StorageSlotType tipo)
     {
@@ -39,6 +42,7 @@ public static class AnalizadorLegalidad
         if (Cache.TryGetValue(clave, out var e)) return e;
         var la = AnalizarPara(pk, tipo);
         var estado = LegalidadUi.Estado(la);
+        if (Cache.Count >= TopeCache) Cache.Clear();
         Cache[clave] = estado;
         return estado;
     }

@@ -15,6 +15,8 @@ public static partial class ConsumidoresPkhex
         d("Converter.VirtualConsoleSourceGen2", "Core: versión que lleva un Pokémon de Gen. 2 al importarlo en una partida de Gen. 7 o posterior");
         // Nuevo en PKHeX 26.10.18: EntityConverter lee IsPreferredTransferVirtualHOME en IsOnlyVC3 y lleva un Pokémon de Gen. 3 a una partida de Gen. 8 directo a HOME (origen Rojo Fuego o Verde Hoja de Switch Online) en vez de por las generaciones 4 a 7.
         d("Converter.IsPreferredTransferVirtualHOME", "Core: EntityConverter lleva un Pokémon de Gen. 3 a una partida de Gen. 8 directo a HOME, con origen de la Consola Virtual de Switch (Cajas > Importar archivo…)");
+        // Nuevo en PKHeX 26.12.02: StartupUtil.ReloadSettings pasa los perfiles a EntityConverter.Bank.Trainers, y PK1.ConvertToPK7 / PK2.ConvertToPK7 (BankStorageFacade.StartTransfer) toman de un perfil que coincida la versión y el idioma de origen.
+        d("Converter.BankTrainers", "Core: perfiles de entrenador de la Consola Virtual; un Pokémon de Gen. 1 o 2 que coincide con uno toma su versión y su idioma al llevarlo a Gen. 7 o posterior (Cajas > Importar archivo…)");
         // Importación de sets: StartupUtil.ReloadSettings los pone en CommonEdits; se notan al importar un set de Showdown (editor > Importar > Set de Showdown, Intercambio.AplicarShowdown).
         d("Import.*", "Core: CommonEdits.ApplySetDetails al importar un set de Showdown en el editor");
         // Avisar de cambios sin guardar: la Shell pregunta antes de pasar a otra partida (ShellViewModel.CambiarDeSesion).

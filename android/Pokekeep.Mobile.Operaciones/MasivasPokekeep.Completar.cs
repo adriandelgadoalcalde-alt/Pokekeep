@@ -88,7 +88,7 @@ public sealed partial class MasivasPokekeep : ICompletarJuego
         return new VistaPreviaCompletar(opciones, v.Summary, v.Capacity, v.Estimate, v.GoText, v.GoEnabled, v.ShowHomeOption, v.ListTitle,
             [.. v.Rows.Select(f => new FilaNoSeGenera(f.Name, f.Status.ToString(), f.StatusLabel, f.Shown, f.Reason, LivingDexPreview.Detail(f)))],
             plan.Planned, plan.Fit, plan.FreeSlots.Count, new PlanCompletar(plan, sesion.Guardado, borrador, borrador is null ? null : EscrituraPartida.Huella(sesion.Guardado)))
-        { Sustituidos = borrador is null ? 0 : CasillasReemplazables(sesion.Guardado).Count(s => s.Read(sesion.Guardado).Species != 0) };
+        { Sustituidos = borrador is null ? 0 : CasillasReemplazables(sesion.Guardado).Count(s => s.Read(sesion.Guardado).Species != 0), Faltan = [.. plan.Targets.Select(t => (t.Candidate.Species, t.Candidate.Form))] };
     }
 
     internal static IReadOnlyList<ISlotInfo> CasillasReemplazables(SaveFile sav)
@@ -97,7 +97,7 @@ public sealed partial class MasivasPokekeep : ICompletarJuego
     internal static SaveFile PrepararReemplazo(SaveFile sav)
     {
         var copia = sav.Clone();
-        foreach (var slot in CasillasReemplazables(copia)) slot.WriteTo(copia, copia.BlankPKM, EntityImportSettings.None);
+        foreach (var slot in CasillasReemplazables(copia)) slot.WriteTo(copia, copia.BlankPKM, EntityImportSettings.Verbatim);
         return copia;
     }
 
@@ -182,6 +182,13 @@ public sealed partial class MasivasPokekeep : ICompletarJuego
         using var registro = cancelar.Register(coord.Cancel);
         // El borrador solo se coloca si finaliza entero; cancelar o un fallo conserva la partida original.
         var salida = await coord.RunLivingDexAsync(pc.Plan, Math.Clamp(procesos, 1, ProcesosMaximos), _ => Task.FromResult(false));
+        // 1.4.0 (emulador, ronda 2): si el lote no llegó a aplicarse en el borrador, se cuenta lo que dijo el coordinador (p. ej. «el motor no respondió»),
+        // no el genérico de «carpeta de sesión / partida cambiada», que escondía la causa. La partida no se ha tocado en ningún caso.
+        if (!salida.Applied && !cancelar.IsCancellationRequested)
+        {
+            AutoLegalidad.Registro.RegistroFallos.Aviso($"Completar con reemplazo sin aplicar: {salida.Headline} {salida.Detail}");
+            return new ResultadoMasivo(ClaseMasiva.NoSePudo, salida.Headline, salida.Detail, Mapear(salida.Report), 0, salida.Elapsed == default ? reloj.Elapsed : salida.Elapsed, null);
+        }
         if (!salida.Applied || salida.Written != pc.Plan.Fit || cancelar.IsCancellationRequested ||
             !ReferenceEquals(acciones.Entornos.Activa, sesion) || pc.Huella != EscrituraPartida.Huella(sesion.Guardado)) return SinCambios();
         var carpeta = Path.Combine(sesion.CarpetaPrivada, "copias-completar");
@@ -207,7 +214,7 @@ public sealed partial class MasivasPokekeep : ICompletarJuego
         var slots = CasillasReemplazables(sesion.Guardado);
         var aplicado = EscrituraPartida.Aplicar(sesion, Textos.CompletarElJuego, () =>
         {
-            foreach (var slot in slots) slot.WriteTo(sesion.Guardado, slot.Read(pc.Borrador!), EntityImportSettings.None);
+            foreach (var slot in slots) slot.WriteTo(sesion.Guardado, slot.Read(pc.Borrador!), EntityImportSettings.Verbatim);
         });
         return new(aplicado.Aplicado ? ClaseMasiva.Aplicado : ClaseMasiva.SinCambios, salida.Headline,
             IdiomaInterfaz.T("CompletarJuego.CopiaGuardada"), Mapear(salida.Report), aplicado.Aplicado ? salida.Written : 0, reloj.Elapsed,

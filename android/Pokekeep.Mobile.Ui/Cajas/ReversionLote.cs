@@ -44,7 +44,7 @@ internal sealed class ReversionLote : SlotChangelog.ISlotReversion
     {
         // Solo se le pasan casillas de caja (el equipo lo restaura el Core con su propia reversion): el orden da igual.
         for (var i = 0; i < _casillas.Count; i++)
-            _casillas[i].WriteTo(parent, _contenido[i].Clone(), EntityImportSettings.None);
+            _casillas[i].WriteTo(parent, _contenido[i].Clone(), EntityImportSettings.Verbatim);
         var vivos = Punteros(parent);
         for (var i = 0; i < vivos.Count && i < _punteros.Length; i++)
             Array.Copy(_punteros[i], vivos[i], Math.Min(_punteros[i].Length, vivos[i].Length));

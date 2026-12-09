@@ -18,6 +18,8 @@ public static partial class RespaldoAjustesPkhex
         a("ShowGenderGen1", "Mostrar el sexo en Gen. 1");
         // lang_es.txt no trae la etiqueta del ajuste nuevo de PKHeX 26.10.18.
         a("IsPreferredTransferVirtualHOME", "Pasar de Gen. 3 a HOME directamente");
+        // PKHeX 26.12.02: lang_es.txt dice «Entrenadores del Banco», pero son los perfiles de la Consola Virtual de Gen. 1 y 2 (Poké Transporter).
+        a("BankTrainers", "Perfiles de entrenador de la Consola Virtual");
     }
 
     static partial void AnadirDescripcionesB10_3(Action<string, string> a)
@@ -39,6 +41,8 @@ public static partial class RespaldoAjustesPkhex
         a("ShowGenderGen1", "En un Pokémon con formato de la 1.ª generación, mostrar el sexo que tendría al transferirlo a otras generaciones.");
         a("VirtualConsoleSourceGen1", "Versión que se pone al transferir un Pokémon de la 1.ª generación de la Consola Virtual de 3DS a la 7.ª generación.");
         a("VirtualConsoleSourceGen2", "Versión que se pone al transferir un Pokémon de la 2.ª generación de la Consola Virtual de 3DS a la 7.ª generación.");
+        // lang_es.txt: abreviaturas «1a/2a/7a» en lugar de los ordinales «1.ª»...
+        a("BankTrainers", "Datos de tus entrenadores de la Consola Virtual de 3DS. Al llevar un Pokémon de la 1.ª o la 2.ª generación a la 7.ª, si coincide con un perfil (mismo TID y mismo nombre de entrenador), toma su versión y su idioma; si no, la versión de fábrica.");
         a("IsPreferredTransferVirtualHOME", "Al llevar un Pokémon de la 3.ª generación a una partida de la 8.ª, saltar directamente a HOME en vez de pasar por las generaciones 4 a 7. Es la ruta de Rojo Fuego y Verde Hoja de la Consola Virtual de Switch: el Pokémon queda con ese origen.");
     }
 

@@ -32,6 +32,7 @@ public static class TextosBanco
     public static string ElegirCarpetaAyuda => Ingles ? TextosBancoEn.ElegirCarpetaAyuda : TextosBancoEs.ElegirCarpetaAyuda;
     public static string SinSelector => Ingles ? TextosBancoEn.SinSelector : TextosBancoEs.SinSelector;
     public static string TrasladandoBanco => Ingles ? TextosBancoEn.TrasladandoBanco : TextosBancoEs.TrasladandoBanco;
+    public static string GuardandoEnCarpeta => Ingles ? TextosBancoEn.GuardandoEnCarpeta : TextosBancoEs.GuardandoEnCarpeta;
     public static string SinCambiosCarpeta => Ingles ? TextosBancoEn.SinCambiosCarpeta : TextosBancoEs.SinCambiosCarpeta;
     public static string TrasladoConFallos => Ingles ? TextosBancoEn.TrasladoConFallos : TextosBancoEs.TrasladoConFallos;
     public static string TrasladoNoComprobado => Ingles ? TextosBancoEn.TrasladoNoComprobado : TextosBancoEs.TrasladoNoComprobado;
@@ -50,6 +51,7 @@ public static class TextosBanco
     public static string QuitarFiltros => Ingles ? TextosBancoEn.QuitarFiltros : TextosBancoEs.QuitarFiltros;
     public static string SoloFavoritos => Ingles ? TextosBancoEn.SoloFavoritos : TextosBancoEs.SoloFavoritos;
     public static string ElegirTodas => Ingles ? TextosBancoEn.ElegirTodas : TextosBancoEs.ElegirTodas;
+    public static string MasAcciones => Ingles ? TextosBancoEn.MasAcciones : TextosBancoEs.MasAcciones;
     public static string QuitarSeleccion => Ingles ? TextosBancoEn.QuitarSeleccion : TextosBancoEs.QuitarSeleccion;
     public static string SinCoincidenciasTexto => Ingles ? TextosBancoEn.SinCoincidenciasTexto : TextosBancoEs.SinCoincidenciasTexto;
     public static string CualquierTipo => Ingles ? TextosBancoEn.CualquierTipo : TextosBancoEs.CualquierTipo;
@@ -186,7 +188,6 @@ public static class TextosBanco
     public static string PestanaDuplicados(int n) => Ingles ? TextosBancoEn.PestanaDuplicados(n) : TextosBancoEs.PestanaDuplicados(n);
     public static string Cantidad(int n) => Ingles ? TextosBancoEn.Cantidad(n) : TextosBancoEs.Cantidad(n);
     public static string CantidadFiltrada(int mostrados, int total) => Ingles ? TextosBancoEn.CantidadFiltrada(mostrados, total) : TextosBancoEs.CantidadFiltrada(mostrados, total);
-    public static string MostrarMas(int n, int restantes) => Ingles ? TextosBancoEn.MostrarMas(n, restantes) : TextosBancoEs.MostrarMas(n, restantes);
     public static string FiltroTipo(string? t) => Ingles ? TextosBancoEn.FiltroTipo(t) : TextosBancoEs.FiltroTipo(t);
     public static string FiltroJuego(string? j) => Ingles ? TextosBancoEn.FiltroJuego(j) : TextosBancoEs.FiltroJuego(j);
     public static string FiltroEspecie(string? e) => Ingles ? TextosBancoEn.FiltroEspecie(e) : TextosBancoEs.FiltroEspecie(e);
@@ -248,4 +249,30 @@ public static class TextosBanco
     public static string GeneracionN(int g) => Ingles ? TextosBancoEn.GeneracionN(g) : TextosBancoEs.GeneracionN(g);
     public static string GeneracionAccesible(int g, int normales, int variocolor, int total) => Ingles ? TextosBancoEn.GeneracionAccesible(g, normales, variocolor, total) : TextosBancoEs.GeneracionAccesible(g, normales, variocolor, total);
     public static string ProgresoAccesible(string titulo, int n, int total) => Ingles ? TextosBancoEn.ProgresoAccesible(titulo, n, total) : TextosBancoEs.ProgresoAccesible(titulo, n, total);
+
+    // I-06: cajas con nombre dentro del banco.
+    public static string CajasTitulo => Ingles ? TextosBancoEn.CajasTitulo : TextosBancoEs.CajasTitulo;
+    public static string CajaMarca => Ingles ? TextosBancoEn.CajaMarca : TextosBancoEs.CajaMarca;
+    public static string CajaAccesible => Ingles ? TextosBancoEn.CajaAccesible : TextosBancoEs.CajaAccesible;
+    public static string MeterEnCaja => Ingles ? TextosBancoEn.MeterEnCaja : TextosBancoEs.MeterEnCaja;
+    public static string SacarDeSuCaja => Ingles ? TextosBancoEn.SacarDeSuCaja : TextosBancoEs.SacarDeSuCaja;
+    public static string EscribeNombreCaja => Ingles ? TextosBancoEn.EscribeNombreCaja : TextosBancoEs.EscribeNombreCaja;
+    public static string CualquierCaja => Ingles ? TextosBancoEn.CualquierCaja : TextosBancoEs.CualquierCaja;
+    public static string SinCajaOpcion => Ingles ? TextosBancoEn.SinCajaOpcion : TextosBancoEs.SinCajaOpcion;
+    public static string ElegirCaja => Ingles ? TextosBancoEn.ElegirCaja : TextosBancoEs.ElegirCaja;
+    public static string CambiarNombreCaja => Ingles ? TextosBancoEn.CambiarNombreCaja : TextosBancoEs.CambiarNombreCaja;
+    public static string NuevoNombreCaja => Ingles ? TextosBancoEn.NuevoNombreCaja : TextosBancoEs.NuevoNombreCaja;
+    public static string BorrarCajaBoton => Ingles ? TextosBancoEn.BorrarCajaBoton : TextosBancoEs.BorrarCajaBoton;
+    public static string BorrarCajaTitulo => Ingles ? TextosBancoEn.BorrarCajaTitulo : TextosBancoEs.BorrarCajaTitulo;
+    public static string BorrarCajaConfirmar => Ingles ? TextosBancoEn.BorrarCajaConfirmar : TextosBancoEs.BorrarCajaConfirmar;
+    public static string FiltroCaja(string? c) => Ingles ? TextosBancoEn.FiltroCaja(c) : TextosBancoEs.FiltroCaja(c);
+    public static string CajaYaExiste(string c) => Ingles ? TextosBancoEn.CajaYaExiste(c) : TextosBancoEs.CajaYaExiste(c);
+    public static string CajaNoExiste(string c) => Ingles ? TextosBancoEn.CajaNoExiste(c) : TextosBancoEs.CajaNoExiste(c);
+    public static string DemasiadasCajas(int n) => Ingles ? TextosBancoEn.DemasiadasCajas(n) : TextosBancoEs.DemasiadasCajas(n);
+    public static string MetidosEnCaja(string c, int n, bool nueva) => Ingles ? TextosBancoEn.MetidosEnCaja(c, n, nueva) : TextosBancoEs.MetidosEnCaja(c, n, nueva);
+    public static string SacadosDeSuCaja(int n) => Ingles ? TextosBancoEn.SacadosDeSuCaja(n) : TextosBancoEs.SacadosDeSuCaja(n);
+    public static string CajaRenombrada(string c) => Ingles ? TextosBancoEn.CajaRenombrada(c) : TextosBancoEs.CajaRenombrada(c);
+    public static string CajaBorrada(string c) => Ingles ? TextosBancoEn.CajaBorrada(c) : TextosBancoEs.CajaBorrada(c);
+    public static string BorrarCajaTexto(string c, int n) => Ingles ? TextosBancoEn.BorrarCajaTexto(c, n) : TextosBancoEs.BorrarCajaTexto(c, n);
+    public static string CajaResumen(string c, int n) => Ingles ? TextosBancoEn.CajaResumen(c, n) : TextosBancoEs.CajaResumen(c, n);
 }

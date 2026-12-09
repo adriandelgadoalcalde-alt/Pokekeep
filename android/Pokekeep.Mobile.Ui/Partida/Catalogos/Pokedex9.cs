@@ -109,7 +109,21 @@ internal static class Pokedex9
             case 5: z.SeenNone(); break;
             case 6: z.CaughtAll(false); break;
             case 7: z.CaughtAll(true); break;
-            case 8: z.CaughtNone(); break;
+            case 8: NingunoCapturado(c, z); break;
+        }
+    }
+
+    /// <summary>
+    /// <c>Zukan9.CaughtNone()</c> recorre las especies de Kitakami hasta <c>MaxSpeciesID</c> y lanza <c>ArgumentOutOfRangeException</c> en una partida cuyo bloque de Kitakami no llega a tantas entradas (Escarlata sin el DLC:
+    /// el formulario de PKHeX se rompe igual). Se limpia Paldea entera y, de Kitakami, todo lo que cabe en el bloque.
+    /// </summary>
+    private static void NingunoCapturado(ContextoP c, Zukan9 z)
+    {
+        z.DexPaldea.CaughtNone();
+        for (ushort sp = 0; sp <= c.Sav.MaxSpeciesID; sp++)
+        {
+            try { z.DexKitakami.Get(sp).ClearCaught(); }
+            catch (ArgumentOutOfRangeException) { }   // esa especie no existe en este bloque
         }
     }
 

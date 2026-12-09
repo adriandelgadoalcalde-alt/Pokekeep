@@ -170,11 +170,11 @@ public static class AplicadorPlantilla
         var ok = sesion.Casillas.Historial.Batch(casillas, _ =>
         {
             // El equipo antiguo se MUEVE (no se importa): sin ajustes de importación. Lo que viene de la plantilla sí se escribe con los de «Escritura de ranuras».
-            foreach (var i in desplazados) i.Casilla!.Info.WriteTo(sav, i.Pokemon!.Clone(), EntityImportSettings.None);
+            foreach (var i in desplazados) i.Casilla!.Info.WriteTo(sav, i.Pokemon!.Clone(), EscrituraCasillas.SinImportar);
             foreach (var i in aCajas) if (i.Casilla!.Info.WriteTo(sav, i.Pokemon!, default)) n++;
             if (alEquipo.Count == 0) return;
             // Se vacía el equipo desde el final (cada borrado desliza los siguientes) y se escribe el nuevo en orden: la casilla k+1 se realinea con PartyCount.
-            for (var p = Math.Min(6, sav.PartyCount) - 1; p >= 0; p--) new SlotInfoParty(p).WriteTo(sav, sav.BlankPKM, EntityImportSettings.None);
+            for (var p = Math.Min(6, sav.PartyCount) - 1; p >= 0; p--) new SlotInfoParty(p).WriteTo(sav, sav.BlankPKM, EntityImportSettings.Verbatim);
             for (var p = 0; p < alEquipo.Count; p++)
                 if (new SlotInfoParty(p).WriteTo(sav, alEquipo[p].Pokemon!, default)) n++;
         });

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pokekeep contributors
+using AutoLegalidad.Reglas;
 using AutoLegalidad.Engine.Context;
 using PKHeX.Core;
 
@@ -108,7 +109,7 @@ public static class OriginPreference
         var foreign = hasHandler && !string.Equals(pk.HandlingTrainerName, dest.Trainer.OT, StringComparison.OrdinalIgnoreCase);
         // El EO es el jugador cuando el nombre, el TID y el SID coinciden (sin mirar la version: en una transferencia el EO sigue siendo el jugador).
         var owner = OwnedByPlayer(dest.Trainer, pk);
-        return new OriginAssessment(rank, foreign, owner, enc.Version, enc.Generation, hasHandler, enc.Species != pk.Species, Generation.OtherCartridge.IsPlayersOtherCartridge(dest.Trainer, pk));
+        return new OriginAssessment(rank, foreign, owner, enc.Version, enc.Generation, hasHandler, enc.Species != pk.Species, OtherCartridge.IsPlayersOtherCartridge(dest.Trainer, pk));
     }
 
     /// <summary>Nombre corto del motivo cuando el origen no es propio (para «Ver cambios»).</summary>

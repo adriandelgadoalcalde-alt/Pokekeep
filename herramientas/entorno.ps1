@@ -19,7 +19,7 @@ foreach ($par in @(@('Git', 'git.exe'), @('Dotnet', 'dotnet.exe'))) {
     }
 }
 # Commit fijado del Core: SourceRevisionId fijo hace el PKHeX.Core.dll reproducible (si no, lleva la hora de compilación).
-$script:CoreRev = 'bfe89c74a3f5'
+$script:CoreRev = '2a98ea6c4eff'
 # Hito 6: herramientas de empaquetado (rutas absolutas de RUTAS-Y-HERRAMIENTAS.json y de la carpeta de herramientas portables del usuario; nada personal en el repo).
 $rutasJson = Join-Path $Entrega 'RUTAS-Y-HERRAMIENTAS.json'
 $script:Python = if (Test-Path -LiteralPath $rutasJson) { (Get-Content $rutasJson -Raw | ConvertFrom-Json).tools.Python.path }

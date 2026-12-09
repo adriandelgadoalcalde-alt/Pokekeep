@@ -1,4 +1,12 @@
 <Project>
+  <!-- Auditoría R-03 (7-dic-2026): los proyectos que entran en el APK fijan sus dependencias (también las transitivas: SQLitePCLRaw, HarfBuzzSharp,
+       AndroidX) en un fichero de bloqueo versionado. Solo en la compilación del APK de producto arm64 (compilar-apk.ps1 pasa PokekeepRid; ni demo ni
+       pruebas), y con el RID en el nombre: las pruebas de escritorio y las del emulador restauran estos proyectos con otros RID y TFM, y un único
+       packages.lock.json se reescribiría en cada compilación. compilar-apk.ps1 -Estricto restaura en modo bloqueado; -ActualizarBloqueos los regenera. -->
+  <PropertyGroup Condition="'$(PokekeepRid)' == 'android-arm64' And '$(PokekeepDemo)' != 'true' And '$(PokekeepPruebas)' != 'true' And ('$(MSBuildProjectName)' == 'Pokekeep.Mobile' Or '$(MSBuildProjectName)' == 'Pokekeep.Mobile.Ui' Or '$(MSBuildProjectName)' == 'Pokekeep.Mobile.Platform' Or '$(MSBuildProjectName)' == 'Pokekeep.Mobile.Engine' Or '$(MSBuildProjectName)' == 'Pokekeep.Mobile.Operaciones' Or '$(MSBuildProjectName)' == 'Pokekeep.Sprites')">
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+    <NuGetLockFilePath>packages.android-arm64.lock.json</NuGetLockFilePath>
+  </PropertyGroup>
   <!-- Fase 2 de Android (ADR 0056): los proyectos de android\ llevan sus propias propiedades. No importan las de la raiz (que solo valen para src\ y tests\) ni las de
        Directory.Packages.props de la raiz. El codigo propio de src\ que referencian se compila con -p:PokekeepAndroid=true (net10.0-android) desde el proyecto cabecera. -->
   <PropertyGroup>
@@ -11,8 +19,8 @@
     <ProyectoRaiz>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\'))</ProyectoRaiz>
     <PKHeXCoreProject>$(ProyectoRaiz)fuentes\PKHeX-oficial\PKHeX.Core\PKHeX.Core.csproj</PKHeXCoreProject>
     <PKHeXRaiz>$(ProyectoRaiz)fuentes\PKHeX-oficial\</PKHeXRaiz>
-    <SourceRevisionId>bfe89c74a3f5</SourceRevisionId>
+    <SourceRevisionId>2a98ea6c4eff</SourceRevisionId>
     <!-- Versiones exactas (sin flotantes). -->
-    <AvaloniaVersion>12.1.3</AvaloniaVersion>
+    <AvaloniaVersion>12.1.6</AvaloniaVersion>
   </PropertyGroup>
 </Project>

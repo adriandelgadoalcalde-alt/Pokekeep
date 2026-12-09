@@ -28,7 +28,7 @@ public sealed class AbridorArchivos(IAlmacenDocumentos almacen, GestorSesiones g
     {
         // F10-ABRIR-007 y PK-IO-027: con el tamaño del proveedor se rechaza ANTES de leer, como OpenFromPath de PKHeX (más de 32 MB, o IsFileTooBig/IsFileTooSmall); sin tamaño (-1), tras leer con tope.
         if (ReconocedorArchivos.MotivoAntesDeLeer(documento.Bytes) is { } motivo)
-            return new Apertura(documento, null, new ArchivoNoReconocido(documento.Nombre, motivo, ReconocedorArchivos.FormatosQueLee), origen);
+            return new Apertura(documento, null, new ArchivoNoReconocido(documento.Nombre, motivo, DetalleSinLeer(documento.Nombre)), origen);
         byte[]? datos;
         try { datos = await almacen.LeerHastaAsync(documento, ReconocedorArchivos.TopeBytes, cancelar).ConfigureAwait(false); }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException or NotSupportedException)
@@ -37,9 +37,13 @@ public sealed class AbridorArchivos(IAlmacenDocumentos almacen, GestorSesiones g
             return new Apertura(documento, null, new ArchivoNoReconocido(documento.Nombre, MessageStrings.MsgFileInUse.TrimEnd() + " " + ex.Message, IdiomaInterfaz.T("AbridorArchivos.ArchivoTocado")), origen);
         }
         if (datos is null)
-            return new Apertura(documento, null, new ArchivoNoReconocido(documento.Nombre, ReconocedorArchivos.MensajeDemasiadoGrande(-1), ReconocedorArchivos.FormatosQueLee), origen);
+            return new Apertura(documento, null, new ArchivoNoReconocido(documento.Nombre, ReconocedorArchivos.MensajeDemasiadoGrande(-1), DetalleSinLeer(documento.Nombre)), origen);
         return new Apertura(documento, datos, ReconocedorArchivos.Reconocer(datos, documento.Nombre, referencia, extensionesExtra), origen);
     }
+
+    /// <summary>I-18: sin leer el archivo (pasa del tope), lo que se puede decir por su nombre (una ROM o un estado guardado) delante de los formatos que lee Pokekeep.</summary>
+    private static string DetalleSinLeer(string nombre)
+        => DiagnosticoArchivo.PorNombre(nombre) is { } d ? d + Environment.NewLine + Environment.NewLine + ReconocedorArchivos.FormatosQueLee : ReconocedorArchivos.FormatosQueLee;
 
     /// <summary>El hexadecimal pegado (PK-MENU-026, PK-IO-021): mismo reconocimiento, sin documento.</summary>
     public static Apertura DesdeBytes(byte[] datos, string nombre, OrigenArchivo origen, SaveFile? referencia = null, IEnumerable<string>? extensionesExtra = null)

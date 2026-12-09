@@ -85,7 +85,7 @@ public static class Sprites
         // X51: los sprites propios de cada juego (carpeta hermana sprites-juego); sin ella, o con conJuegos = false, la vista previa sigue con PKHeX.
         var carpetaJuegos = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(carpeta).TrimEnd(Path.DirectorySeparatorChar))!, SpritesDeJuego.Carpeta);
         if (conJuegos && Directory.Exists(carpetaJuegos) && Directory.GetFiles(carpetaJuegos, "manifest*.json").Order(StringComparer.Ordinal).ToArray() is { Length: > 0 } manifiestos)
-            ConfigurarJuegos(manifiestos.Select(File.ReadAllBytes).ToList(), f => File.ReadAllBytes(Path.Combine(carpetaJuegos, f)));
+            ConfigurarJuegos(manifiestos.Select(File.ReadAllBytes).ToList(), new PaquetesEnCarpeta(carpetaJuegos));
         else QuitarJuegos();
         var complemento = Path.Combine(carpeta, "pixel-extra.json");
         var carpetaObjetos = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(carpeta).TrimEnd(Path.DirectorySeparatorChar))!, "objetos");
@@ -103,9 +103,31 @@ public static class Sprites
     /// <summary>Sprites propios de cada juego (X51 la vista previa, X49 las cajas): todos los <c>manifest*.json</c> de <c>sprites-juego</c>. Null si la app se compiló sin ellos. Cada paquete se verifica al abrirlo.</summary>
     public static RecursosJuego? RecursosDeJuego { get { lock (Cierre) return _juegos; } }
 
-    public static void ConfigurarJuegos(IReadOnlyList<byte[]> manifiestos, Func<string, byte[]> abrirPaquete)
+    public static void ConfigurarJuegos(IReadOnlyList<byte[]> manifiestos, Func<string, byte[]> abrirPaquete) => PonerJuegos(new RecursosJuego(manifiestos, abrirPaquete));
+
+    /// <summary>Auditoría A-01: los paquetes de vistas (hasta 90 MB) se leen por rango, sprite a sprite; la huella de cada uno se comprueba una vez por versión con <paramref name="registro"/>.</summary>
+    public static void ConfigurarJuegos(IReadOnlyList<byte[]> manifiestos, IPaquetesPorRango paquetes, IRegistroHuellas? registro = null) => PonerJuegos(new RecursosJuego(manifiestos, paquetes, registro: registro));
+
+    /// <summary>
+    /// Presión de memoria (<c>OnTrimMemory</c> en Android, auditoría A-01): suelta los sprites decodificados de todos los paquetes y las imágenes de fondo y ampliadas que se
+    /// vuelven a componer bajo demanda. No cambia lo que se ve: lo siguiente que se dibuje se vuelve a leer.
+    /// </summary>
+    public static void LiberarMemoria()
     {
-        lock (Cierre) _juegos = new RecursosJuego(manifiestos, abrirPaquete);
+        RecursosEmpaquetados? principal; RecursosJuego? juegos; IRecursosSprites? presentacion;
+        lock (Cierre) { principal = _recursos; juegos = _juegos; presentacion = _presentacion; }
+        principal?.Liberar();
+        juegos?.Liberar();
+        if (presentacion is RecursosPresentacion rp) rp.Liberar();
+        lock (CacheFondos) CacheFondos.Clear();
+        lock (Ampliados) { Ampliados.Clear(); AmpliadosLru.Clear(); }
+        lock (VistasListas) { VistasListas.Clear(); VistasListasOrden.Clear(); }
+    }
+
+    private static void PonerJuegos(RecursosJuego juegos)
+    {
+        lock (Cierre) _juegos = juegos;
+        lock (VistasListas) { VistasListas.Clear(); VistasListasOrden.Clear(); }
         lock (CacheFondos) CacheFondos.Clear();
         lock (Ampliados) { Ampliados.Clear(); AmpliadosLru.Clear(); }
         lock (ReferenciasIconos) ReferenciasIconos.Clear();
@@ -120,20 +142,73 @@ public static class Sprites
         => RecursosDeJuego is { } r && UsaVistaDelJuego(modo, version) ? SpritesDeJuego.Vista(r, version, especie, forma, genero == 1, variocolor, huevo) : null;
 
     /// <summary>
+    /// Auditoría A-01 (dic-2026): en la app (Android) la vista grande de un juego se lee y decodifica FUERA del hilo de la interfaz. Por defecto (PC y pruebas) es síncrona y el
+    /// resultado es idéntico a <see cref="VistaDeJuego"/>.
+    /// </summary>
+    public static bool VistaEnSegundoPlano { get; set; }
+
+    private readonly record struct ClaveVista(ModoSprites Modo, GameVersion Version, int Especie, int Forma, int Genero, bool Variocolor, bool Huevo);
+    private static readonly Dictionary<ClaveVista, SpriteImage?> VistasListas = new();
+    private static readonly LinkedList<ClaveVista> VistasListasOrden = new();
+    private static readonly HashSet<ClaveVista> VistasEnCurso = new();
+    private const int VistasListasTope = 24;
+
+    /// <summary>
+    /// La vista grande del juego, si ya está: true con <paramref name="imagen"/> (null si el juego no tiene la suya). Con <see cref="VistaEnSegundoPlano"/>, la primera vez de una
+    /// combinación devuelve false (se dibuja sin ella), la lee en un hilo aparte y llama a <paramref name="lista"/> en el hilo de la interfaz para que se vuelva a dibujar.
+    /// </summary>
+    public static bool VistaDeJuegoLista(ModoSprites modo, GameVersion version, int especie, int forma, int genero, bool variocolor, bool huevo, Action lista, out SpriteImage? imagen)
+    {
+        if (!VistaEnSegundoPlano || RecursosDeJuego is null || !UsaVistaDelJuego(modo, version))
+        {
+            imagen = VistaDeJuego(modo, version, especie, forma, genero, variocolor, huevo);
+            return true;
+        }
+        var clave = new ClaveVista(modo, version, especie, forma, genero, variocolor, huevo);
+        lock (VistasListas)
+        {
+            if (VistasListas.TryGetValue(clave, out imagen)) return true;
+            if (!VistasEnCurso.Add(clave)) return false;
+        }
+        Task.Run(() =>
+        {
+            SpriteImage? r = null;
+            try { r = VistaDeJuego(modo, version, especie, forma, genero, variocolor, huevo); }
+            catch (Exception ex) when (ex is InvalidDataException or IOException) { }   // paquete que no casa con su huella: sin vista propia, como si faltara
+            lock (VistasListas)
+            {
+                VistasEnCurso.Remove(clave);
+                VistasListas[clave] = r;
+                VistasListasOrden.AddFirst(clave);
+                while (VistasListasOrden.Count > VistasListasTope) { VistasListas.Remove(VistasListasOrden.Last!.Value); VistasListasOrden.RemoveLast(); }
+            }
+            Avalonia.Threading.Dispatcher.UIThread.Post(lista);
+        });
+        imagen = null;
+        return false;
+    }
+
+    /// <summary>
     /// X71: la vista grande es la del juego con el juego de sprites clasico y, en los juegos de Gen. 6 a 9 con vista propia, tambien cuando el modo es el que PKHeX SUGIERE para ese guardado (Leyendas Arceus = mugshot,
     /// Escarlata/Purpura y Leyendas Z-A = artwork): eso no es una eleccion del usuario y el artwork oficial seria un respaldo de PKHeX en una vista 3D. Con una preferencia explicita (forzar artwork o mugshots,
     /// o «no cambiar» con otro modo) manda el usuario.
     /// </summary>
     public static bool UsaVistaDelJuego(ModoSprites modo, GameVersion version)
         => ModoEfectivo(modo) == ModoSprites.Clasico
-           || (Ajustes.Pkhex.ProgramaPkhex.Ajustes.Actual.Sprite.SpritePreference == PreferenciaSprites.Sugerida && SpritesDeJuego.JuegoDe(version) is { } juego && SpritesDeJuego.SinRespaldoDePkhex(juego));
+           || (Ajustes.Pkhex.ProgramaPkhex.Ajustes.Actual.Sprite.SpritePreference == PreferenciaSprites.Sugerida && SpritesDeJuego.JuegoDe(version) is { } juego && SpritesDeJuego.SinRespaldoDePkhex(juego) && TraeVistaPropia(juego));
+
+    /// <summary>
+    /// 1.4.0 (auditoría A-03, ADR 0110): la APK ligera no lleva los paquetes de vistas de Gen. 6 a 9. Sin el paquete del juego, su vista grande vuelve a ser la de PKHeX, como en
+    /// un juego sin vista propia, en vez de dibujar «recurso ausente».
+    /// </summary>
+    private static bool TraeVistaPropia(string juego) => RecursosDeJuego?.TienePaquete(SpritesDeJuego.IdPaquete(SpritesDeJuego.ClaseVista, juego)) == true;
 
     /// <summary>
     /// X71: true si la vista previa grande de esta partida es de un juego de Gen. 6 a 9 con vista propia y SIN respaldo de PKHeX (regla del propietario del 17-oct: todo fiel al juego en las vistas 3D), con el juego de sprites
     /// clasico (o el modo sugerido por PKHeX, ver <see cref="UsaVistaDelJuego"/>) y con los paquetes cargados. Si es true y <see cref="VistaDeJuego"/> devuelve null, la combinacion NO esta en el paquete: la vista dibuja el aviso de «recurso ausente» (silueta y numero) y nunca el sprite de PKHeX.
     /// </summary>
     public static bool VistaSinRespaldoDePkhex(ModoSprites modo, GameVersion version)
-        => RecursosDeJuego is not null && UsaVistaDelJuego(modo, version) && SpritesDeJuego.JuegoDe(version) is { } juego && SpritesDeJuego.SinRespaldoDePkhex(juego);
+        => RecursosDeJuego is not null && UsaVistaDelJuego(modo, version) && SpritesDeJuego.JuegoDe(version) is { } juego && SpritesDeJuego.SinRespaldoDePkhex(juego) && TraeVistaPropia(juego);
 
     /// <summary>X71: anota (una vez cada una) una vista de Gen. 6 a 9 que falta en el paquete, con el mismo registro de avisos que el resto de recursos ausentes.</summary>
     public static void AvisarVistaAusente(GameVersion version, int especie, int forma, int genero, bool variocolor, bool huevo)

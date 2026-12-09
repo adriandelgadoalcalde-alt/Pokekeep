@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pokekeep contributors
+using AutoLegalidad.Reglas;
 using PKHeX.Core;
 
 namespace Pokekeep.Mobile.Ui.Herramientas.Integridad;
@@ -12,8 +13,8 @@ public sealed record CasoCorreccion(ISlotInfo Casilla, PKM Original, PKM? Direct
 
 /// <summary>
 /// «Corregir todo» de Partida › Integridad (1.3.2; en la 1.3.1 era «Corregir el ID de otra edición» y dejaba los variocolor). Adrian (5-dic-2026): «si algo está mal que no sea un clon simplemente lo
-/// corrija absolutamente todo de forma automática para todas las generaciones ya sean variocolor o no». La regla vive en <c>IntegrityRepair.cs</c> y <c>OtherCartridge*.cs</c> del motor, enlazados
-/// aquí, y la comparte el escritorio; esta clase solo la adapta a la pantalla.
+/// corrija absolutamente todo de forma automática para todas las generaciones ya sean variocolor o no». La regla vive en <c>IntegrityRepair</c> y <c>OtherCartridge</c> de AutoLegalidad.Reglas
+/// (Q-02), que comparte con el escritorio; esta clase solo la adapta a la pantalla.
 /// </summary>
 public static class CorreccionOtroCartucho
 {

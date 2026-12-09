@@ -1,7 +1,7 @@
-From 6837c18c25bf412b7d157f9c1cf685f869d2b8dd Mon Sep 17 00:00:00 2001
+From bb115ea4538987292aa066c55d4e6532fec4d17e Mon Sep 17 00:00:00 2001
 From: Pokekeep <pokekeep@invalid>
 Date: Mon, 5 Oct 2026 12:30:57 +0200
-Subject: [PATCH 08/11] Pokekeep Hito 6: la ruta del proyecto de interfaz es
+Subject: [PATCH 08/20] Pokekeep Hito 6: la ruta del proyecto de interfaz es
  una propiedad y el modo portable no consulta versiones por red
 
 ---
@@ -10,7 +10,7 @@ Subject: [PATCH 08/11] Pokekeep Hito 6: la ruta del proyecto de interfaz es
  2 files changed, 9 insertions(+), 1 deletion(-)
 
 diff --git a/PKHeX.WinForms/MainWindow/Main.cs b/PKHeX.WinForms/MainWindow/Main.cs
-index e62f994af..d17f9e3ba 100644
+index 68cf90e1e..9b299a095 100644
 --- a/PKHeX.WinForms/MainWindow/Main.cs
 +++ b/PKHeX.WinForms/MainWindow/Main.cs
 @@ -140,6 +140,9 @@ private void LoadBlankSaveFile(GameVersion version)

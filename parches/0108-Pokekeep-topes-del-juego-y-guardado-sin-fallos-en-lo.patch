@@ -1,7 +1,7 @@
-From 6d882662e72a83facebd7a9d7c284f9146560dfb Mon Sep 17 00:00:00 2001
+From 8c53e1e67bb8a88aea7ba49b6a1190f31326e6b6 Mon Sep 17 00:00:00 2001
 From: Pokekeep <pokekeep@invalid>
 Date: Mon, 16 Nov 2026 00:56:03 +0100
-Subject: [PATCH] Pokekeep: topes del juego y guardado sin fallos en los
+Subject: [PATCH 16/20] Pokekeep: topes del juego y guardado sin fallos en los
  formularios del escritorio (1.1.5)
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -27,8 +27,8 @@ Claude-Session: https://claude.ai/code/session_01K7SsmyJLJN7mL9bZmtPKMP
  .../Pokeathlon/PokeathlonConnection4Editor.cs |  4 +--
  .../Pokeathlon/PokeathlonEventData4Editor.cs  |  4 +--
  .../PokeathlonEventRecord4Editor.cs           | 28 ++++++++++++++++--
+ .../Gen4/Pokeathlon/SAV_Pokeathlon4.cs        | 23 ++++++++++-----
  .../Subforms/Save Editors/Gen4/SAV_Misc4.cs   |  2 +-
- .../Save Editors/Gen4/SAV_Pokeathlon4.cs      | 23 ++++++++++-----
  .../Join Avenue/JoinAvenueSettingsEditor.cs   |  3 ++
  .../JoinAvenueVisitorSpecificEditor.cs        | 29 ++++++++++++-------
  .../Save Editors/Gen5/SAV_GlobalLink5.cs      |  2 ++
@@ -301,23 +301,10 @@ index ad54d6dba..af2eaa947 100644
          entity.Entry0 = new SpeciesForm10 { Species = UC_Entry0.Species, Form = UC_Entry0.Form };
          entity.Entry1 = new SpeciesForm10 { Species = UC_Entry1.Species, Form = UC_Entry1.Form };
          entity.Entry2 = new SpeciesForm10 { Species = UC_Entry2.Species, Form = UC_Entry2.Form };
-diff --git a/PKHeX.WinForms/Subforms/Save Editors/Gen4/SAV_Misc4.cs b/PKHeX.WinForms/Subforms/Save Editors/Gen4/SAV_Misc4.cs
-index 8335bd552..2afdc18d5 100644
---- a/PKHeX.WinForms/Subforms/Save Editors/Gen4/SAV_Misc4.cs	
-+++ b/PKHeX.WinForms/Subforms/Save Editors/Gen4/SAV_Misc4.cs	
-@@ -627,7 +627,7 @@ private void NUD_CastleRank_ValueChanged(object sender, EventArgs e)
-         if (i < 0)
-             return;
-         var offset = BFF[3][2] + (BFF[3][3] * CB_Stats2.SelectedIndex) + 0x0A + (i << 1);
--        WriteInt32LittleEndian(SAV.General[offset..], (int)na[i].Value);
-+        WriteInt16LittleEndian(SAV.General[offset..], (short)na[i].Value); // Pokekeep 1.1.5: cada rango son 2 bytes (se leen con ReadInt16LittleEndian); con 4 bytes se pisaba el rango siguiente y se dejaba a 0
-     }
- 
-     private void GetHallStat()
-diff --git a/PKHeX.WinForms/Subforms/Save Editors/Gen4/SAV_Pokeathlon4.cs b/PKHeX.WinForms/Subforms/Save Editors/Gen4/SAV_Pokeathlon4.cs
+diff --git a/PKHeX.WinForms/Subforms/Save Editors/Gen4/Pokeathlon/SAV_Pokeathlon4.cs b/PKHeX.WinForms/Subforms/Save Editors/Gen4/Pokeathlon/SAV_Pokeathlon4.cs
 index b3ae10ec8..39170a711 100644
---- a/PKHeX.WinForms/Subforms/Save Editors/Gen4/SAV_Pokeathlon4.cs	
-+++ b/PKHeX.WinForms/Subforms/Save Editors/Gen4/SAV_Pokeathlon4.cs	
+--- a/PKHeX.WinForms/Subforms/Save Editors/Gen4/Pokeathlon/SAV_Pokeathlon4.cs	
++++ b/PKHeX.WinForms/Subforms/Save Editors/Gen4/Pokeathlon/SAV_Pokeathlon4.cs	
 @@ -256,7 +256,7 @@ private void InitializeBestScores()
                  AutoSize = true,
                  Text = GetEventDisplayName((PokeathlonEvent4)i) + ':',
@@ -376,6 +363,19 @@ index b3ae10ec8..39170a711 100644
          CurrentConnectionIndex = index;
          IsLoading = false;
      }
+diff --git a/PKHeX.WinForms/Subforms/Save Editors/Gen4/SAV_Misc4.cs b/PKHeX.WinForms/Subforms/Save Editors/Gen4/SAV_Misc4.cs
+index 8335bd552..2afdc18d5 100644
+--- a/PKHeX.WinForms/Subforms/Save Editors/Gen4/SAV_Misc4.cs	
++++ b/PKHeX.WinForms/Subforms/Save Editors/Gen4/SAV_Misc4.cs	
+@@ -627,7 +627,7 @@ private void NUD_CastleRank_ValueChanged(object sender, EventArgs e)
+         if (i < 0)
+             return;
+         var offset = BFF[3][2] + (BFF[3][3] * CB_Stats2.SelectedIndex) + 0x0A + (i << 1);
+-        WriteInt32LittleEndian(SAV.General[offset..], (int)na[i].Value);
++        WriteInt16LittleEndian(SAV.General[offset..], (short)na[i].Value); // Pokekeep 1.1.5: cada rango son 2 bytes (se leen con ReadInt16LittleEndian); con 4 bytes se pisaba el rango siguiente y se dejaba a 0
+     }
+ 
+     private void GetHallStat()
 diff --git a/PKHeX.WinForms/Subforms/Save Editors/Gen5/Join Avenue/JoinAvenueSettingsEditor.cs b/PKHeX.WinForms/Subforms/Save Editors/Gen5/Join Avenue/JoinAvenueSettingsEditor.cs
 index bf0ea19af..4c11f53ee 100644
 --- a/PKHeX.WinForms/Subforms/Save Editors/Gen5/Join Avenue/JoinAvenueSettingsEditor.cs	
@@ -473,7 +473,7 @@ index 23c74dca2..f9929c251 100644
          CHK_FurnitureSynchronized.Checked = Block.IsFurnitureSynchronized;
  
 diff --git a/PKHeX.WinForms/Subforms/Save Editors/Gen5/SAV_Misc5.cs b/PKHeX.WinForms/Subforms/Save Editors/Gen5/SAV_Misc5.cs
-index 3b9345c3c..fe9f70baa 100644
+index 57ede4cb2..40b21c247 100644
 --- a/PKHeX.WinForms/Subforms/Save Editors/Gen5/SAV_Misc5.cs	
 +++ b/PKHeX.WinForms/Subforms/Save Editors/Gen5/SAV_Misc5.cs	
 @@ -29,6 +29,22 @@ public SAV_Misc5(SAV5 sav)
@@ -676,10 +676,10 @@ index 52770ab63..968cb1189 100644
      }
  
 diff --git a/PKHeX.WinForms/Subforms/Save Editors/Gen6/SAV_Trainer.cs b/PKHeX.WinForms/Subforms/Save Editors/Gen6/SAV_Trainer.cs
-index 8ca78f506..783dedc23 100644
+index 7d5785daf..dedd4afaf 100644
 --- a/PKHeX.WinForms/Subforms/Save Editors/Gen6/SAV_Trainer.cs	
 +++ b/PKHeX.WinForms/Subforms/Save Editors/Gen6/SAV_Trainer.cs	
-@@ -152,9 +152,11 @@ private void GetTextBoxes()
+@@ -154,9 +154,11 @@ private void GetTextBoxes()
          TB_BP.Text = SAV.BP.ToString();
          TB_PM.Text = SAV.GetRecord(63).ToString();
  
@@ -691,7 +691,7 @@ index 8ca78f506..783dedc23 100644
          MT_Hours.Text = SAV.PlayedHours.ToString();
          MT_Minutes.Text = SAV.PlayedMinutes.ToString();
          MT_Seconds.Text = SAV.PlayedSeconds.ToString();
-@@ -228,7 +230,7 @@ private void Save()
+@@ -230,7 +232,7 @@ private void Save()
          if (SAV is ISaveBlock6Main xyao)
          {
              for (int i = 0; i < MaisonBlock.MaisonStatCount; i++)
@@ -700,7 +700,7 @@ index 8ca78f506..783dedc23 100644
          }
  
          // Copy Position
-@@ -242,12 +244,12 @@ private void Save()
+@@ -244,12 +246,12 @@ private void Save()
              sit.R = (int)NUD_R.Value;
          }
  
@@ -715,7 +715,7 @@ index 8ca78f506..783dedc23 100644
  
          // Copy Badges
          int badgeval = 0;
-@@ -256,9 +258,9 @@ private void Save()
+@@ -258,9 +260,9 @@ private void Save()
          SAV.Badges = badgeval;
  
          // Save PlayTime
@@ -757,10 +757,10 @@ index 4bd924f3b..a5847f583 100644
                  break;
          }
 diff --git a/PKHeX.WinForms/Subforms/Save Editors/Gen7/SAV_Trainer7.cs b/PKHeX.WinForms/Subforms/Save Editors/Gen7/SAV_Trainer7.cs
-index af6c79af9..2548573ae 100644
+index ee1ff956c..75d1586fb 100644
 --- a/PKHeX.WinForms/Subforms/Save Editors/Gen7/SAV_Trainer7.cs	
 +++ b/PKHeX.WinForms/Subforms/Save Editors/Gen7/SAV_Trainer7.cs	
-@@ -133,6 +133,7 @@ private void GetTextBoxes()
+@@ -134,6 +134,7 @@ private void GetTextBoxes()
          catch { GB_Map.Enabled = false; }
  
          // Load Play Time
@@ -768,7 +768,7 @@ index af6c79af9..2548573ae 100644
          MT_Hours.Text = SAV.PlayedHours.ToString();
          MT_Minutes.Text = SAV.PlayedMinutes.ToString();
          MT_Seconds.Text = SAV.PlayedSeconds.ToString();
-@@ -351,7 +352,7 @@ private void SaveTrainerInfo()
+@@ -352,7 +353,7 @@ private void SaveTrainerInfo()
          }
  
          // Save PlayTime
@@ -840,10 +840,10 @@ index e548d005f..374c41a7f 100644
          LoadItems(AllItems);
          WinFormsUtil.Asterisk();
 diff --git a/PKHeX.WinForms/Subforms/Save Editors/Gen8/SAV_Trainer8.cs b/PKHeX.WinForms/Subforms/Save Editors/Gen8/SAV_Trainer8.cs
-index 089e3efd7..1892222fd 100644
+index 5bd9acb3b..cef2f7fab 100644
 --- a/PKHeX.WinForms/Subforms/Save Editors/Gen8/SAV_Trainer8.cs	
 +++ b/PKHeX.WinForms/Subforms/Save Editors/Gen8/SAV_Trainer8.cs	
-@@ -92,6 +92,7 @@ private void GetTextBoxes()
+@@ -93,6 +93,7 @@ private void GetTextBoxes()
          catch { GB_Map.Enabled = false; }
  
          // Load Play Time
@@ -851,7 +851,7 @@ index 089e3efd7..1892222fd 100644
          MT_Hours.Text = SAV.PlayedHours.ToString();
          MT_Minutes.Text = SAV.PlayedMinutes.ToString();
          MT_Seconds.Text = SAV.PlayedSeconds.ToString();
-@@ -196,7 +197,7 @@ private void SaveTrainerInfo()
+@@ -197,7 +198,7 @@ private void SaveTrainerInfo()
          }
  
          // Save PlayTime

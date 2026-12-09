@@ -87,7 +87,7 @@ repository, not in this one; the dumps are never versioned.
 | Component | License | How it is used |
 |---|---|---|
 | .NET and .NET for Android (Microsoft) | MIT | App platform. |
-| Avalonia UI 12.1.3 (AvaloniaUI) | MIT | User interface. |
+| Avalonia UI 12.1.6 (AvaloniaUI) | MIT | User interface. |
 | SkiaSharp 3.119.4 (Microsoft / Mono) | MIT | Rendering. |
 | CommunityToolkit.Mvvm 8.4.2 (.NET Foundation) | MIT | View models. |
 | QRCoder 1.7.0 | MIT | Pokémon QR codes. |
@@ -201,7 +201,7 @@ trabajo, no en este; los volcados nunca se versionan.
 | Componente | Licencia | Cómo se usa |
 |---|---|---|
 | .NET y .NET para Android (Microsoft) | MIT | Plataforma de la app. |
-| Avalonia UI 12.1.3 (AvaloniaUI) | MIT | Interfaz. |
+| Avalonia UI 12.1.6 (AvaloniaUI) | MIT | Interfaz. |
 | SkiaSharp 3.119.4 (Microsoft / Mono) | MIT | Dibujo. |
 | CommunityToolkit.Mvvm 8.4.2 (.NET Foundation) | MIT | Modelo de vistas. |
 | QRCoder 1.7.0 | MIT | Generar los códigos QR de los Pokémon. |

@@ -56,6 +56,9 @@ public sealed record CarpetaListada(string Nombre, string Ubicacion, bool EnLaAp
 /// Lo que PKHeX busca por unidades (tarjetas SD de 3DS y Switch: <c>Get3DSBackupPaths</c>, <c>GetSwitchBackupPaths</c>) no aplica: Android no da unidades ni rutas, y una tarjeta SD se elige como carpeta.
 /// SOLO LEE: abrir pasa por la sesión de siempre (copia privada) y borrar solo afecta a las copias de la carpeta de copias de la app.
 /// </summary>
+/// <summary>Copias en la carpeta de copias de la app y lo que ocupan (auditoría N-04).</summary>
+public sealed record ResumenCopiasApp(int Cantidad, long Bytes);
+
 public sealed class ModeloCarpetas(IAjustesPkhex ajustes, IAlmacenDocumentos? documentos = null, IAlmacenCarpetas? carpetas = null, Func<IReadOnlyList<RecienteRef>>? recientes = null)
 {
     /// <summary>Lo que PKHeX llama «PKHeX Backups» en la lista de carpetas.</summary>
@@ -322,6 +325,74 @@ public sealed class ModeloCarpetas(IAjustesPkhex ajustes, IAlmacenDocumentos? do
                 return null;
         }
     }
+
+    // ------------------------------------------------------------------------------------------------ copias de la app (auditoría N-04)
+    /// <summary>
+    /// Cuántas copias se dejan al «Limpiar las antiguas». Las copias al cargar no rotan nunca (como en PKHeX) y las de antes de guardar se quedan en 30: quien abre muchas partidas de Switch acumulaba
+    /// megas que no veía, y todas viven en la carpeta privada de la app, que Android borra al desinstalarla (<c>allowBackup="false"</c>).
+    /// </summary>
+    public const int CopiasQueSeConservan = 10;
+
+    private IEnumerable<FileInfo> ArchivosCopias()
+    {
+        var (dir, _) = CopiasPkhex.Carpeta(A);
+        if (!Directory.Exists(dir)) return [];
+        try { return new DirectoryInfo(dir).GetFiles().OrderByDescending(f => f.LastWriteTimeUtc).ToList(); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return []; }
+    }
+
+    /// <summary>Cuántas copias hay en la carpeta de copias de la app y cuánto ocupan.</summary>
+    public ResumenCopiasApp ResumenCopias()
+    {
+        var l = ArchivosCopias().ToList();
+        return new(l.Count, l.Sum(f => f.Length));
+    }
+
+    /// <summary>Lo que borraría <see cref="LimpiarCopias"/>: las copias más antiguas pasadas las <paramref name="conservar"/> más recientes.</summary>
+    public ResumenCopiasApp CopiasSobrantes(int conservar = CopiasQueSeConservan)
+    {
+        var l = ArchivosCopias().Skip(conservar).ToList();
+        return new(l.Count, l.Sum(f => f.Length));
+    }
+
+    /// <summary>«Limpiar las antiguas»: borra las copias más antiguas y deja las <paramref name="conservar"/> más recientes. Solo toca la carpeta de copias de la app.</summary>
+    public ResumenCopiasApp LimpiarCopias(int conservar = CopiasQueSeConservan)
+    {
+        var borradas = 0; long liberados = 0;
+        foreach (var f in ArchivosCopias().Skip(conservar))
+        {
+            var largo = f.Length;
+            try { f.Delete(); borradas++; liberados += largo; }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+        }
+        return new(borradas, liberados);
+    }
+
+    /// <summary>«Exportar todas…»: copia cada copia de la app, con su nombre, a una carpeta del usuario (fuera de la app, sobrevive a desinstalarla). Devuelve las exportadas y las que fallaron.</summary>
+    public async Task<(int Exportadas, int Fallidas)> ExportarCopiasAsync(CarpetaRef destino, CancellationToken cancelar = default)
+    {
+        if (carpetas is null || documentos is null) throw new InvalidOperationException(IdiomaInterfaz.T("Ajustes.Carpetas.NoDisponible"));
+        int bien = 0, mal = 0;
+        foreach (var f in ArchivosCopias())
+        {
+            cancelar.ThrowIfCancellationRequested();
+            try
+            {
+                var bytes = await File.ReadAllBytesAsync(f.FullName, cancelar).ConfigureAwait(false);
+                var doc = await carpetas.CrearEnCarpetaAsync(destino, f.Name, cancelar).ConfigureAwait(false);
+                await documentos.EscribirAsync(doc, bytes, cancelar).ConfigureAwait(false);
+                bien++;
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or NotSupportedException) { mal++; }
+        }
+        return (bien, mal);
+    }
+
+    /// <summary>Un tamaño en KB o MB, con la cultura de la interfaz.</summary>
+    public static string Tamano(long bytes)
+        => bytes < 1024 * 1024
+            ? $"{Math.Max(1, (bytes + 1023) / 1024).ToString(System.Globalization.CultureInfo.CurrentCulture)} KB"
+            : $"{(bytes / (1024d * 1024d)).ToString("0.#", System.Globalization.CultureInfo.CurrentCulture)} MB";
 
     // ------------------------------------------------------------------------------------------------ borrar
     /// <summary>

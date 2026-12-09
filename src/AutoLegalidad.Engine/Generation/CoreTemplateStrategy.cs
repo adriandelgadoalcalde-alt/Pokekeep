@@ -111,6 +111,9 @@ public sealed class CoreTemplateStrategy : IGenerationStrategy
             // Hito 3b: una evolucion por intercambio (o que el Core solo admite tras pasar por otro entrenador: Kanto en SM, p. ej.) exige un manejador distinto del OT. Se ofrece primero la
             // version sin intercambiar y despues la intercambiada; el validador oficial decide.
             var variants = new List<PKM> { basePk };
+            // P-05 (auditoria de dic-2026): en una incursion de Gen. 9 el Core sortea la habilidad sin mirar el criterio (Encounter9RNG.GenerateData: «Ability can be changed by
+            // Capsule/Patch»), asi que la plantilla perdia la habilidad del usuario en la mitad de los intentos. Primero se ofrece la copia con la habilidad pedida; el validador decide.
+            if (WithRequestedAbility(basePk, conv, ctx) is { } withAbility) variants.Insert(0, withAbility);
             // Huevo de tarjeta cuyo entrenador pone el receptor: primero se ofrece el huevo con el entrenador que ya tenia el Pokemon del usuario (OT, TID, SID, genero) y despues el del receptor;
             // el validador oficial decide (ambos son legales para el Core: la rama de huevo de IsMatchExact no los compara).
             if (eggCardReceiverOt && wantOt.Length != 0 && KeepUserTrainer(basePk, ctx.Original) is { } keptTrainer) variants.Insert(0, keptTrainer);
@@ -121,6 +124,22 @@ public sealed class CoreTemplateStrategy : IGenerationStrategy
                 foreach (var v in Variants(variant, ctx)) yield return v;
             if (ownTrainer) yield break; // identidad hallada: no hace falta seguir buscando entre miles de muestras
         }
+    }
+
+    /// <summary>
+    /// Copia con la habilidad pedida cuando el generador del Core no la respeta (incursiones de Gen. 9: la habilidad se puede cambiar con Capsula o Parche, y el Core la sortea).
+    /// <c>null</c> si no aplica o ya la tiene. No decide la legalidad: la copia pasa por el validador oficial como cualquier otro candidato.
+    /// </summary>
+    internal static PKM? WithRequestedAbility(PKM created, IEncounterConvertible conv, GenerationContext ctx)
+    {
+        var wanted = ctx.Traits.Ability;
+        if (conv is not ITeraRaid9 || wanted < 0 || created.Ability == wanted) return null;
+        if (created.PersonalInfo is not IPersonalAbility12 pi) return null;
+        var index = wanted == pi.Ability1 ? 0 : wanted == pi.Ability2 ? 1 : created.PersonalInfo is IPersonalAbility12H h && wanted == h.AbilityH ? 2 : -1;
+        if (index < 0) return null;
+        var copy = created.Clone();
+        copy.RefreshAbility(index);
+        return copy.Ability == wanted ? copy : null;
     }
 
     /// <summary>Tarjetas de huevo cuyo entrenador (OT, TID, SID, genero) lo pone el receptor y no la tarjeta: PGF (PGF.cs:272-278).</summary>
@@ -204,7 +223,7 @@ public sealed class CoreTemplateStrategy : IGenerationStrategy
         {
             // Algunos generadores del Core no terminan con criterios imposibles (variocolor en un encuentro que no lo admite...): llamada con plazo (GuardedCore).
             // 1.3.1: lo que nace en otra edición se crea con el entrenador de «tu otro cartucho» (OtherCartridge): mismo nombre, otro ID fijo por edición.
-            var tr = trainer ?? OtherCartridge.For(conv, ctx.Dest);
+            var tr = trainer ?? OtherCartridgeDestination.For(conv, ctx.Dest);
             if (!GuardedCore.TryCall(() => conv.ConvertToPKM(tr, criteria), TimeSpan.FromSeconds(3), out var raw) || raw is null) return null;
             var converted = raw.GetType() == ctx.Dest.EntityType ? raw : EntityConverter.ConvertToType(raw, ctx.Dest.EntityType, out _);
             CoreGeneratorFixups.Apply(converted, conv); // defectos conocidos del generador del Core en 3 intercambios (Trade4PID, Trade7b, Trade8b)

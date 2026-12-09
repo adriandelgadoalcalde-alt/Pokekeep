@@ -16,6 +16,7 @@ public sealed record EventDateWindow(DateOnly Start, DateOnly? End, bool FromTra
 /// <summary>
 /// Lectura de SOLO LECTURA del catalogo del Hito 1. La generacion (Hito 2+) lee UNICAMENTE las vistas <c>v_encounter_generable</c> y
 /// <c>v_artifact_generable</c> (barrera de la regla 8) y la tabla <c>availability</c> (hechos de presencia del Core), nunca <c>encounter</c> a pelo.
+/// NO es seguro entre hilos (una conexión sin candado): una instancia por solicitud o por hilo, como hacen el Worker y el motor de Android (auditoría T-06).
 /// </summary>
 public sealed class CatalogReader : IDisposable
 {
@@ -59,8 +60,32 @@ public sealed class CatalogReader : IDisposable
         return reasons;
     }
 
-    /// <summary>Claves de encuentro aprobadas para generar (vista <c>v_encounter_generable</c>), cargadas una vez.</summary>
+    /// <summary>Claves de encuentro aprobadas para generar (vista <c>v_encounter_generable</c>), TODAS, cargadas una vez. Para recorrerlas (pruebas, bancos); el motor pregunta con <see cref="IsGenerableKey"/>.</summary>
     public IReadOnlySet<string> GenerableKeys => GenerableOverrideForTests ?? (_generable ??= LoadGenerable());
+
+    /// <summary>Si ya se cargaron todas las claves generables (diagnóstico y pruebas).</summary>
+    public bool GenerableKeysLoaded => _generable is not null;
+
+    private Dictionary<string, bool>? _generableLookups;
+
+    /// <summary>
+    /// Si la clave está aprobada para generar. Auditoría T-04/O-11 (7-dic-2026): cargar las 17.883 claves cuesta 14-32 ms y el Worker de escritorio (un proceso por solicitud) y el
+    /// <c>CatalogReader</c> de cada solicitud en Android lo pagaban siempre; una consulta por clave cuesta unos 0,03 ms y una solicitud pregunta por unas pocas decenas. Si el conjunto
+    /// entero ya está cargado (o lo sustituye una prueba), se usa ese.
+    /// </summary>
+    public bool IsGenerableKey(string key)
+    {
+        if (GenerableOverrideForTests is { } prueba) return prueba.Contains(key);
+        if (_generable is { } todas) return todas.Contains(key);
+        _generableLookups ??= new Dictionary<string, bool>(StringComparer.Ordinal);
+        if (_generableLookups.TryGetValue(key, out var si)) return si;
+        using var cmd = _c.CreateCommand();
+        cmd.CommandText = "SELECT 1 FROM v_encounter_generable WHERE encounter_key = $k LIMIT 1";
+        cmd.Parameters.AddWithValue("$k", key);
+        si = cmd.ExecuteScalar() is not null;
+        _generableLookups[key] = si;
+        return si;
+    }
 
     /// <summary>SOLO PRUEBAS: sustituye el conjunto generable para comprobar que la barrera de la regla 8 rechaza lo que no esta aprobado.</summary>
     public IReadOnlySet<string>? GenerableOverrideForTests { get; set; }

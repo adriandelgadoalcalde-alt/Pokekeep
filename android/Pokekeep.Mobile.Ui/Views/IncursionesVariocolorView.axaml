@@ -1,0 +1,60 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="clr-namespace:Pokekeep.Mobile.Ui.Design"
+             xmlns:i="clr-namespace:Pokekeep.Mobile.Ui.Herramientas.Incursiones"
+             x:Class="Pokekeep.Mobile.Ui.Views.IncursionesVariocolorView"
+             x:DataType="i:IncursionesVariocolorViewModel">
+  <!-- I-08: incursiones teracristal variocolor de la partida abierta -->
+  <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <StackPanel Margin="16,0,16,24" Spacing="10">
+      <Button Classes="texto" HorizontalAlignment="Left" Command="{Binding VolverCommand}" Padding="8,0" MinHeight="48" AutomationProperties.Name="{DynamicResource Loc.ImportarHex.VolverHerramientas}">
+        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8"><d:Icono Glifo="ArrowLeft" Width="20" Height="20" VerticalAlignment="Center" /><d:TextoEntero Grid.Column="1" Text="{DynamicResource Loc.ImportarHex.VolverHerramientas}" TextWrapping="Wrap" VerticalAlignment="Center" /></Grid>
+      </Button>
+      <StackPanel Spacing="2" Margin="0,4,0,4">
+        <TextBlock Classes="titulo" Text="{Binding Titulo}" TextWrapping="Wrap" />
+        <TextBlock Classes="sec" TextWrapping="Wrap" Text="{Binding Subtitulo}" />
+      </StackPanel>
+      <TextBlock Name="ResumenIncursiones" Text="{Binding Resumen}" FontWeight="Medium" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+      <CheckBox Name="SoloVariocolor" IsChecked="{Binding SoloVariocolor}" MinHeight="48">
+        <TextBlock Text="{DynamicResource Loc.Incursiones.SoloVariocolor}" TextWrapping="Wrap" />
+      </CheckBox>
+      <Border Classes="tarjeta" Padding="14,10" IsVisible="{Binding SinFilas}"><TextBlock Classes="sec" Text="{DynamicResource Loc.Incursiones.NingunaVariocolor}" TextWrapping="Wrap" /></Border>
+
+      <ItemsControl ItemsSource="{Binding Filas}">
+        <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="8" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="i:IncursionVm">
+            <Border Classes="tarjeta" Padding="14,10" AutomationProperties.Name="{Binding Accesible}">
+              <StackPanel Spacing="6">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                  <StackPanel Spacing="2">
+                    <TextBlock Text="{Binding Titulo}" FontWeight="Medium" TextWrapping="Wrap" />
+                    <TextBlock Classes="sec" Text="{Binding Detalle}" TextWrapping="Wrap" />
+                  </StackPanel>
+                  <Border Grid.Column="1" Classes="insignia dorado" VerticalAlignment="Top" IsVisible="{Binding Variocolor}">
+                    <StackPanel Orientation="Horizontal" Spacing="4">
+                      <d:Icono Glifo="Sparkles" Width="14" Height="14" VerticalAlignment="Center" />
+                      <TextBlock Text="{Binding TextoVariocolor}" FontSize="12" Foreground="{DynamicResource Dorado}" VerticalAlignment="Center" />
+                    </StackPanel>
+                  </Border>
+                </Grid>
+                <ItemsControl ItemsSource="{Binding Candidatos}">
+                  <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel ItemSpacing="8" LineSpacing="4" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="i:CandidatoIncursionVm">
+                      <StackPanel Orientation="Horizontal" Spacing="4">
+                        <d:SpritePokemon UnSoloPokemon="True" Width="40" Height="34" Especie="{Binding Especie}" Forma="{Binding Forma}" Contexto="{Binding Contexto}" Modo="{Binding Modo}" Brillante="{Binding Variocolor}" Foreground="{DynamicResource TextoSecundario}" VerticalAlignment="Center" />
+                        <TextBlock Text="{Binding Texto}" TextWrapping="Wrap" MaxWidth="220" VerticalAlignment="Center" />
+                      </StackPanel>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <TextBlock Classes="sec" Text="{Binding Nota}" TextWrapping="Wrap" IsVisible="{Binding HayNota}" />
+              </StackPanel>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

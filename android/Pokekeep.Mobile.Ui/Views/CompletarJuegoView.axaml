@@ -99,6 +99,16 @@
             <TextBlock Name="TextoCapacidad" Text="{Binding Capacidad}" FontWeight="Bold" TextWrapping="Wrap" />
           </StackPanel>
         </Border>
+        <!-- I-07: lo que falta y ya está en el banco se trae con «Sacar a la partida» del banco antes de generar nada -->
+        <Border Name="TarjetaDelBanco" Classes="tarjeta" Padding="14,10" IsVisible="{Binding HayDelBanco}">
+          <StackPanel Spacing="8">
+            <TextBlock Name="TextoDelBanco" Text="{Binding TextoDelBanco}" FontWeight="Medium" TextWrapping="Wrap" />
+            <TextBlock Classes="sec" Text="{Binding AyudaDelBanco}" TextWrapping="Wrap" />
+            <Button Name="BotonTraerDelBanco" HorizontalAlignment="Stretch" MinHeight="48" Command="{Binding TraerDelBancoCommand}" AutomationProperties.Name="{DynamicResource Loc.CompletarJuego.TraerDelBanco}" AutomationProperties.HelpText="{Binding TextoDelBanco}">
+              <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8" HorizontalAlignment="Center"><d:Icono Glifo="Package" Width="20" Height="20" VerticalAlignment="Center" /><d:TextoEntero Grid.Column="1" Text="{DynamicResource Loc.CompletarJuego.TraerDelBanco}" TextWrapping="Wrap" TextAlignment="Center" VerticalAlignment="Center" /></Grid>
+            </Button>
+          </StackPanel>
+        </Border>
         <Button Name="BotonContinuar" Classes="primario" HorizontalAlignment="Stretch" Command="{Binding SiguienteCommand}" IsEnabled="{Binding PuedeAvanzar}" AutomationProperties.Name="{DynamicResource Loc.CompletarJuego.Continuar}" AutomationProperties.HelpText="{DynamicResource Loc.CompletarJuego.PasaVistaPreviaTodavia}">
           <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center"><TextBlock Text="{DynamicResource Loc.CompletarJuego.Continuar}" /><d:Icono Glifo="ChevronRight" Width="20" Height="20" /></StackPanel>
         </Button>

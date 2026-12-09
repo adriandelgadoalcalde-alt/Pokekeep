@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pokekeep contributors
-using System.Text.Json;
 using PKHeX.Core;
 using Pokekeep.Mobile.Ui.Ajustes.Pkhex;
 using Pokekeep.Mobile.Ui.Localizacion;
@@ -85,44 +84,9 @@ public static class ModeloShowdown
         return new ResultadoImportarSet(set, null, reformateado, invalidas, sets.Count);
     }
 
-    // El Core trae «setparse_es.json» SIN traducir (es idéntico al inglés: «Unrecognized: …»). Pokekeep es en castellano de España: mientras el Core no lo traduzca se usa esta traducción; si el Core la trae,
-    // manda la del Core (la prueba compara plantilla a plantilla y avisa cuando el Core cambie).
-    private const string JsonErroresEs = """
-    {
-      "LineLength": "La línea supera la longitud máxima admitida: {0}",
-      "TokenUnknown": "No se reconoce: {0}",
-      "TokenFailParse": "No se pudo interpretar: {0}",
-      "MoveCountTooMany": "Se han indicado demasiados movimientos: {0}",
-      "MoveSlotAlreadyUsed": "Esa posición de movimiento ya está ocupada: {0}",
-      "MoveDuplicate": "Movimiento repetido: {0}",
-      "MoveUnrecognized": "Movimiento no reconocido: {0}",
-      "ItemUnrecognized": "Objeto equipado no reconocido: {0}",
-      "AbilityDeclaration": "La habilidad ya se había indicado: {0}",
-      "AbilityUnrecognized": "Habilidad no reconocida: {0}",
-      "AbilityAlreadySpecified": "La habilidad ya estaba especificada: {0}",
-      "NatureUnrecognized": "Naturaleza no reconocida: {0}",
-      "NatureAlreadySpecified": "La naturaleza ya estaba especificada: {0}",
-      "HiddenPowerUnknownType": "Tipo de Poder Oculto no reconocido: {0}",
-      "HiddenPowerIncompatibleIVs": "El tipo de Poder Oculto no es compatible con los IV: {0}",
-      "NatureEffortAmpDeclaration": "La naturaleza o el refuerzo por esfuerzo ya se había indicado: {0}",
-      "NatureEffortAmpUnknown": "Refuerzo de naturaleza por esfuerzo desconocido: {0}",
-      "NatureEffortAmpAlreadySpecified": "El refuerzo de naturaleza por esfuerzo ya estaba especificado: {0}",
-      "NatureEffortAmpConflictNature": "El refuerzo por esfuerzo indicado choca con la naturaleza especificada antes.",
-      "NatureAmpNoPlus": "Falta el refuerzo «+» de la naturaleza.",
-      "NatureAmpNoMinus": "Falta el refuerzo «-» de la naturaleza."
-    }
-    """;
-
-    /// <summary>Los textos de las líneas no válidas (<c>BattleTemplateParseErrorLocalization.Get(CurrentLanguage)</c> en PKHeX). Para «es», la traducción de arriba mientras el Core siga con el inglés.</summary>
-    public static BattleTemplateParseErrorLocalization LocalizacionErrores(string idioma)
-    {
-        var propia = BattleTemplateParseErrorLocalization.Get(idioma);
-        if (idioma != "es") return propia;
-        var ctx = BattleTemplateParseErrorLocalizationContext.Default.BattleTemplateParseErrorLocalization;
-        var ingles = BattleTemplateParseErrorLocalization.Get("en");
-        if (JsonSerializer.Serialize(propia, ctx) != JsonSerializer.Serialize(ingles, ctx)) return propia;   // el Core ya lo traduce
-        return JsonSerializer.Deserialize(JsonErroresEs, ctx)!;
-    }
+    /// <summary>Los textos de las líneas no válidas (<c>BattleTemplateParseErrorLocalization.Get(CurrentLanguage)</c> en PKHeX). Desde PKHeX 26.12.02 el Core trae
+    /// <c>setparse_es.json</c> traducido y manda el suyo, como estaba decidido; antes Pokekeep llevaba aquí su propia traducción mientras el Core seguía en inglés.</summary>
+    public static BattleTemplateParseErrorLocalization LocalizacionErrores(string idioma) => BattleTemplateParseErrorLocalization.Get(idioma);
 
     /// <summary>El aviso de líneas no válidas tal y como lo da PKHeX: «Líneas no válidas detectadas:» y cada línea en la suya (<c>Alert(MsgSimulatorInvalid, lines)</c>).</summary>
     public static string TextoLineasNoValidas(ResultadoImportarSet r) => MessageStrings.MsgSimulatorInvalid + Environment.NewLine + Environment.NewLine + string.Join(Environment.NewLine, r.LineasNoValidas);

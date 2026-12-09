@@ -19,17 +19,22 @@ namespace Pokekeep.Mobile;
 /// (el despachador de la Shell). <c>SingleTask</c>: con la app abierta, el archivo llega por <see cref="OnNewIntent"/> a la misma actividad.
 /// Teclado: Teclado: <c>AdjustResize</c> (Android encoge la ventana y TopLevel.InputPane.OccludedRect mide ese mismo hueco): NO se suma otro relleno por el teclado (plan 8.4.4, ADR 0056).
 /// </summary>
-// X23: los proveedores pueden entregar una URI opaca (sin extensión) y MIME variable.
-// SEND lleva el documento en EXTRA_STREAM: no se puede filtrar su ruta en el resolver.
-// En ambos casos la aceptación final sigue siendo del Core, antes de abrir la partida.
-[IntentFilter(new[] { Intent.ActionSend }, Categories = new[] { Intent.CategoryDefault }, DataMimeType = "*/*")]
-[IntentFilter(new[] { Intent.ActionView }, Categories = new[] { Intent.CategoryDefault }, DataScheme = "content", DataMimeType = "*/*")]
-[IntentFilter(new[] { Intent.ActionView }, Categories = new[] { Intent.CategoryDefault }, DataScheme = "file", DataMimeType = "*/*")]
+// X23: los proveedores pueden entregar una URI opaca (sin extensión); SEND lleva el documento en EXTRA_STREAM, sin ruta que filtrar.
+// A-06 (dic-2026): sin filtros «*/*» sin ruta. Pokekeep salía en «Compartir» y «Abrir con» de cualquier foto, PDF o vídeo. Medido en el
+// emulador: MediaStore (Files de Google) da application/octet-stream a .sav, .dsv, .srm, .gci, .dat, .fla, .SaveRAM, .pk9, .pb8, .wc9, .bin y
+// «main», y application/zip al .zip; Material Files manda typ=*/*, que Android casa con cualquier filtro que declare tipos. Las URI opacas
+// entran por la lista de tipos de abajo y las que tienen extensión, por los patrones de ruta. Sin esquema file://: RecibirArchivo solo
+// acepta content:// (desde Android 7 ningún gestor actual comparte rutas file://), y anunciarlo abría Pokekeep sin hacer nada.
+// La aceptación final sigue siendo del Core, antes de abrir la partida.
 // Lista de SaveFileMetadata.CustomSaveExtensions del Core; bin/raw/bak ya se admitían.
 // Dos barras REALES en el XML: las cadenas verbatim las conservan; aapt consume
 // una y PatternMatcher recibe el escape del punto literal (X30).
-[IntentFilter(new[] { Intent.ActionView }, Categories = new[] { Intent.CategoryDefault }, DataSchemes = new[] { "content", "file" }, DataHost = "*", DataMimeType = "*/*",
-    DataPathPatterns = new[] { @".*\\.sav", @".*\\..*\\.sav", @".*\\..*\\..*\\.sav", @".*\\.dat", @".*\\.gci", @".*\\.dsv", @".*\\.srm", @".*\\.fla", @".*\\.SaveRAM", @".*/main" })]
+// «main» va repetido por profundidad: el «.*» de PatternMatcher no retrocede (se para en la primera barra), así que «.*/main» solo casaba con
+// /carpeta/main. Medido con cmd package query-activities en el emulador (dic-2026, A-06).
+[IntentFilter(new[] { Intent.ActionView }, Categories = new[] { Intent.CategoryDefault }, DataScheme = "content", DataHost = "*", DataMimeType = "*/*",
+    DataPathPatterns = new[] { @".*\\.sav", @".*\\..*\\.sav", @".*\\..*\\..*\\.sav", @".*\\.dat", @".*\\.gci", @".*\\.dsv", @".*\\.srm", @".*\\.fla", @".*\\.SaveRAM", @".*/main", @".*/.*/main", @".*/.*/.*/main", @".*/.*/.*/.*/main", @".*/.*/.*/.*/.*/main",
+        @".*/.*/.*/.*/.*/.*/main", @".*/.*/.*/.*/.*/.*/.*/main", @".*/.*/.*/.*/.*/.*/.*/.*/main", @".*/.*/.*/.*/.*/.*/.*/.*/.*/main", @".*/.*/.*/.*/.*/.*/.*/.*/.*/.*/main",
+        @".*/.*/.*/.*/.*/.*/.*/.*/.*/.*/.*/main", @".*/.*/.*/.*/.*/.*/.*/.*/.*/.*/.*/.*/main", @".*/.*/.*/.*/.*/.*/.*/.*/.*/.*/.*/.*/.*/main", @".*/.*/.*/.*/.*/.*/.*/.*/.*/.*/.*/.*/.*/.*/main" })]
 [Activity(
     Label = "Pokekeep",
     Theme = "@style/Theme.Pokekeep",
@@ -81,6 +86,7 @@ public class MainActivity : AvaloniaMainActivity
             Pokekeep.Mobile.Ui.Design.KeyboardAwareLayout.TecladoDelSistemaVisible = () => Window?.DecorView?.RootWindowInsets is { } insets
                 ? insets.IsVisible(global::Android.Views.WindowInsets.Type.Ime()) : null;
         base.OnCreate(savedInstanceState);
+        AccesibilidadAndroid.Envolver(this);   // A-04: TalkBack lee el nombre de cada control y su ayuda como pista (no la ayuda en su lugar)
         _refresco = new RefrescoAndroid(this);
         _refresco.Aplicar();   // la ventana ya existe: el modo preferido vale desde el primer fotograma (la superficie se pide al crearse)
         AtajosAndroid.Publicar(this);
@@ -136,6 +142,7 @@ public class MainActivity : AvaloniaMainActivity
     protected override void OnResume()
     {
         base.OnResume();
+        AccesibilidadAndroid.Envolver(this);   // por si Avalonia recreó su vista
         _refresco?.Aplicar();
         ShellViewModel.RevalidarRecientesEnPrimerPlano();
         RevisarTeclado();

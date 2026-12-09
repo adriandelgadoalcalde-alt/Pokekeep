@@ -29,10 +29,11 @@ public static class AcercaDeModelo
     public static string AvisoPrivacidad => AppIdioma.T("Tus guardados y los datos del entrenador se quedan en tu equipo: Pokekeep no usa la red y nunca los envía a ningún servicio externo.", "Your saves and trainer data stay on your device: Pokekeep does not use the network and never sends them to any external service.");
 
     public static IReadOnlyList<Credito> Creditos => [
-        new(AppIdioma.T("PKHeX, de Kurt «kwsch» y colaboradores (github.com/kwsch/PKHeX)", "PKHeX, by Kurt “kwsch” and contributors (github.com/kwsch/PKHeX)"), "GPL-3.0-or-later", AppIdioma.T("Base del producto: el editor y el motor de legalidad (PKHeX.Core) en su versión 26.10.18, sin cambios de legalidad.", "Foundation of the product: the editor and the legality engine (PKHeX.Core) in its version 26.10.18, with no legality changes.")),
+        new(AppIdioma.T("PKHeX, de Kurt «kwsch» y colaboradores (github.com/kwsch/PKHeX)", "PKHeX, by Kurt “kwsch” and contributors (github.com/kwsch/PKHeX)"), "GPL-3.0-or-later", AppIdioma.T("Base del producto: el editor y el motor de legalidad (PKHeX.Core) en su versión 26.12.02, sin cambios de legalidad.", "Foundation of the product: the editor and the legality engine (PKHeX.Core) in its version 26.12.02, with no legality changes.")),
         new(AppIdioma.T("Auto Legality Mod, de PKHeX-Plugins (santacrab2, architdate)", "Auto Legality Mod, from PKHeX-Plugins (santacrab2, architdate)"), "MIT", AppIdioma.T("Motor de generación, encapsulado tras un adaptador propio; cada resultado se vuelve a comprobar con el Core oficial.", "Generation engine, encapsulated behind its own adapter; every result is checked again with the official Core.")),
         new(AppIdioma.T("Project Pokémon: EventsGallery", "Project Pokémon: EventsGallery"), AppIdioma.T("Sin licencia declarada", "No license declared"), AppIdioma.T("Fuente de los datos de eventos; ver el aviso de arriba.", "Source of the event data; see the notice above.")),
         new("Project Pokémon: PoGoEncTool", "AGPL-3.0", AppIdioma.T("Solo sus datos (ventanas de Pokémon GO); no se copia ni se enlaza su código.", "Only its data (Pokémon GO windows); its code is neither copied nor linked.")),
+        new(AppIdioma.T("Localizador de Feebas: pret (pokeemerald, pokeruby, pokeplatinum) y PKHeXFeebasLocatorPlugin de BlackShark", "Feebas locator: pret (pokeemerald, pokeruby, pokeplatinum) and BlackShark's PKHeXFeebasLocatorPlugin"), AppIdioma.T("GPL-3.0 (complemento) / pret sin licencia declarada", "GPL-3.0 (plugin) / pret with no license declared"), AppIdioma.T("Los algoritmos salen del código de pret y las casillas, de sus mapas y de la tabla del complemento; ver docs/feebas.md.", "The algorithms come from pret's code and the tiles from its maps and the plugin's table; see docs/feebas.md.")),
         new("Microsoft.Data.Sqlite y SQLite", AppIdioma.T("MIT / Apache-2.0 / dominio público", "MIT / Apache-2.0 / public domain"), AppIdioma.T("Acceso a la base de datos del catálogo.", "Access to the catalog database.")),
         new(AppIdioma.T("Avalonia UI, SkiaSharp, CommunityToolkit.Mvvm y .NET para Android", "Avalonia UI, SkiaSharp, CommunityToolkit.Mvvm and .NET for Android"), "MIT", AppIdioma.T("Interfaz y plataforma de la app de Android.", "Interface and platform of the Android app.")),
         new("QRCoder / ZXing.Net", "MIT / Apache-2.0", AppIdioma.T("Crear y leer los códigos QR de los Pokémon (Android).", "Creating and reading Pokémon QR codes (Android).")),
@@ -42,6 +43,12 @@ public static class AcercaDeModelo
 
     /// <summary>De la más reciente a la más antigua. Resumido de <c>bitacora.md</c>; cada versión con su fecha real de publicación.</summary>
     public static IReadOnlyList<NovedadVersion> Novedades => [
+        new("1.4.0", FechaVisible("8-dic-2026"), AppIdioma.T("Herramientas nuevas, APK ligera y un arranque más rápido.", "New tools, a lite APK and a faster start."),
+        [
+            AppIdioma.T("Pokémon por lugar, incursiones variocolor de Escarlata y Púrpura, localizador de Feebas, cajas en el banco, órdenes de caja propios y «Completar el juego» que mira el banco.", "Pokémon by location, Scarlet and Violet shiny raids, a Feebas finder, boxes in the bank, your own box sorts and “Complete the game” that uses your bank."),
+            AppIdioma.T("APK ligera de unos 190 MB junto a la completa, con la misma firma (clave de Pokekeep con rotación v3). En Android arranca en la mitad de tiempo y gasta menos memoria.", "A lite APK of about 190 MB next to the full one, with the same signature (Pokekeep’s key with v3 rotation). On Android it starts in half the time and uses less memory."),
+            AppIdioma.T("Windows recibe Pokémon por lugar, Tus órdenes y Exportar para otro emulador. Arreglado: la Pokédex de Leyendas Arceus cambiaba la altura y el peso al guardar con Windows en español.", "Windows gets Pokémon by location, Your sorts and Export for another emulator. Fixed: the Legends: Arceus Pokédex changed height and weight on saving with Windows in Spanish."),
+        ]),
         new("1.3.3", FechaVisible("6-dic-2026"), AppIdioma.T("Android más fluido, 120 Hz y cuatro novedades.", "A smoother Android app, 120 Hz and four new features."),
         [
             AppIdioma.T("120 Hz en los móviles que los tienen, con el ajuste Pantalla › «Frecuencia de refresco» (Automática, Máxima o Ahorro). Animaciones en el compositor y pestañas y editor que abren antes.", "120 Hz on phones that have it, with the Display › “Refresh rate” setting (Automatic, Maximum or Battery saver). Animations on the compositor, and tabs and the editor open faster."),
@@ -228,6 +235,22 @@ public static class AcercaDeModelo
         var real = VersionEnsamblado();
         var man = VersionManifiesto(carpetaBase);
         return man is null ? AppIdioma.F("Versión {0} (desarrollo)", "Version {0} (development)", real) : man == real ? AppIdioma.F("Versión {0} (portable)", "Version {0} (portable)", real) : AppIdioma.F("Versión {0} (el manifiesto del paquete dice {1})", "Version {0} (the package manifest says {1})", real, man);
+    }
+
+    // ---- I-05 / A-07 (1.4.0): «Buscar versiones nuevas». Como en Android, solo abre la página de versiones del repositorio público: la app no usa la red. ----
+
+    /// <summary>La página de versiones del repositorio público (la misma de Android).</summary>
+    public const string UrlVersiones = "https://github.com/adriandelgadoalcalde-alt/Pokekeep/releases";
+    public static string BuscarVersiones => AppIdioma.T("Buscar versiones nuevas", "Check for new versions");
+    public static string BuscarVersionesAyuda => AppIdioma.T("Abre la página de versiones de Pokekeep en el navegador", "Opens the Pokekeep releases page in the browser");
+
+    /// <summary>La versión instalada con su fecha (la de su entrada en las novedades) y cómo enterarse de las nuevas.</summary>
+    public static string TextoActualizaciones(string? carpetaBase = null)
+    {
+        var real = VersionEnsamblado();
+        return Novedades.FirstOrDefault(n => n.Version == real) is { } n
+            ? AppIdioma.F("Tienes la {0}, del {1}. Pokekeep no se conecta a internet: el botón abre la página de versiones en el navegador.", "You have {0}, from {1}. Pokekeep doesn’t connect to the internet: the button opens the releases page in the browser.", real, n.Fecha)
+            : AppIdioma.F("Tienes la {0}. Pokekeep no se conecta a internet: el botón abre la página de versiones en el navegador.", "You have {0}. Pokekeep doesn’t connect to the internet: the button opens the releases page in the browser.", real);
     }
 
     /// <summary>Todo el texto de la ventana en orden de lectura (para las pruebas).</summary>

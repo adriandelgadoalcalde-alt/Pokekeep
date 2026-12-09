@@ -10,7 +10,7 @@ namespace AutoLegalidad.Ui.Desafios;
 /// «Elegir Pokémon…» del editor de participantes del Pokéathlon: lista el equipo y todas las cajas de la partida con su sprite, nombre, caja y casilla, con búsqueda por nombre (de la especie o del mote). Al elegir
 /// devuelve el Pokémon; quien llama rellena los campos con <see cref="ParticipantePokeathlon.Desde"/>. Los Pokémon que no pueden ser participantes (especie fuera de la 1 a la 493) salen atenuados y no se pueden elegir.
 /// </summary>
-public sealed class SelectorPokemonForm : Form
+public sealed class SelectorPokemonForm : AutoLegalidad.Ui.Controls.FormularioPokekeep
 {
     private readonly record struct Entrada(PKM Pokemon, string Nombre, string Ubicacion, string Casilla, int Orden, bool Valido);
 

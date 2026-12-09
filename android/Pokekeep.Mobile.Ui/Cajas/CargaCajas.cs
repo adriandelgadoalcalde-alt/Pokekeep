@@ -11,7 +11,7 @@ public sealed record ArchivoLeido(string Nombre, byte[] Datos);
 
 /// <summary>
 /// Qué hacer con los Pokémon al ponerlos en la partida: las tres respuestas de la pregunta de PKHeX (<c>SAVEditor.GetImportSettingsOverride</c>): «Sí» = modificarlos (<see cref="EntityImportSettings.All"/>),
-/// «No» = dejarlos como están (<see cref="EntityImportSettings.None"/>) y «Cancelar» = usar los ajustes de «Escritura de ranuras» (<c>default</c>, lo que dice <c>SaveFile.SetUpdateSettings</c>).
+/// «No» = dejarlos como están (<see cref="EntityImportSettings.Verbatim"/>, byte a byte, como PKHeX 26.12.02) y «Cancelar» = usar los ajustes de «Escritura de ranuras» (<c>default</c>, lo que dice <c>SaveFile.DefaultImportFlags</c>).
 /// </summary>
 public enum AdaptarAlCargar { SegunAjustes, Modificar, NoModificar }
 
@@ -30,14 +30,14 @@ public static class CargaCajas
     public const long TopeArchivo = 0x100_0000;   // 16 MB: lo que el Core acepta de un Pokémon suelto (IsFileTooBig)
 
     /// <summary>
-    /// ¿Esta forma de colocar toca la Pokédex o los contadores de la partida? «Modificar» usa <see cref="EntityImportSettings.All"/> y «Usar los ajustes» lo que diga <c>SaveFile.SetUpdateSettings</c>. Eso NO lo
+    /// ¿Esta forma de colocar toca la Pokédex o los contadores de la partida? «Modificar» usa <see cref="EntityImportSettings.All"/> y «Usar los ajustes» lo que diga <c>SaveFile.DefaultImportFlags</c>. Eso NO lo
     /// revierte el historial de casillas (<c>ReversionLote</c> guarda casillas, no la Pokédex): el texto de «Deshacer» tiene que decirlo.
     /// </summary>
     public static bool ActualizaPokedexOContadores(AdaptarAlCargar a) => a switch
     {
         AdaptarAlCargar.Modificar => true,
         AdaptarAlCargar.NoModificar => false,
-        _ => SaveFile.SetUpdateSettings.UpdatePokeDex == EntityImportOption.Enable || SaveFile.SetUpdateSettings.UpdateRecord == EntityImportOption.Enable,
+        _ => (SaveFile.DefaultImportFlags & (EntityImportFlags.Dex | EntityImportFlags.Records)) != 0,
     };
 
     /// <summary>La frase de «Deshacer» que dice la verdad: las casillas vuelven siempre; la Pokédex y los contadores, solo si no se tocaron.</summary>
@@ -51,7 +51,7 @@ public static class CargaCajas
     public static EntityImportSettings Ajustes(AdaptarAlCargar a) => a switch
     {
         AdaptarAlCargar.Modificar => EntityImportSettings.All,
-        AdaptarAlCargar.NoModificar => EntityImportSettings.None,
+        AdaptarAlCargar.NoModificar => EntityImportSettings.Verbatim,
         _ => default,
     };
 

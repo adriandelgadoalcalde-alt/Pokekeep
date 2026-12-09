@@ -1,6 +1,35 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" android:installLocation="auto">
   <!-- Sin INTERNET (regla 15: nada sale del dispositivo). Los permisos de primer plano llegan con el servicio :motor. -->
+  <!-- I-01: los emuladores que el asistente reconoce instalados (visibilidad de paquetes de Android 11+, sin QUERY_ALL_PACKAGES). Misma lista que
+       EmuladoresAndroid.Todos; una prueba lo comprueba. Solo se pregunta si están, nada más. -->
+  <queries>
+    <package android:name="dev.eden.eden_emulator" />
+    <package android:name="dev.eden.eden_emulator.nightly" />
+    <package android:name="dev.legacy.eden_emulator" />
+    <package android:name="org.sudachi.sudachi_emu" />
+    <package android:name="org.citron.citron_emu" />
+    <package android:name="org.azahar_emu.azahar" />
+    <package android:name="io.github.lime3ds.android" />
+    <package android:name="org.citra.citra_emu" />
+    <package android:name="org.citra.citra_emu.canary" />
+    <package android:name="me.magnum.melonds" />
+    <package android:name="me.magnum.melonds.dev" />
+    <package android:name="me.magnum.melonds.nightly" />
+    <package android:name="com.dsemu.drastic" />
+    <package android:name="com.hydra.noods" />
+    <package android:name="com.retroarch" />
+    <package android:name="com.retroarch.aarch64" />
+    <package android:name="com.retroarch.ra32" />
+    <package android:name="com.fastemulator.gba" />
+    <package android:name="com.fastemulator.gbafree" />
+    <package android:name="it.dbtecno.pizzaboygba" />
+    <package android:name="it.dbtecno.pizzaboygbapro" />
+    <package android:name="it.dbtecno.pizzaboy" />
+    <package android:name="it.dbtecno.pizzaboypro" />
+    <package android:name="com.swordfish.lemuroid" />
+    <package android:name="org.dolphinemu.dolphinemu" />
+  </queries>
   <application android:label="Pokekeep"
                android:extractNativeLibs="false"
                android:allowBackup="false"

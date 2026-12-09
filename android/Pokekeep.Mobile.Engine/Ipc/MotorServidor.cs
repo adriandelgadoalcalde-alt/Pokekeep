@@ -10,7 +10,9 @@ namespace Pokekeep.Mobile.Engine.Ipc;
 /// <c>ParseSettings</c>, caches). Cada solicitud corre <see cref="EjecutorMotor"/> (en produccion <c>WorkerHost.Run</c> tal cual) sobre flujos en memoria; el diagnostico viaja como marcos de registro.
 /// Cancelar es cooperativo (el vigilante duro del Worker, que mata el proceso tras responder Timeout, sigue dentro del motor: es el comportamiento deseado).
 /// </summary>
-public sealed class MotorServidor(IAceptador aceptador, EjecutorMotor ejecutor, Func<string?> manifiestoJson, Saludo saludo, Action<int> salirDelProceso)
+/// <param name="reciclar">Auditoria T-01: se pregunta al terminar cada solicitud; si dice que si, el proceso avisa del cierre, responde y sale (como la parada dura), y la
+/// siguiente solicitud arranca un motor limpio. EngineService lo usa con <c>GuardedCore.AbandonedAlive &gt; 0</c>: hilos del Core que siguen girando sin parar.</param>
+public sealed class MotorServidor(IAceptador aceptador, EjecutorMotor ejecutor, Func<string?> manifiestoJson, Saludo saludo, Action<int> salirDelProceso, Func<bool>? reciclar = null)
 {
     /// <summary>Atiende conexiones hasta que <paramref name="parar"/> se cancela o la interfaz pide apagar.</summary>
     public void Servir(CancellationToken parar)
@@ -99,6 +101,11 @@ public sealed class MotorServidor(IAceptador aceptador, EjecutorMotor ejecutor, 
                 registro.Flush();
                 if (salida.Length == 0)
                     salida.Write(RespuestaFallo(solicitud, ResponseStatus.InternalError, "El motor terminó sin respuesta.", $"Código de salida {codigo}."));
+                if (reciclar?.Invoke() == true)
+                {
+                    AvisarCierre(flujo); EnviarRespuesta(); salirDelProceso(CodigoReciclado);
+                    return;
+                }
                 EnviarRespuesta();
             }
             catch (Exception ex) when (ex is not OutOfMemoryException)
@@ -116,6 +123,9 @@ public sealed class MotorServidor(IAceptador aceptador, EjecutorMotor ejecutor, 
         try { Marcos.Escribir(flujo, TipoMarco.Cierre, []); }
         catch (Exception ex) when (ex is IOException or ObjectDisposedException) { }
     }
+
+    /// <summary>Código con el que sale el proceso al reciclarse (auditoria T-01).</summary>
+    public const int CodigoReciclado = 3;
 
     private CancellationTokenSource? _cancelActual;
     private int _ocupado;

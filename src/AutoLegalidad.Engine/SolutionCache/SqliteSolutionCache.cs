@@ -265,7 +265,10 @@ public sealed class SqliteSolutionCache : ISolutionCache, IDisposable
         catch (Exception ex) when (ex is not OutOfMemoryException)
         {
             entry = null!;
-            return false; // fallo de SQLite al leer la fila: se trata como ausente (el motor busca)
+            // Fallo de SQLite al leer la fila (página dañada, disco): ausente para el motor (busca), pero contado y dicho en StatusText como las filas
+            // ilegibles. Antes se tragaba y la caché seguía diciendo «activa» mientras todo se buscaba de cero (auditoría T-02).
+            NoteUnreadable(key, $"SQLite: {ex.GetType().Name}: {ex.Message}");
+            return false;
         }
     }
 

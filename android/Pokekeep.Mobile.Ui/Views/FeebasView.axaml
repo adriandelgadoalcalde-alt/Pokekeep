@@ -1,0 +1,58 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="clr-namespace:Pokekeep.Mobile.Ui.Design"
+             xmlns:f="clr-namespace:Pokekeep.Mobile.Ui.Herramientas.Feebas"
+             x:Class="Pokekeep.Mobile.Ui.Views.FeebasView"
+             x:DataType="f:FeebasViewModel">
+  <!-- I-21: casillas de Feebas de la partida abierta (Ruta 119 o Monte Corona B1F) -->
+  <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <StackPanel Margin="16,0,16,24" Spacing="10">
+      <Button Classes="texto" HorizontalAlignment="Left" Command="{Binding VolverCommand}" Padding="8,0" MinHeight="48" AutomationProperties.Name="{DynamicResource Loc.ImportarHex.VolverHerramientas}">
+        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8"><d:Icono Glifo="ArrowLeft" Width="20" Height="20" VerticalAlignment="Center" /><d:TextoEntero Grid.Column="1" Text="{DynamicResource Loc.ImportarHex.VolverHerramientas}" TextWrapping="Wrap" VerticalAlignment="Center" /></Grid>
+      </Button>
+      <StackPanel Spacing="2" Margin="0,4,0,4">
+        <TextBlock Classes="titulo" Text="{Binding Titulo}" TextWrapping="Wrap" />
+        <TextBlock Classes="sec" TextWrapping="Wrap" Text="{Binding Subtitulo}" />
+      </StackPanel>
+      <TextBlock Name="ResumenFeebas" Text="{Binding Resumen}" FontWeight="Medium" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+
+      <!-- Sinnoh: la semilla cambia cada día; se pueden ver los siguientes -->
+      <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8" IsVisible="{Binding EsCorona}">
+        <Button Name="DiaAnterior" Command="{Binding DiaAnteriorCommand}" MinHeight="48" MinWidth="48" Padding="8,0" AutomationProperties.Name="{DynamicResource Loc.Feebas.DiaAnterior}">
+          <d:Icono Glifo="ChevronLeft" Width="20" Height="20" />
+        </Button>
+        <TextBlock Grid.Column="1" Text="{Binding TextoDia}" TextWrapping="Wrap" VerticalAlignment="Center" HorizontalAlignment="Center" TextAlignment="Center" />
+        <Button Name="DiaSiguiente" Grid.Column="2" Command="{Binding DiaSiguienteCommand}" MinHeight="48" MinWidth="48" Padding="8,0" AutomationProperties.Name="{DynamicResource Loc.Feebas.DiaSiguiente}">
+          <d:Icono Glifo="ChevronRight" Width="20" Height="20" />
+        </Button>
+      </Grid>
+
+      <Border Classes="tarjeta" Padding="10">
+        <StackPanel Spacing="6">
+          <TextBlock Classes="sec" Text="{DynamicResource Loc.Feebas.Norte}" FontSize="12" />
+          <d:MapaCasillas Name="MapaFeebas" Puntos="{Binding Puntos}" HorizontalAlignment="Center"
+                          Agua="{DynamicResource TextoApagado}" Marca="{DynamicResource Dorado}" BordeMarca="{DynamicResource Texto}"
+                          AutomationProperties.Name="{Binding Resumen}" />
+        </StackPanel>
+      </Border>
+
+      <ItemsControl ItemsSource="{Binding Casillas}">
+        <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="8" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="f:CasillaFeebasVm">
+            <Border Classes="tarjeta" Padding="14,10" AutomationProperties.Name="{Binding Accesible}">
+              <StackPanel Spacing="2">
+                <TextBlock Text="{Binding Titulo}" FontWeight="Medium" TextWrapping="Wrap" />
+                <TextBlock Classes="sec" Text="{Binding Detalle}" TextWrapping="Wrap" />
+                <TextBlock Classes="sec" Text="{DynamicResource Loc.Feebas.Dudosa}" TextWrapping="Wrap" IsVisible="{Binding Dudosa}" />
+              </StackPanel>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+
+      <TextBlock Classes="sec" Text="{Binding Mitad}" TextWrapping="Wrap" />
+      <TextBlock Classes="sec" Text="{Binding Validez}" TextWrapping="Wrap" />
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

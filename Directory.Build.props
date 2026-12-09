@@ -32,7 +32,10 @@
     <BaseOutputPath>bin-android\</BaseOutputPath>
     <DefaultItemExcludes>$(DefaultItemExcludes);obj/**;bin/**;obj-android/**;bin-android/**</DefaultItemExcludes>
     <!-- Los packages.lock.json versionados son de escritorio (TFM net10.0): la restauracion Android escribe su propio fichero de bloqueo, ignorado por git. -->
-    <NuGetLockFilePath>obj-android\packages.lock.json</NuGetLockFilePath>
+    <!-- Uno por arquitectura (8-dic-2026): con un solo fichero, la restauración x86_64 del humo dejaba en él android-x64 y la compilación estricta
+         arm64 de la release (RestoreLockedMode) fallaba con NU1004 según cuál se hubiera compilado antes. -->
+    <NuGetLockFilePath Condition="'$(PokekeepRid)' != ''">obj-android\packages.$(PokekeepRid).lock.json</NuGetLockFilePath>
+    <NuGetLockFilePath Condition="'$(PokekeepRid)' == ''">obj-android\packages.lock.json</NuGetLockFilePath>
     <SupportedOSPlatformVersion>31</SupportedOSPlatformVersion>
   </PropertyGroup>
 

@@ -77,10 +77,10 @@ public static class ReconocedorArchivos
     public static ArchivoReconocido Reconocer(byte[] datos, string nombre, SaveFile? referencia = null, IEnumerable<string>? extensionesExtra = null)
     {
         TextosNucleo.Preparar();
-        if (MotivoPorTamano(datos.Length) is { } motivo) return new ArchivoNoReconocido(nombre, motivo, Detalle(datos.Length));
+        if (MotivoPorTamano(datos.Length) is { } motivo) return new ArchivoNoReconocido(nombre, motivo, Detalle(datos, nombre));
         object? contenido;
         try { contenido = FileUtil.GetSupportedFile(datos.ToArray(), Path.GetExtension(nombre.AsSpan()), referencia); }
-        catch (Exception ex) { return new ArchivoNoReconocido(nombre, MessageStrings.MsgFileLoadFail + " " + ex.GetType().Name, Detalle(datos.Length)); }
+        catch (Exception ex) { return new ArchivoNoReconocido(nombre, MessageStrings.MsgFileLoadFail + " " + ex.GetType().Name, Detalle(datos, nombre)); }
         try
         {
             switch (contenido)
@@ -97,8 +97,8 @@ public static class ReconocedorArchivos
                 case IEncounterConvertible enc: return new ArchivoEncuentro(nombre, enc);
             }
         }
-        catch (Exception ex) { return new ArchivoNoReconocido(nombre, MessageStrings.MsgFileLoadFail + " " + ex.GetType().Name, Detalle(datos.Length)); }
-        return new ArchivoNoReconocido(nombre, Pista(datos, nombre, extensionesExtra), Detalle(datos.Length));
+        catch (Exception ex) { return new ArchivoNoReconocido(nombre, MessageStrings.MsgFileLoadFail + " " + ex.GetType().Name, Detalle(datos, nombre)); }
+        return new ArchivoNoReconocido(nombre, Pista(datos, nombre, extensionesExtra), Detalle(datos, nombre));
     }
 
     /// <summary>
@@ -176,6 +176,10 @@ public static class ReconocedorArchivos
 
     /// <summary>Texto fijo de qué lee Pokekeep (F10-ABRIR-006): nunca una pantalla en blanco.</summary>
     public static string FormatosQueLee => IdiomaInterfaz.T("ReconocedorArchivos.FormatosQueLee");
+
+    /// <summary>El detalle de un archivo que no se abre, con la explicación concreta de <see cref="DiagnosticoArchivo"/> delante cuando la hay (I-18).</summary>
+    private static string Detalle(ReadOnlySpan<byte> datos, string nombre)
+        => DiagnosticoArchivo.Explicar(datos, nombre) is { } d ? d + Environment.NewLine + Environment.NewLine + Detalle(datos.Length) : Detalle(datos.Length);
 
     private static string Detalle(long bytes)
     {

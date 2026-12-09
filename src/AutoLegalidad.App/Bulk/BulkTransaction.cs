@@ -159,10 +159,10 @@ public static class BulkTransaction
             {
                 foreach (var (index, write, slot, _) in toWrite)
                 {
-                    if (!slot.WriteTo(sav, write.Candidate.Clone(), EntityImportSettings.None))
+                    if (!slot.WriteTo(sav, write.Candidate.Clone(), SlotWrites.SinImportar))
                     {
                         failures[index] = (BulkWriteStatus.WriteRejected, AppIdioma.T("El guardado rechazó la escritura.", "The save rejected the write."));
-                        slot.WriteTo(sav, originals[index].Clone(), EntityImportSettings.None);
+                        slot.WriteTo(sav, originals[index].Clone(), EntityImportSettings.Verbatim);
                         continue;
                     }
                     var reread = slot.Read(sav);
@@ -170,7 +170,7 @@ public static class BulkTransaction
                     {
                         failures[index] = (BulkWriteStatus.FailedFinalCheck, Textos.ValidacionFallida);
                         // 0.6.6 (B4): si la casilla no vuelve a como estaba, NO se sigue con el candidato rechazado dentro: se lanza y SlotEditor.Batch deshace el lote entero.
-                        if (!slot.WriteTo(sav, originals[index].Clone(), EntityImportSettings.None))
+                        if (!slot.WriteTo(sav, originals[index].Clone(), EntityImportSettings.Verbatim))
                             throw new InvalidOperationException(AppIdioma.T("No se pudo restaurar una casilla tras la comprobación final: se deshace el lote entero.", "A slot couldn’t be restored after the final check: the whole batch is undone."));
                         continue;
                     }
@@ -276,7 +276,7 @@ public sealed class BulkUndoToken
         var ok = _env.Slots.Batch(_entries.Select(e => e.Slot), _ =>
         {
             foreach (var e in _entries)
-                e.Slot.WriteTo(sav, e.Original.Clone(), EntityImportSettings.None);
+                e.Slot.WriteTo(sav, e.Original.Clone(), EntityImportSettings.Verbatim);
         });
         _host.NotifyUndoRedoChanged();
         _host.ClearSlotHighlights();

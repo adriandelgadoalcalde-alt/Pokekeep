@@ -54,7 +54,7 @@ public sealed class UbicacionBanco
 
     private UbicacionGuardada? Leer()
     {
-        try { return File.Exists(RutaUbicacion) ? JsonSerializer.Deserialize(File.ReadAllText(RutaUbicacion), BancoJson.Default.UbicacionGuardada) : null; }
+        try { return File.Exists(RutaUbicacion) ? JsonSerializer.Deserialize(File.ReadAllText(RutaUbicacion), UbicacionJson.Default.UbicacionGuardada) : null; }
         catch (Exception ex) when (ex is IOException or JsonException or UnauthorizedAccessException) { return null; }
     }
 
@@ -62,7 +62,7 @@ public sealed class UbicacionBanco
     {
         Directory.CreateDirectory(_privada);
         var t = RutaUbicacion + ".tmp";
-        File.WriteAllText(t, JsonSerializer.Serialize(u, BancoJson.Default.UbicacionGuardada), new System.Text.UTF8Encoding(false));
+        File.WriteAllText(t, JsonSerializer.Serialize(u, UbicacionJson.Default.UbicacionGuardada), new System.Text.UTF8Encoding(false));
         File.Move(t, RutaUbicacion, overwrite: true);
     }
 

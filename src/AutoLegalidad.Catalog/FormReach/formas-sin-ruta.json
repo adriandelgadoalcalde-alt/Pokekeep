@@ -931,14 +931,6 @@
     "Game": 52,
     "Version": "ZA",
     "Species": 665,
-    "Form": 18,
-    "Kind": "HomeOnly",
-    "Evidence": "PKHeX enumera 48 encuentros para la especie 665 forma 18 en ZA: 48 exigen la matrícula (rastreador de HOME) (regla 6) y 0 candidatos creados desde los demás fallan TODOS por motivos estructurales (sin encuentro, forma o evolución válidos): ."
-  },
-  {
-    "Game": 52,
-    "Version": "ZA",
-    "Species": 665,
     "Form": 19,
     "Kind": "Impossible",
     "Evidence": "Ni con el ajuste de HOME (aceptando la falta de matrícula, severidad Fishy): PKHeX enumera 48 encuentros para la especie 665 forma 19 en ZA: 0 exigen la matrícula (rastreador de HOME) (regla 6) y 48 candidatos creados desde los demás fallan TODOS por motivos estructurales (sin encuentro, forma o evolución válidos): EncounterEgg9: PKHeX rechaza la forma 19 (comprobación «Form») y solo valida la entidad con otra forma (x2); EncounterSlot9: PKHeX rechaza la forma 19 (comprobación «Form») y solo valida la entidad con otra forma (x34); EncounterSlot9: la especie 665 (forma 30) no evoluciona a 665 forma 19 según el árbol de evolución de PKHeX (x12)."
@@ -950,14 +942,6 @@
     "Form": 18,
     "Kind": "HomeOnly",
     "Evidence": "PKHeX enumera 150 encuentros para la especie 666 forma 18 en ZA: 150 exigen la matrícula (rastreador de HOME) (regla 6) y 0 candidatos creados desde los demás fallan TODOS por motivos estructurales (sin encuentro, forma o evolución válidos): ."
-  },
-  {
-    "Game": 52,
-    "Version": "ZA",
-    "Species": 666,
-    "Form": 19,
-    "Kind": "HomeOnly",
-    "Evidence": "PKHeX enumera 142 encuentros para la especie 666 forma 19 en ZA: 142 exigen la matrícula (rastreador de HOME) (regla 6) y 0 candidatos creados desde los demás fallan TODOS por motivos estructurales (sin encuentro, forma o evolución válidos): ."
   },
   {
     "Game": 52,

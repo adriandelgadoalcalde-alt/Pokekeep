@@ -7,7 +7,7 @@ namespace AutoLegalidad.Ui.Operation;
 
 /// <summary>
 /// Hito 5b: registro de la Pokédex de la partida al añadir o completar Pokémon, con el mecanismo OFICIAL de PKHeX: el <c>SetDex</c> de cada formato (protegido en el Core) que
-/// <c>SaveFile.SetBoxSlotAtIndex</c> / <c>SetPartySlotAtIndex</c> invocan cuando <see cref="EntityImportSettings.UpdatePokeDex"/> está activado. Se pide SOLO esa parte
+/// <c>SaveFile.SetBoxSlotAtIndex</c> / <c>SetPartySlotAtIndex</c> invocan cuando <see cref="EntityImportFlags.Dex"/> está activado. Se pide SOLO esa parte
 /// (<see cref="DexOnly"/>): ni la adaptación del Pokémon al guardado (<c>UpdateToSaveFile</c>, que cambiaría bytes del Pokémon ya validado: ADR 0030 D1) ni los récords.
 /// <c>SetDex</c> solo toca tablas del guardado (visto/capturado, forma, idioma, brillante...), nunca el Pokémon; el checksum lo recalcula PKHeX al exportar. Los huevos no se registran
 /// (lo decide cada <c>SetDex</c>, igual que en el juego).
@@ -15,7 +15,7 @@ namespace AutoLegalidad.Ui.Operation;
 public static class PokedexRegistration
 {
     /// <summary>Solo la Pokédex: sin adaptar el Pokémon y sin récords.</summary>
-    public static readonly EntityImportSettings DexOnly = new(EntityImportOption.Disable, EntityImportOption.Enable, EntityImportOption.Disable);
+    public static readonly EntityImportSettings DexOnly = EntityImportSettings.FromFlags(EntityImportFlags.Dex);
 
     /// <summary>
     /// Registra <paramref name="written"/> (lo que se acaba de escribir y releer de <paramref name="slot"/>) en la Pokédex del guardado. Reescribe la MISMA casilla con los mismos bytes

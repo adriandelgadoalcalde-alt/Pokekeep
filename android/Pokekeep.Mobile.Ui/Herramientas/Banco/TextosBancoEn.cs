@@ -33,6 +33,7 @@ public static class TextosBancoEn
     public const string ElegirCarpetaAyuda = "Opens the system picker; whatever you already have stored moves to that folder and, if a bank was already there, it is recovered";
     public const string SinSelector = "This device does not allow choosing a folder.";
     public const string TrasladandoBanco = "Moving the bank…";
+    public const string GuardandoEnCarpeta = "Saving to the bank folder…";
     public const string SinCambiosCarpeta = "No folder was chosen. The bank stays where it was.";
     public const string TrasladoConFallos = "Some Pokémon could not be moved.";
     public const string TrasladoNoComprobado = "Could not check that everything was in the new folder.";
@@ -82,6 +83,7 @@ public static class TextosBancoEn
     public const string QuitarFiltros = "Clear filters";
     public const string SoloFavoritos = "Favorites only";
     public const string ElegirTodas = "Select all";
+    public const string MasAcciones = "More actions";
     public const string QuitarSeleccion = "Clear selection";
     public const string SinCoincidenciasTexto = "No Pokémon match those filters.";
     public const string CualquierTipo = "Any type";
@@ -99,7 +101,6 @@ public static class TextosBancoEn
     public const string OrdenNivel = "Level, highest first";
     public static string Cantidad(int n) => n == 1 ? "1 Pokémon" : $"{n} Pokémon";
     public static string CantidadFiltrada(int mostrados, int total) => $"{mostrados} of {total} Pokémon";
-    public static string MostrarMas(int n, int restantes) => $"Show {n} more ({restantes} not shown)";
     public static string FiltroTipo(string? t) => t is null ? "Type: any" : $"Type: {t}";
     public static string FiltroJuego(string? j) => j is null ? "Game: any" : $"Game: {j}";
     public static string FiltroEspecie(string? e) => e is null ? "Species: any" : $"Species: {e}";
@@ -312,4 +313,30 @@ public static class TextosBancoEn
     public static string GeneracionN(int g) => $"Generation {g}";
     public static string GeneracionAccesible(int g, int normales, int variocolor, int total) => $"Generation {g}: {normales} of {total} species, {variocolor} shiny";
     public static string ProgresoAccesible(string titulo, int n, int total) => $"{titulo}: {n} of {total}";
+
+    // I-06: named boxes inside the bank.
+    public const string CajasTitulo = "Box";
+    public const string CajaMarca = "Box name";
+    public const string CajaAccesible = "Name of the box to move the selection to";
+    public const string MeterEnCaja = "Put in this box";
+    public const string SacarDeSuCaja = "Take out of its box";
+    public const string EscribeNombreCaja = "Type the box name first.";
+    public const string CualquierCaja = "All boxes";
+    public const string SinCajaOpcion = "No box";
+    public const string ElegirCaja = "Show a box";
+    public const string CambiarNombreCaja = "Rename";
+    public const string NuevoNombreCaja = "New name";
+    public const string BorrarCajaBoton = "Delete the box";
+    public const string BorrarCajaTitulo = "Delete the box?";
+    public const string BorrarCajaConfirmar = "Delete the box";
+    public static string FiltroCaja(string? c) => c is null ? "Box: all" : c.Length == 0 ? "Box: none" : $"Box: {c}";
+    public static string CajaYaExiste(string c) => $"There is already a box “{c}”.";
+    public static string CajaNoExiste(string c) => $"There is no box “{c}”.";
+    public static string DemasiadasCajas(int n) => $"The bank holds up to {n} boxes.";
+    public static string MetidosEnCaja(string c, int n, bool nueva) => nueva ? $"Box “{c}” created with {Cantidad(n)}." : $"{Cantidad(n)} in the box “{c}”.";
+    public static string SacadosDeSuCaja(int n) => $"{Cantidad(n)} with no box.";
+    public static string CajaRenombrada(string c) => $"The box is now called “{c}”.";
+    public static string CajaBorrada(string c) => $"Box “{c}” deleted. Its Pokémon are still in the bank, with no box.";
+    public static string BorrarCajaTexto(string c, int n) => $"The box “{c}” is removed. What it holds ({Cantidad(n)}) stays in the bank with no box: no Pokémon is deleted.";
+    public static string CajaResumen(string c, int n) => $"Box “{c}” · {Cantidad(n)}";
 }

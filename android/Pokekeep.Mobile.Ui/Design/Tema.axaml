@@ -456,6 +456,11 @@
       </ControlTheme>
     </ResourceDictionary>
   </Styles.Resources>
+  <!-- A-04 (TalkBack, 7-dic-2026): Avalonia en Android hace parada de lector de cada texto que lleva un botón dentro (dos pasos por botón).
+       LecturaAccesible.Boton lo deja sin parada propia solo si el nombre o la ayuda del botón ya dicen ese texto; si no, conserva su parada. -->
+  <Style Selector=":is(Button) :is(TextBlock)">
+    <Setter Property="d:LecturaAccesible.Boton" Value="True" />
+  </Style>
 
   <!-- Base -->
   <Style Selector="TextBlock">
@@ -763,6 +768,8 @@
   <Style Selector="ScrollViewer"><Setter Property="Background" Value="Transparent" /></Style>
   <Style Selector="ScrollBar"><Setter Property="Theme" Value="{StaticResource IndicadorMovil}" /><Setter Property="IsHitTestVisible" Value="False" /><Setter Property="AutomationProperties.AccessibilityView" Value="Raw" /></Style>
   <Style Selector="ScrollViewer"><Setter Property="AutomationProperties.Name" Value="{DynamicResource Loc.Tema.ContenidoDesplazable}" /></Style>
+  <!-- A-04: el desplazamiento interno de un campo de texto es parte del campo; con nombre propio, TalkBack decía «Contenido desplazable» antes de cada campo (Raw no basta: el nodo sigue de hijo y TalkBack lee su nombre) -->
+  <Style Selector="TextBox ScrollViewer"><Setter Property="AutomationProperties.AccessibilityView" Value="Raw" /><Setter Property="AutomationProperties.Name" Value="" /></Style>
 
   <!-- Boton de casilla: solo el contenido; el objetivo tactil es la celda entera -->
   <Style Selector="Button.casilla">

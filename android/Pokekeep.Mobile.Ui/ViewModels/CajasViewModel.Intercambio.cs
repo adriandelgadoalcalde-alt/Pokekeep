@@ -128,7 +128,13 @@ public sealed partial class CajasViewModel
     /// <summary>Importa un archivo: un Pokemon va a la casilla elegida (o a la primera libre si no hay), un volcado de caja a la caja actual y un grupo de Pokemon (equipos de alquiler) a la caja actual.</summary>
     public void ImportarArchivo(CasillaRef? destino) => _ = ImportarArchivoAsync(destino, soloCajas: false);
 
-    private async Task ImportarArchivoAsync(CasillaRef? destino, bool soloCajas)
+    /// <summary>
+    /// «Importar archivo y colocarlo literalmente» (PKHeX 26.12.02, <c>mnuSetVerbatim</c>): como <see cref="ImportarArchivo"/>, pero el Pokémon se escribe con <see cref="EntityImportSettings.Verbatim"/> (ver <see cref="EditorCasillas.ColocarLiteral"/>).
+    /// El menú de la casilla solo lo ofrece con el ajuste <c>Display.SlotVerbatimAlwaysVisible</c>.
+    /// </summary>
+    public void ImportarArchivoLiteral(CasillaRef? destino) => _ = ImportarArchivoAsync(destino, soloCajas: false, literal: true);
+
+    private async Task ImportarArchivoAsync(CasillaRef? destino, bool soloCajas, bool literal = false)
     {
         var docs = _anfitrion?.Documentos;
         if (docs is null) return;
@@ -141,11 +147,11 @@ public sealed partial class CajasViewModel
             contenido = Intercambio.Analizar(datos, doc.Nombre, Sesion.Guardado);
         }
         catch (Exception ex) { Aviso(IdiomaInterfaz.T("Editor.PodidoLeerArchivo") + ex.Message, ok: false); return; }
-        ProcesarImportado(contenido, destino, soloCajas);
+        ProcesarImportado(contenido, destino, soloCajas, literal);
     }
 
     /// <summary>Lo que se hace con lo importado (separado del selector para poder probarlo): confirma lo que sobrescribe y lo aplica por el historial.</summary>
-    public void ProcesarImportado(Importado contenido, CasillaRef? destino, bool soloCajas = false)
+    public void ProcesarImportado(Importado contenido, CasillaRef? destino, bool soloCajas = false, bool literal = false)
     {
         switch (contenido)
         {
@@ -153,7 +159,7 @@ public sealed partial class CajasViewModel
                 Aviso(e.Mensaje, ok: false);
                 break;
             case ImportadoPokemon p when !soloCajas:
-                ColocarImportado(p, destino ?? PrimeraCasillaLibre());
+                ColocarImportado(p, destino ?? PrimeraCasillaLibre(), literal);
                 break;
             case ImportadoCajas c:
                 ConfirmarCargaDeCajas(c);
@@ -183,22 +189,23 @@ public sealed partial class CajasViewModel
         return null;
     }
 
-    private void ColocarImportado(ImportadoPokemon p, CasillaRef? destino)
+    private void ColocarImportado(ImportadoPokemon p, CasillaRef? destino, bool literal = false)
     {
         if (destino is null) { Aviso(IdiomaInterfaz.T("Cajas.NingunaCasillaLibreDonde"), ok: false); return; }
         void Hacer()
         {
-            var r = Sesion.Casillas.Colocar(Fresca(destino.Info), p.Pokemon);
+            var r = literal ? Sesion.Casillas.ColocarLiteral(Fresca(destino.Info), p.Pokemon) : Sesion.Casillas.Colocar(Fresca(destino.Info), p.Pokemon);
             if (r.Correcto && destino.Info is SlotInfoBox b && EsCajas && b.Box != Caja) CargarCaja(b.Box, seleccionar: false);
             Resultado(r);
         }
         var ocupada = !Sesion.Casillas.EstaVacia(destino.Info);
-        if (p.Avisos.Count == 0 && !ocupada) { Hacer(); return; }
+        if (p.Avisos.Count == 0 && !ocupada && !literal) { Hacer(); return; }
         var parrafos = new List<string>();
         if (ocupada) parrafos.Add(IdiomaInterfaz.F("Cajas.TienePokemonSustituira", destino.Descripcion));
         parrafos.AddRange(p.Avisos);
+        if (literal) parrafos.Add(IdiomaInterfaz.T("Cajas.ColocarLiteralAviso"));   // la escritura literal no se hace sin avisar de lo que no hace
         parrafos.Add(IdiomaInterfaz.T("Cajas.PuedesDeshacerloDeshacer"));
-        Mostrar(new ConfirmarHojaViewModel(IdiomaInterfaz.T("Editor.ImportarPokemon"), parrafos, IdiomaInterfaz.T("Form.Fama3.Importar"), Hacer, destructiva: ocupada));
+        Mostrar(new ConfirmarHojaViewModel(IdiomaInterfaz.T(literal ? "Cajas.ColocarLiteralTitulo" : "Editor.ImportarPokemon"), parrafos, IdiomaInterfaz.T(literal ? "Cajas.ColocarLiteralBoton" : "Form.Fama3.Importar"), Hacer, destructiva: ocupada));
     }
 
     private void ConfirmarCargaDeCajas(ImportadoCajas c)
@@ -323,7 +330,7 @@ public sealed partial class CajasViewModel
     public void CompartirTarjetaEquipo()
     {
         if (_anfitrion?.Compartir is not { } sistema) { Aviso(IdiomaInterfaz.T("Cajas.CompartirDisponibleAqui"), ok: false); return; }
-        if (Modelo.TarjetaEquipo.Desde(Sesion) is not { } tarjeta) { Aviso(IdiomaInterfaz.T("Cajas.EquipoTieneNingunPokemon"), ok: false); return; }
+        if (TarjetaEquipo.Desde(Sesion) is not { } tarjeta) { Aviso(IdiomaInterfaz.T("Cajas.EquipoTieneNingunPokemon"), ok: false); return; }
         try
         {
             var png = Design.ImagenTarjetaEquipo.Png(tarjeta, (int)Sesion.ModoSprites);

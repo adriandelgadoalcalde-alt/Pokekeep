@@ -8,7 +8,7 @@ namespace AutoLegalidad.Ui.Bulk;
 /// Vista previa de «Preferir la versión de evento» (Hito 5d, ADR 0046): una fila por Pokémon legendario, sublegendario o singular de la selección, con lo que se propone («Rayquaza (salvaje) → evento «…» · año · idioma»),
 /// por qué esa tarjeta y, si no se puede, el motivo. Solo lo MARCADO se aplica; se puede desmarcar uno a uno. Cambia el ORIGEN del Pokémon (entrenador, fecha, ball, cintas...): el aviso lo dice claro.
 /// </summary>
-public sealed class EventSwapPreviewForm : Form
+public sealed class EventSwapPreviewForm : AutoLegalidad.Ui.Controls.FormularioPokekeep
 {
     private readonly EventSwapPlan _plan;
     private readonly Label _summary = new() { Name = "L_PokekeepEventoResumen", Dock = DockStyle.Top, AutoSize = false, Height = 46, Padding = new Padding(0, 2, 0, 4), Font = new Font(SystemFonts.MessageBoxFont ?? SystemFonts.DefaultFont, FontStyle.Bold) };
@@ -41,7 +41,7 @@ public sealed class EventSwapPreviewForm : Form
         int[] widths = [130, 140, 100, 280, 50, 190, 380];
         for (var c = 0; c < BulkEditTexts.EventSwapColumns.Count; c++) _list.Columns.Add(BulkEditTexts.EventSwapColumns[c], widths[c]);
 
-        var buttons = new FlowLayoutPanel { Dock = DockStyle.Bottom, FlowDirection = FlowDirection.RightToLeft, Height = 44, Padding = new Padding(0, 6, 0, 0) };
+        var buttons = new FlowLayoutPanel { Dock = DockStyle.Bottom, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowOnly, FlowDirection = FlowDirection.RightToLeft, Height = 44, Padding = new Padding(0, 6, 0, 0) };
         buttons.Controls.Add(_cancel);
         buttons.Controls.Add(_apply);
         buttons.Controls.Add(_none);

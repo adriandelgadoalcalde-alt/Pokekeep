@@ -12,6 +12,8 @@ namespace AutoLegalidad.Ui.Library;
 /// <summary>
 /// Acceso de la interfaz a la Librería del catálogo (<see cref="LibraryQueries"/>, Hito 1, ADR 0008): conexión de SOLO LECTURA abierta cuando hace falta.
 /// La Librería solo ofrece lo que el catálogo marca <c>addable=1</c> (la barrera de la regla 8 vive en la propia base de datos).
+/// NO es segura entre hilos: una sola conexión SQLite sin candado. Hoy todos los usos (escritorio y Android) van en el hilo de la interfaz; quien la
+/// quiera usar desde otro hilo abre su propia instancia (auditoría T-06).
 /// </summary>
 public sealed class LibraryData(string? catalogPath) : IDisposable
 {

@@ -32,7 +32,7 @@ public sealed class PanelDesafios : UserControl
     private readonly Button _todoJefe = new() { Name = "B_DesafiosTodoJefe", AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink };
     private readonly Button _todoMaximo = new() { Name = "B_DesafiosTodoMaximo", AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink };
     // Sin AutoSize: una etiqueta con AutoSize y ancho máximo dentro de una fila automática se quedaba en 0 px de alto al agrandar la ventana. El alto se mide a mano (AjustarEstado).
-    private readonly Label _estado = new() { Name = "L_DesafiosEstado", AutoSize = false, Dock = DockStyle.Fill, Padding = new Padding(2, 4, 2, 4) };
+    private readonly Label _estado = new() { Name = "L_DesafiosEstado", AutoSize = true, Dock = DockStyle.Fill, Padding = new Padding(2, 4, 2, 4) };
     private readonly Panel _desplazable = new() { Name = "P_DesafiosLista", Dock = DockStyle.Fill, AutoScroll = true };
     private readonly Panel _lista = new() { Name = "P_DesafiosBloques", AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, Dock = DockStyle.Top };
     private bool _cargando;
@@ -81,6 +81,8 @@ public sealed class PanelDesafios : UserControl
         raiz.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
         raiz.Controls.Add(barra, 0, 0);
         raiz.Controls.Add(_estado, 0, 1);
+        // La fila del estado crece con las líneas que pida el texto (escala alta, inglés): para que la etiqueta sepa dónde envolver se le da el ancho disponible.
+        raiz.SizeChanged += (_, _) => _estado.MaximumSize = new Size(Math.Max(raiz.ClientSize.Width - 4, 1), 0);
         _desplazable.Controls.Add(_lista);
         raiz.Controls.Add(_desplazable, 0, 2);
         Controls.Add(raiz);

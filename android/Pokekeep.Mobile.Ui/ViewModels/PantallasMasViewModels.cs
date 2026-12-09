@@ -378,6 +378,25 @@ public sealed partial class AcercaDeViewModel : PantallaMasViewModel
 
     public ContenidoAcercaDe Contenido { get; }
     public override string Titulo => IdiomaInterfaz.T("Menu.Mas.AcercaDe.Titulo");
+
+    /// <summary>A-07/I-05 (auditoría de dic-2026): la página de versiones del repositorio público. Se abre en el navegador; la app sigue sin permiso de INTERNET y no envía nada.</summary>
+    public const string UrlVersiones = "https://github.com/adriandelgadoalcalde-alt/Pokekeep/releases";
+
+    /// <summary>Quien abre enlaces (la vista pone el lanzador del sistema; las pruebas, uno falso).</summary>
+    public Func<Uri, Task<bool>>? AbrirEnlace { get; set; }
+
+    /// <summary>La versión instalada con su fecha (la de su entrada en las novedades) y cómo enterarse de las nuevas.</summary>
+    public string TextoActualizaciones => Contenido.Novedades.FirstOrDefault(n => n.Version == Contenido.Version) is { } n
+        ? IdiomaInterfaz.F("AcercaDe.Actualizaciones.Instalada", Contenido.Version, n.Fecha)
+        : IdiomaInterfaz.F("AcercaDe.Actualizaciones.SinFecha", Contenido.Version);
+
+    [RelayCommand]
+    private async Task BuscarVersiones()
+    {
+        if (AbrirEnlace is null) return;
+        try { await AbrirEnlace(new Uri(UrlVersiones)); }
+        catch (Exception ex) when (ex is InvalidOperationException or NotSupportedException) { }   // sin navegador: no hay nada más que hacer
+    }
     public bool HayPaquete => Contenido.Paquete.Count > 0;
     [ObservableProperty] private bool _verCambiosPkhex;
     public string TextoCambiosPkhex => VerCambiosPkhex ? Contenido.PkhexCambios : string.Empty;

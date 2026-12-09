@@ -18,6 +18,9 @@
         </StackPanel>
       </Grid>
       <TextBlock Classes="sec" Text="{Binding Contenido.Lema}" TextWrapping="Wrap" />
+      <!-- A-07/I-05: buscar versiones nuevas sin que la app se conecte a internet (abre la página de versiones en el navegador). -->
+      <Button Name="BotonBuscarVersiones" Classes="secundario" Command="{Binding BuscarVersionesCommand}" HorizontalAlignment="Stretch" AutomationProperties.Name="{DynamicResource Loc.AcercaDe.BuscarVersiones}" AutomationProperties.HelpText="{DynamicResource Loc.AcercaDe.BuscarVersiones.Ayuda}"><TextBlock Text="{DynamicResource Loc.AcercaDe.BuscarVersiones}" TextWrapping="Wrap" /></Button>
+      <TextBlock Name="TextoActualizaciones" Classes="sec" Text="{Binding TextoActualizaciones}" TextWrapping="Wrap" />
       <Button Classes="secundario" Command="{Binding VerGestos}" HorizontalAlignment="Stretch" AutomationProperties.Name="{DynamicResource Loc.AcercaDe.GestosEquivalenciasEscritorio}"><TextBlock Text="{DynamicResource Loc.AcercaDe.GestosEquivalencias}" TextWrapping="Wrap" /></Button>
 
       <TextBlock Classes="etiqueta" Text="{DynamicResource Loc.AcercaDe.AUTORIA}" Margin="0,6,0,0" />

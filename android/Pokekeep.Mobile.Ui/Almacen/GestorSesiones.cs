@@ -193,11 +193,12 @@ public sealed partial class GestorSesiones(IAlmacenDocumentos almacen, string ca
         // F10-ABRIR-003: abierta con «Abrir con» o «Compartir» SIN permiso de escritura, el original no se puede sustituir; se dice y se ofrece Exportar copia.
         if (doc.SoloLectura) throw new AlmacenException(MensajeSoloLectura, ResultadoGuardado.OriginalCambiado);
         // (2) Exportar con el Core, en memoria (dentro del .zip original si venía en un .zip; la tarjeta entera si venía en una tarjeta de GameCube).
-        var exportado = s.Envoltorio.Empaquetar(s.Guardado, Contenedor(s), doc.Nombre, mismoContenedor: true);
+        var crudo = s.Guardado.Write().ToArray();
+        var exportado = s.Envoltorio.Empaquetar(crudo, Contenedor(s), doc.Nombre, mismoContenedor: true);
         var sha = Convert.ToHexString(SHA256.HashData(exportado));
-        // (3) Validar en memoria: el Core reconoce el resultado, es del mismo tipo y las cajas son las de la sesion.
+        // (3) Validar en memoria: el Core reconoce el resultado, es del mismo tipo, cajas y equipo son los de la sesion, sumas bien y exportarlo otra vez da lo mismo (N-03).
         var comprobado = s.Envoltorio.Desempaquetar(exportado, s.NombreArchivo);   // sobre una copia: el Core puede tocar el buffer
-        if (comprobado is null || comprobado.GetType() != s.Guardado.GetType() || !CajasIguales(s.Guardado, comprobado))
+        if (MotivoExportadoInvalido(s.Guardado, comprobado, crudo, x => x.Write().ToArray()) is not null)
             throw new AlmacenException(IdiomaInterfaz.T("GestorSesiones.ElGuardadoExportadoNo"));
         // (4) El original no cambio desde que lo abriste.
         DocumentoRef? actual;
@@ -296,11 +297,20 @@ public sealed partial class GestorSesiones(IAlmacenDocumentos almacen, string ca
     }
 
     /// <summary>«Exportar copia…»: un documento NUEVO elegido por el usuario (nombre y extension originales; para <c>main</c>, exactamente <c>main</c>). No sustituye el original.</summary>
-    public async Task<InformeGuardado?> ExportarCopiaAsync(Sesion s, CancellationToken cancelar = default)
+    public Task<InformeGuardado?> ExportarCopiaAsync(Sesion s, CancellationToken cancelar = default) => ExportarCopiaAsync(s, FormatoExportacion.Original, cancelar);
+
+    /// <summary>
+    /// «Exportar copia…» con un formato (I-19): <see cref="FormatoExportacion.Original"/> es lo de siempre; los formatos limpios proponen el nombre con su extensión
+    /// y escriben los datos del juego sin cabecera ni pie de emulador, sin .zip. La relectura y su comprobación son las mismas.
+    /// </summary>
+    public async Task<InformeGuardado?> ExportarCopiaAsync(Sesion s, FormatoExportacion formato, CancellationToken cancelar = default)
     {
-        var destino = await almacen.ElegirDestinoAsync(s.NombreArchivo, cancelar).ConfigureAwait(false);
+        if (formato != FormatoExportacion.Original && !FormatosExportacion.Aplica(s.Guardado)) throw new AlmacenException(IdiomaInterfaz.T("ExportarPara.NoAplica"));
+        var destino = await almacen.ElegirDestinoAsync(FormatosExportacion.Nombre(s.NombreArchivo, formato), cancelar).ConfigureAwait(false);
         if (destino is null) return null;
-        var exportado = s.Envoltorio.Empaquetar(Exportar(s.Guardado, destino.Nombre), Contenedor(s), destino.Nombre);   // banderas de GetSuggestedFlags y después el contenedor (.zip actualizado), como ExportSAV → ExportSAVInternal
+        var exportado = formato == FormatoExportacion.Original
+            ? s.Envoltorio.Empaquetar(Exportar(s.Guardado, destino.Nombre), Contenedor(s), destino.Nombre)   // banderas de GetSuggestedFlags y después el contenedor (.zip actualizado), como ExportSAV → ExportSAVInternal
+            : FormatosExportacion.Limpio(s.Guardado);
         await almacen.EscribirAsync(destino, exportado, cancelar).ConfigureAwait(false);
         string mensaje; var resultado = ResultadoGuardado.Verificado;
         try
@@ -377,6 +387,30 @@ public sealed partial class GestorSesiones(IAlmacenDocumentos almacen, string ca
         var viejas = CopiasPropias().OrderByDescending(f => f.LastWriteTimeUtc).Skip(copiasMaximas);
         foreach (var f in viejas) { try { f.Delete(); } catch (IOException) { } }
         return ruta;
+    }
+
+    /// <summary>
+    /// Por qué el guardado exportado y vuelto a abrir no se puede escribir encima del original, o null si vale. Auditoría N-03 (7-dic-2026): antes solo se miraban el tipo y las
+    /// cajas; un bloque de equipo mal exportado, unas sumas de control rotas o un exportado que el Core no reproduce al exportarlo otra vez pasaban sin verse.
+    /// </summary>
+    internal static string? MotivoExportadoInvalido(SaveFile sesion, SaveFile? comprobado, byte[] exportado, Func<SaveFile, byte[]> reexportar)
+    {
+        if (comprobado is null) return "el Core no reconoce el exportado";
+        if (comprobado.GetType() != sesion.GetType()) return $"tipo {comprobado.GetType().Name} en vez de {sesion.GetType().Name}";
+        if (!CajasIguales(sesion, comprobado)) return "las cajas no coinciden";
+        if (!EquipoIgual(sesion, comprobado)) return "el equipo no coincide";
+        if (!comprobado.ChecksumsValid) return "sumas de control no válidas: " + comprobado.ChecksumInfo;
+        if (!reexportar(comprobado).AsSpan().SequenceEqual(exportado)) return "exportarlo otra vez no da los mismos bytes";
+        return null;
+    }
+
+    private static bool EquipoIgual(SaveFile a, SaveFile b)
+    {
+        if (!a.HasParty) return true;
+        if (a.PartyCount != b.PartyCount) return false;
+        for (var i = 0; i < a.PartyCount; i++)
+            if (!a.GetPartySlotAtIndex(i).Data.SequenceEqual(b.GetPartySlotAtIndex(i).Data)) return false;
+        return true;
     }
 
     private static bool CajasIguales(SaveFile a, SaveFile b)

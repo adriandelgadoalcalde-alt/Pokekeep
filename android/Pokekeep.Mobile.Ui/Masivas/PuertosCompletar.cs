@@ -28,6 +28,8 @@ public sealed record VistaPreviaCompletar(
     int Planificados, int Caben, int CasillasLibres, object Plan)
 {
     public int Sustituidos { get; init; }
+    /// <summary>I-07: especie-forma de todo lo que se generaría, en el orden del plan (quepa o no). Con esto se busca en el banco lo que ya se tiene antes de generarlo.</summary>
+    public IReadOnlyList<(int Especie, int Forma)> Faltan { get; init; } = [];
     public bool HayFilas => Filas.Count > 0;
     public bool HayEstimado => !string.IsNullOrEmpty(Estimado);
 }

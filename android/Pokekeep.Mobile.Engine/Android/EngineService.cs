@@ -8,6 +8,7 @@ using Android.OS;
 using Android.Util;
 using AutoLegalidad.Contracts;
 using AutoLegalidad.Engine.Catalog;
+using AutoLegalidad.Engine.Infra;
 using AutoLegalidad.Registro;
 using AutoLegalidad.Worker;
 using Pokekeep.Mobile.Engine.Ipc;
@@ -86,7 +87,9 @@ public class EngineService : Service
                 (entrada, salida, registro, cancelar, paradaDura) => WorkerHost.Run(entrada, salida, catalogo, registro, soluciones, cancelar, paradaDura),
                 Manifiesto,
                 new Saludo(Process.MyPid(), versionCode, generacion, Protocol.Version, "Pokekeep.Motor"),
-                codigo => { Log.Warn(Etiqueta, $"parada dura (código {codigo}): se mata el proceso del motor"); Process.KillProcess(Process.MyPid()); });
+                codigo => { Log.Warn(Etiqueta, $"parada dura (código {codigo}): se mata el proceso del motor"); Process.KillProcess(Process.MyPid()); },
+                // Auditoría T-01: hilos del Core abandonados que siguen girando gastan un núcleo cada uno y, con tres, dejan de generarse criterios. Se recicla el proceso.
+                () => GuardedCore.AbandonedAlive > 0);
             servidor.Servir(parar);
         }
         catch (Exception ex) when (ex is not OutOfMemoryException)
@@ -125,6 +128,12 @@ public class EngineService : Service
     {
         lock (_cerrojo) Detener();
         base.OnDestroy();
+        // 1.4.0 (emulador, ronda 2): con la app un rato en segundo plano, Android para este servicio («Stopping service due to app idle») y diez
+        // segundos después CONGELA el proceso. Cerrar solo el aceptador dejaba abierta la conexión con la interfaz: al volver, la interfaz hablaba con un
+        // proceso congelado y «Completar» se rendía a los 30 s, una vez tras otra hasta reiniciar la app. El proceso del motor solo existe para servir:
+        // termina aquí, la interfaz ve el corte del socket y la siguiente solicitud arranca un motor limpio.
+        Log.Info(Etiqueta, $"servicio parado por el sistema: se termina el proceso del motor (pid {Process.MyPid()})");
+        Process.KillProcess(Process.MyPid());
     }
 
     /// <summary>Andamiaje de «Completar el juego» y las masivas (F9): el servicio pasa a primer plano <c>dataSync</c> con una notificacion de baja importancia y el boton Cancelar llegara con F9.</summary>

@@ -52,7 +52,7 @@ if ($SinPartidas) {
     $proc = Join-Path $repo 'compilacion\android\sprites-objetos-procedencia.tsv'
 }
 $old = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
-& $script:DotnetAndroid build $proyecto -c Release -m:2 -nr:false --nologo -v q -p:SourceRevisionId=bfe89c74a3f5 -p:UsedAvaloniaProducts=
+& $script:DotnetAndroid build $proyecto -c Release -m:2 -nr:false --nologo -v q -p:SourceRevisionId=2a98ea6c4eff -p:UsedAvaloniaProducts=
 $codigo = $LASTEXITCODE
 if ($codigo -eq 0) {
     $dll = (Get-ChildItem (Join-Path $repo 'android\Pokekeep.Objetos.Build\bin\Release') -Recurse -Filter 'Pokekeep.Objetos.Build.dll' | Select-Object -First 1).FullName

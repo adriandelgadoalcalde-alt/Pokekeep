@@ -14,4 +14,12 @@ namespace AutoLegalidad.Ui;
 public static class SlotWrites
 {
     public const SlotTouchType Exact = SlotTouchType.Swap;
+
+    /// <summary>
+    /// Con qué ajustes se escribe un Pokémon en una casilla. PKHeX 26.12.02 (commit 7078943fa) partió la importación en banderas (<see cref="EntityImportFlags"/>) y <c>EntityImportSettings.None</c> pasó a ser
+    /// <see cref="EntityImportSettings.Verbatim"/>: ni suma de control ni las reglas de la casilla. Lo que Pokekeep pedía con <c>None</c> era «sin adaptar a la partida, sin Pokédex y sin récords», pero CON suma de
+    /// control y con las reglas de la casilla (estadísticas del equipo, correo de la Gen 3, nivel en caja de la Gen 1): eso es esto. Las reglas de 26.12.02 añaden lo que hace el juego al dejar un Pokémon en la caja
+    /// (PP al máximo en la Gen 3 y 4, Furfrou y Hoopa a su forma, ánimo de Let's Go). Restaurar en «Deshacer» y vaciar una casilla usan <see cref="EntityImportSettings.Verbatim"/>: byte a byte.
+    /// </summary>
+    public static EntityImportSettings SinImportar { get; } = EntityImportSettings.FromFlags(EntityImportFlags.Condition | EntityImportFlags.Checksum);
 }

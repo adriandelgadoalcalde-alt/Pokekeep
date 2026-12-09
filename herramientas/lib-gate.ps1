@@ -149,10 +149,10 @@ function Leer-LogOem([string]$ruta) {
 
 # Listado de una suite de xUnit v3: `exe -list full/json` leido como UTF-8 desde un fichero. Con `& exe | Out-String` la consola decodifica con OEM 850 (en un PowerShell oculto) y los metodos con
 # n con tilde dejan de coincidir con los de los logs, que ya son UTF-8: el cuadre daria "no se han ejecutado" para pruebas que si se ejecutaron.
-function Listar-Xunit([string]$Exe) {
+function Listar-Xunit([string]$Exe, [string[]]$Extra = @()) {
     $tmp = [IO.Path]::Combine([IO.Path]::GetTempPath(), 'listado-' + [Guid]::NewGuid().ToString('N') + '.json')
     try {
-        $p = Start-Process -FilePath $Exe -ArgumentList @('-list', 'full/json') -WorkingDirectory (Split-Path $Exe) -RedirectStandardOutput $tmp -RedirectStandardError ($tmp + '.err') -WindowStyle Hidden -PassThru
+        $p = Start-Process -FilePath $Exe -ArgumentList (@('-list', 'full/json') + $Extra) -WorkingDirectory (Split-Path $Exe) -RedirectStandardOutput $tmp -RedirectStandardError ($tmp + '.err') -WindowStyle Hidden -PassThru
         $null = $p.Handle
         $p.WaitForExit()
         $json = if (Test-Path -LiteralPath $tmp) { [IO.File]::ReadAllText($tmp, (New-Object Text.UTF8Encoding($false))) } else { '' }
@@ -160,4 +160,95 @@ function Listar-Xunit([string]$Exe) {
     $ini = $json.IndexOf('[{')
     if ($ini -lt 0) { throw "El listado de $Exe (-list full/json) no devolvio nada." }
     return ($json.Substring($ini) | ConvertFrom-Json)
+}
+
+# ---------- Suites de escritorio y motor (xUnit v2 por vstest): listado, resultados TRX y omitidas ----------
+
+# Listado de una suite de vstest: `dotnet test <proyecto> --no-build --list-tests` (con filtro opcional). Devuelve objetos Class/Method como Listar-Xunit.
+# Los nombres de las filas de una teoria llevan los argumentos entre parentesis: el metodo es lo que va antes.
+function Listar-Vstest([string]$Dotnet, [string]$Proyecto, [string]$Config, [string]$Filtro = '') {
+    $tmp = [IO.Path]::Combine([IO.Path]::GetTempPath(), 'listado-vs-' + [Guid]::NewGuid().ToString('N') + '.txt')
+    try {
+        $args2 = @('test', $Proyecto, '-c', $Config, '--no-build', '--no-restore', '--list-tests', '--nologo')
+        if ($Filtro) { $args2 += @('--filter', $Filtro) }
+        $p = Start-Process -FilePath $Dotnet -ArgumentList $args2 -RedirectStandardOutput $tmp -RedirectStandardError ($tmp + '.err') -WindowStyle Hidden -PassThru
+        $null = $p.Handle
+        $p.WaitForExit()
+        $texto = if (Test-Path -LiteralPath $tmp) { [IO.File]::ReadAllText($tmp, (New-Object Text.UTF8Encoding($false))) } else { '' }
+        $codigo = $p.ExitCode
+    } finally { Remove-Item -LiteralPath $tmp, ($tmp + '.err') -Force -ErrorAction SilentlyContinue }
+    $lineas = $texto -split "`r?`n"
+    $ini = -1
+    for ($i = 0; $i -lt $lineas.Count; $i++) { if ($lineas[$i] -match 'The following Tests are available|Las siguientes pruebas est') { $ini = $i; break } }
+    if ($codigo -ne 0 -or $ini -lt 0) { throw "El listado de $Proyecto (dotnet test --list-tests) fallo (salida $codigo) o no devolvio ninguna prueba." }
+    $res = New-Object 'System.Collections.Generic.List[object]'
+    foreach ($l in ($lineas | Select-Object -Skip ($ini + 1))) {
+        if (-not $l.StartsWith('    ')) { continue }
+        $nombre = $l.Trim()
+        if (-not $nombre) { continue }
+        $cm = Clase-Metodo $nombre
+        $cl = Clase-De $cm
+        $res.Add([pscustomobject]@{ Class = $cl; Method = $cm.Substring($cl.Length + 1) })
+    }
+    return $res.ToArray()
+}
+
+# Resultados de un fichero TRX de vstest. Devuelve Total (el de los contadores) y Resultados (Nombre, Resultado, Seg, Motivo). Resultado: Passed, Failed u Omitida.
+function Leer-Trx([string]$Ruta) {
+    if (-not (Test-Path -LiteralPath $Ruta)) { return $null }
+    $xml = New-Object Xml.XmlDocument
+    $xml.Load($Ruta)
+    $ns = New-Object Xml.XmlNamespaceManager($xml.NameTable)
+    $ns.AddNamespace('t', 'http://microsoft.com/schemas/VisualStudio/TeamTest/2010')
+    $res = New-Object 'System.Collections.Generic.List[object]'
+    foreach ($r in $xml.SelectNodes('//t:UnitTestResult', $ns)) {
+        $resultado = switch ($r.GetAttribute('outcome')) { 'Passed' { 'Passed' } 'NotExecuted' { 'Omitida' } default { 'Failed' } }
+        $seg = 0.0
+        $d = $r.GetAttribute('duration')
+        if ($d) { try { $seg = [TimeSpan]::Parse($d, [Globalization.CultureInfo]::InvariantCulture).TotalSeconds } catch { } }
+        $motivo = ''
+        $m = $r.SelectSingleNode('t:Output/t:ErrorInfo/t:Message', $ns)
+        if ($m) { $motivo = $m.InnerText.Trim() }
+        elseif ($resultado -eq 'Omitida') { $o = $r.SelectSingleNode('t:Output/t:StdOut', $ns); if ($o) { $motivo = $o.InnerText.Trim() } }
+        $res.Add([pscustomobject]@{ Nombre = $r.GetAttribute('testName'); Resultado = $resultado; Seg = $seg; Motivo = (($motivo -split "`r?`n") | Select-Object -First 1) })
+    }
+    $c = $xml.SelectSingleNode('//t:ResultSummary/t:Counters', $ns)
+    $total = if ($c) { [int]$c.GetAttribute('total') } else { -1 }
+    return [pscustomobject]@{ Total = $total; Resultados = $res.ToArray() }
+}
+
+# Omitidas de un log de xUnit v3 (reporter verbose): la linea "caso [SKIP]" y, debajo, el motivo. Devuelve objetos Caso/Motivo.
+function Omitidas-DeLogXunit3([string]$Texto) {
+    $l = $Texto -split "`r?`n"
+    for ($i = 0; $i -lt $l.Count; $i++) {
+        if ($l[$i].TrimEnd().EndsWith('[SKIP]')) {
+            [pscustomobject]@{ Caso = (($l[$i] -replace '\s*\[SKIP\]\s*$', '').Trim()); Motivo = $(if ($i + 1 -lt $l.Count) { $l[$i + 1].Trim() } else { '' }) }
+        }
+    }
+}
+
+# Reglas de las omitidas justificadas (docs\rendimiento\omitidas-justificadas.tsv): suite, patron (regex sobre el motivo), categoria, maximo, explicacion.
+function Leer-ReglasOmitidas([string]$Ruta) {
+    $reglas = New-Object 'System.Collections.Generic.List[object]'
+    if (-not (Test-Path -LiteralPath $Ruta)) { return , $reglas }
+    foreach ($l in [IO.File]::ReadLines($Ruta, [Text.Encoding]::UTF8)) {
+        if (-not $l -or $l.StartsWith('#') -or $l.StartsWith("suite`t")) { continue }
+        $p = $l -split "`t"
+        if ($p.Count -ge 5) { $reglas.Add([pscustomobject]@{ Suite = $p[0]; Patron = $p[1]; Categoria = $p[2]; Maximo = [int]$p[3]; Explicacion = $p[4] }) }
+    }
+    return , $reglas
+}
+
+# Clasifica las omitidas de una suite contra las reglas. Devuelve Total, PorRegla (patron -> cuantas), Reglas, SinRegla (motivos sin justificar) y Excesos (reglas cuyo maximo se supera).
+function Clasificar-Omitidas([string]$Suite, $Omitidas, $Reglas) {
+    $propias = @($Reglas | Where-Object { $_.Suite -eq $Suite })
+    $cuenta = @{}
+    $sinRegla = New-Object 'System.Collections.Generic.List[string]'
+    foreach ($o in $Omitidas) {
+        $r = $propias | Where-Object { $o.Motivo -match $_.Patron } | Select-Object -First 1
+        if ($r) { if (-not $cuenta.ContainsKey($r.Patron)) { $cuenta[$r.Patron] = 0 }; $cuenta[$r.Patron]++ }
+        else { $sinRegla.Add(('{0} -> {1}' -f $o.Caso, $o.Motivo)) }
+    }
+    $excesos = @($propias | Where-Object { $cuenta.ContainsKey($_.Patron) -and $cuenta[$_.Patron] -gt $_.Maximo } | ForEach-Object { '{0} ({1}): {2} omitidas y el maximo justificado es {3}' -f $_.Categoria, $_.Explicacion, $cuenta[$_.Patron], $_.Maximo })
+    return [pscustomobject]@{ Total = @($Omitidas).Count; PorRegla = $cuenta; Reglas = $propias; SinRegla = $sinRegla.ToArray(); Excesos = $excesos }
 }

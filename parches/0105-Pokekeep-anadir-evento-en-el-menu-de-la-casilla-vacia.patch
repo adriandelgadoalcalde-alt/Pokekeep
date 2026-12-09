@@ -1,9 +1,9 @@
-From edcfb830bdcf7a407a86136963d96c9b1c87e6f9 Mon Sep 17 00:00:00 2001
+From 356d1374cc6dfeb0a5b31294e847420219c1c758 Mon Sep 17 00:00:00 2001
 From: Pokekeep <pokekeep@invalid>
 Date: Sat, 14 Nov 2026 17:41:07 +0100
-Subject: [PATCH] =?UTF-8?q?Pokekeep:=20=C2=ABA=C3=B1adir=20evento=E2=80=A6?=
- =?UTF-8?q?=C2=BB=20en=20el=20men=C3=BA=20de=20la=20casilla=20vac=C3=ADa?=
- =?UTF-8?q?=20(R-014)?=
+Subject: [PATCH 13/20] =?UTF-8?q?Pokekeep:=20=C2=ABA=C3=B1adir=20evento?=
+ =?UTF-8?q?=E2=80=A6=C2=BB=20en=20el=20men=C3=BA=20de=20la=20casilla=20vac?=
+ =?UTF-8?q?=C3=ADa=20(R-014)?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -20,10 +20,10 @@ Claude-Session: https://claude.ai/code/session_01K7SsmyJLJN7mL9bZmtPKMP
  2 files changed, 35 insertions(+), 1 deletion(-)
 
 diff --git a/PKHeX.WinForms/Controls/SAV Editor/ContextMenuSAV.cs b/PKHeX.WinForms/Controls/SAV Editor/ContextMenuSAV.cs
-index 5e45151f3..f093df436 100644
+index 07f371016..d7589ef03 100644
 --- a/PKHeX.WinForms/Controls/SAV Editor/ContextMenuSAV.cs	
 +++ b/PKHeX.WinForms/Controls/SAV Editor/ContextMenuSAV.cs	
-@@ -16,6 +16,7 @@ public partial class ContextMenuSAV : UserControl
+@@ -17,6 +17,7 @@ public partial class ContextMenuSAV : UserControl
      private readonly ToolStripMenuItem mnuPokekeepLegalize = new() { Name = "mnuPokekeepLegalize", Text = Textos.LegalizarAutomaticamente, Image = Resources.wand };
      private readonly ToolStripMenuItem mnuPokekeepOptimize = new() { Name = "mnuPokekeepOptimize", Text = Textos.OptimizarStats, Image = Resources.vallohi };
      private readonly ToolStripMenuItem mnuPokekeepBulk = new() { Name = "mnuPokekeepBulk", Text = Textos.EdicionMasiva + " de este Pokémon…", Image = Resources.settings };
@@ -31,7 +31,7 @@ index 5e45151f3..f093df436 100644
      private ISlotInfo? _pokekeepSlot;
  
      public ContextMenuSAV()
-@@ -28,7 +29,12 @@ public ContextMenuSAV()
+@@ -29,7 +30,12 @@ public ContextMenuSAV()
              if (_pokekeepSlot is { } slot)
                  Pokekeep.RunBulkEdit(AutoLegalidad.Ui.Bulk.BulkScopeKind.Single, slot);
          };
@@ -45,7 +45,7 @@ index 5e45151f3..f093df436 100644
          if (Application.IsDarkModeEnabled)
              WinFormsUtil.InvertToolStripIcons(mnuVSD.Items);
      }
-@@ -169,6 +175,13 @@ private void MenuOpening(object sender, CancelEventArgs e)
+@@ -181,6 +187,13 @@ private void MenuOpening(object sender, CancelEventArgs e)
              item.ToolTipText = pokekeep.Enabled ? (item == mnuPokekeepLegalize ? Textos.LegalizarTooltip : item == mnuPokekeepOptimize ? Textos.OptimizarTooltip : "Elige qué mejorar de este Pokémon: stats, nivel, amistad, idioma, PP... (comprobado con PKHeX y con un único Deshacer).") : pokekeep.Reason;
          }
          mnuPokekeepSep.Visible = mnuPokekeepLegalize.Visible = mnuPokekeepOptimize.Visible = mnuPokekeepBulk.Visible = canView || canSet;

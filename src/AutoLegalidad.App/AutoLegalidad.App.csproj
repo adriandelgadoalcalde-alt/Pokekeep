@@ -18,6 +18,8 @@
     <!-- InProcessEngineGateway: el motor hospedado en el proceso (WorkerHost.Run sobre flujos en memoria). En Android es la base del servicio :motor. Se referencia la BIBLIOTECA WorkerHost, no el ejecutable pokekeep-worker (un ejecutable arrastra su runtimeconfig a quien lo referencia). -->
     <ProjectReference Include="..\AutoLegalidad.WorkerHost\AutoLegalidad.WorkerHost.csproj" />
     <ProjectReference Include="..\AutoLegalidad.Engine\AutoLegalidad.Engine.csproj" />
+    <!-- 1.4.0 (tramo 10): lógica sin interfaz ni textos que comparten el escritorio y Android (exportar para otro emulador, diagnóstico de archivos, órdenes de caja, Pokémon por lugar). -->
+    <ProjectReference Include="..\AutoLegalidad.Compartido\AutoLegalidad.Compartido.csproj" />
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="Operation\Recursos\motor-textos-x36e.tsv" LogicalName="motor-textos-x36e.tsv" />

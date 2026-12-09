@@ -133,6 +133,36 @@ public sealed partial class BancoViewModel : HerramientaViewModel
     /// <summary>Por qué no se puede sacar nada a una partida (null si se puede).</summary>
     public string? MotivoSinPartida => Sesion is null ? TextosBanco.SacarSinPartida : null;
 
+    /// <summary>
+    /// A-05 (auditoría de dic-2026): con el banco en una carpeta del usuario (SAF: tarjeta SD, carpeta en la nube…) cada escritura del índice puede tardar cientos de milisegundos;
+    /// se hace fuera del hilo de la interfaz, con la pantalla de «ocupado», y el resultado se aplica al volver. Con el banco privado (por defecto) sigue siendo inmediata.
+    /// <see cref="UltimaEscritura"/> es la última que se lanzó (las pruebas la esperan).
+    /// </summary>
+    private void Escribir<T>(Func<T> escribir, Action<T> alTerminar)
+    {
+        if (!_ubicacion.EnCarpetaDelUsuario) { alTerminar(escribir()); return; }
+        if (Ocupado) { Avisar(TextosBanco.GuardandoEnCarpeta, false); return; }
+        Ocupado = true; TextoAvance = TextosBanco.GuardandoEnCarpeta; FraccionIndeterminada = true; Notificar(nameof(PuedeElegirCarpeta));
+        UltimaEscritura = Ejecutar();
+
+        async Task Ejecutar()
+        {
+            T r;
+            try { r = await Task.Run(escribir).ConfigureAwait(true); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or NotSupportedException)
+            {
+                Ocupado = false; Notificar(nameof(PuedeElegirCarpeta));
+                Avisar(TextosBanco.FalloAlGuardar(ex.Message), false);
+                return;
+            }
+            Ocupado = false; Notificar(nameof(PuedeElegirCarpeta));
+            alTerminar(r);
+        }
+    }
+
+    /// <summary>La última escritura en segundo plano (A-05); completada si no hay ninguna.</summary>
+    public Task UltimaEscritura { get; private set; } = Task.CompletedTask;
+
     private void Avisar(string texto, bool ok)
     {
         Estado = texto;
@@ -183,6 +213,53 @@ public sealed partial class BancoViewModel : HerramientaViewModel
     public bool VeDuplicados => EsModoDuplicados && VePestanas;
     public bool VeProgreso => EsModoProgreso && VePestanas;
 
+    // ---------------------------------------------------------------------------------------------------------------- A-09: lista única y barra de acciones
+    /// <summary>Pokémon y Papelera se ven como UNA lista virtualizada (<see cref="Elementos"/>); los demás modos, en la página desplazable de siempre.</summary>
+    public bool VeListaVirtual => VePokemon || VePapelera;
+    /// <summary>La cabecera fuera de la lista (modos que no son lista): así solo existe una cabecera a la vez.</summary>
+    public CabeceraBanco? CabeceraFueraDeLista => VeListaVirtual ? null : CabeceraBanco.Instancia;
+    /// <summary>
+    /// Lo que pinta la lista: la cabecera, las filas del modo y el pie. La cabecera es SIEMPRE la misma instancia en la posición 0 mientras la lista se ve, así que
+    /// filtrar mientras se escribe en el buscador no la vuelve a crear (el foco se queda en el campo).
+    /// </summary>
+    public ObservableCollection<object> Elementos { get; } = [];
+    /// <summary>
+    /// La barra fija de abajo: las acciones de lo elegido (Pokémon o Papelera). Con 2.000 filas siguen a mano, sin bajar al final. Solo con algo elegido: «Vaciar la
+    /// papelera», que no depende de la selección, va en la cabecera de la papelera para no comerse media pantalla con letra grande.
+    /// </summary>
+    public bool VeBarraAcciones => (VePokemon || VePapelera) && HayElegidas;
+    /// <summary>«Más acciones»: favorito, comparar, etiquetas y papelera, desplegados en la barra (con alto máximo).</summary>
+    [ObservableProperty] private bool _masAcciones;
+
+    private static readonly HashSet<string> CambianLaLista = [nameof(VePokemon), nameof(VePapelera), nameof(Modo)];
+    private static readonly HashSet<string> CambianLaBarra = [nameof(VePokemon), nameof(VePapelera), nameof(HayElegidas), nameof(Modo)];
+
+    protected override void OnPropertyChanged(System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        base.OnPropertyChanged(e);
+        if (e.PropertyName is null) return;
+        if (CambianLaLista.Contains(e.PropertyName))
+        {
+            base.OnPropertyChanged(new System.ComponentModel.PropertyChangedEventArgs(nameof(VeListaVirtual)));
+            base.OnPropertyChanged(new System.ComponentModel.PropertyChangedEventArgs(nameof(CabeceraFueraDeLista)));
+            ReconstruirElementos();
+        }
+        if (CambianLaBarra.Contains(e.PropertyName))
+        {
+            base.OnPropertyChanged(new System.ComponentModel.PropertyChangedEventArgs(nameof(VeBarraAcciones)));
+            if (!VeBarraAcciones && MasAcciones) MasAcciones = false;
+        }
+    }
+
+    private void ReconstruirElementos()
+    {
+        if (!VeListaVirtual) { Elementos.Clear(); return; }
+        if (Elementos.Count == 0 || !ReferenceEquals(Elementos[0], CabeceraBanco.Instancia)) { Elementos.Clear(); Elementos.Add(CabeceraBanco.Instancia); }
+        for (var i = Elementos.Count - 1; i >= 1; i--) Elementos.RemoveAt(i);
+        foreach (var f in FilasDelModo) Elementos.Add(f);
+        Elementos.Add(PieBanco.Instancia);
+    }
+
     partial void OnModoChanged(ModoBanco value)
     {
         _marcadas.Clear();
@@ -200,14 +277,10 @@ public sealed partial class BancoViewModel : HerramientaViewModel
     public string TextoModoDuplicados => TextosBanco.PestanaDuplicados(Grupos.Count);
 
     // ---------------------------------------------------------------------------------------------------------------- lista y filtros
-    /// <summary>Cuántas filas se pintan de una vez: la lista crece con «Mostrar más» para que un banco grande no cree cientos de filas con su sprite.</summary>
-    public const int Pagina = 40;
-
     public ObservableCollection<FilaBancoVm> Filas { get; } = [];
     public ObservableCollection<FilaBancoVm> FilasPapelera { get; } = [];
     private IReadOnlyList<EntradaBanco> _visibles = [];
     private IReadOnlyList<EntradaBanco> _visiblesPapelera = [];
-    private int _limite = Pagina, _limitePapelera = Pagina;
     private FiltroBanco? _filtroAplicado;
 
     public IReadOnlyList<EntradaBanco> Coincidencias => _visibles;
@@ -219,15 +292,6 @@ public sealed partial class BancoViewModel : HerramientaViewModel
     public bool PapeleraVacia => Banco.CantidadPapelera == 0;
     public string TextoCantidad => _filtro.HayFiltros ? TextosBanco.CantidadFiltrada(_visibles.Count, Banco.CantidadActivas) : TextosBanco.Cantidad(Banco.CantidadActivas);
     public bool HayFiltros => _filtro.HayFiltros;
-    public int Restantes => Math.Max(0, _visibles.Count - Filas.Count);
-    public bool HayMas => Restantes > 0;
-    public string TextoMostrarMas => TextosBanco.MostrarMas(Math.Min(Pagina, Restantes), Restantes);
-    public int RestantesPapelera => Math.Max(0, _visiblesPapelera.Count - FilasPapelera.Count);
-    public bool HayMasPapelera => RestantesPapelera > 0;
-    public string TextoMostrarMasPapelera => TextosBanco.MostrarMas(Math.Min(Pagina, RestantesPapelera), RestantesPapelera);
-
-    [RelayCommand] public void MostrarMas() { _limite += Pagina; RellenarFilas(); }
-    [RelayCommand] public void MostrarMasPapelera() { _limitePapelera += Pagina; RellenarPapelera(); }
 
     [ObservableProperty] private string _texto = string.Empty;
     [ObservableProperty] private bool _filtrosAbiertos;
@@ -315,17 +379,23 @@ public sealed partial class BancoViewModel : HerramientaViewModel
 
     private void Refiltrar()
     {
-        if (_filtroAplicado != _filtro) { _limite = Pagina; _filtroAplicado = _filtro; }   // otro filtro vuelve a la primera página; una acción sobre la misma lista no
+        _filtroAplicado = _filtro;
         _visibles = _filtro.Aplicar(Banco.Entradas, Textos);
         RellenarFilas();
+        NotificarCajas();
         foreach (var n in new[] { nameof(SinCoincidencias), nameof(TextoCantidad), nameof(HayFiltros), nameof(TextoTipo), nameof(TextoJuego), nameof(TextoEspecie), nameof(TextoEtiqueta), nameof(TextoVariocolor), nameof(TextoLegalidad), nameof(TextoOrden), nameof(SoloFavoritos), nameof(TextoModoPokemon), nameof(Coincidencias) }) OnPropertyChanged(n);
     }
 
+    /// <summary>
+    /// A-09 (auditoría de dic-2026): todas las filas, sin «Mostrar más»; la lista de la vista virtualiza (<c>VirtualizingStackPanel</c>), así que con 2.000 Pokémon solo existen los
+    /// controles de lo que se ve. Antes se pintaban de 40 en 40 y, al final, había 2.000 filas reales montadas.
+    /// </summary>
     private void RellenarFilas()
     {
         Filas.Clear();
-        foreach (var e in _visibles.Take(_limite)) Filas.Add(Fila(e));
-        foreach (var n in new[] { nameof(HayFilas), nameof(Restantes), nameof(HayMas), nameof(TextoMostrarMas) }) OnPropertyChanged(n);
+        foreach (var e in _visibles) Filas.Add(Fila(e));
+        OnPropertyChanged(nameof(HayFilas));
+        if (Modo == ModoBanco.Pokemon) ReconstruirElementos();
         ActualizarSeleccion();
     }
 
@@ -339,8 +409,8 @@ public sealed partial class BancoViewModel : HerramientaViewModel
     private void RellenarPapelera()
     {
         FilasPapelera.Clear();
-        foreach (var e in _visiblesPapelera.Take(_limitePapelera)) FilasPapelera.Add(Fila(e));
-        foreach (var n in new[] { nameof(RestantesPapelera), nameof(HayMasPapelera), nameof(TextoMostrarMasPapelera) }) OnPropertyChanged(n);
+        foreach (var e in _visiblesPapelera) FilasPapelera.Add(Fila(e));
+        if (Modo == ModoBanco.Papelera) ReconstruirElementos();
         ActualizarSeleccion();
     }
 
@@ -389,9 +459,12 @@ public sealed partial class BancoViewModel : HerramientaViewModel
     private void AlternarFavoritoFila(FilaBancoVm f)
     {
         var nuevo = !f.Favorito;
-        if (Banco.PonerFavorito([f.Entrada.Id], nuevo) is { } fallo) { Avisar(TextosBanco.FalloAlGuardar(fallo), false); return; }
-        Refrescar();
-        Avisar(nuevo ? TextosBanco.PuestoFavorito(f.Titulo) : TextosBanco.QuitadoFavorito(f.Titulo), true);
+        Escribir(() => Banco.PonerFavorito([f.Entrada.Id], nuevo), fallo =>
+        {
+            if (fallo is not null) { Avisar(TextosBanco.FalloAlGuardar(fallo), false); return; }
+            Refrescar();
+            Avisar(nuevo ? TextosBanco.PuestoFavorito(f.Titulo) : TextosBanco.QuitadoFavorito(f.Titulo), true);
+        });
     }
     // ---------------------------------------------------------------------------------------------------------------- favoritos y etiquetas de lo elegido
     /// <summary>Si todos los elegidos son favoritos, el botón los quita; si no, los pone.</summary>
@@ -403,9 +476,13 @@ public sealed partial class BancoViewModel : HerramientaViewModel
         var e = Elegidas;
         if (e.Count == 0) { Avisar(TextosBanco.ElegirAntes, false); return; }
         var poner = !e.All(x => x.Favorito);
-        if (Banco.PonerFavorito(e.Select(x => x.Id), poner) is { } fallo) { Avisar(TextosBanco.FalloAlGuardar(fallo), false); return; }
-        Refrescar();
-        Avisar(poner ? TextosBanco.PuestosFavoritos(e.Count) : TextosBanco.QuitadosFavoritos(e.Count), true);
+        var ids = e.Select(x => x.Id).ToList();
+        Escribir(() => Banco.PonerFavorito(ids, poner), fallo =>
+        {
+            if (fallo is not null) { Avisar(TextosBanco.FalloAlGuardar(fallo), false); return; }
+            Refrescar();
+            Avisar(poner ? TextosBanco.PuestosFavoritos(e.Count) : TextosBanco.QuitadosFavoritos(e.Count), true);
+        });
     }
 
     [ObservableProperty] private string _etiquetaTexto = string.Empty;
@@ -421,10 +498,14 @@ public sealed partial class BancoViewModel : HerramientaViewModel
         var e = Elegidas; var t = BancoPokemon.LimpiarEtiqueta(EtiquetaTexto);
         if (e.Count == 0) { Avisar(TextosBanco.ElegirAntes, false); return; }
         if (t.Length == 0) { Avisar(TextosBanco.EscribeEtiqueta, false); return; }
-        if (Banco.Etiquetar(e.Select(x => x.Id), [t], []) is { } fallo) { Avisar(TextosBanco.FalloAlGuardar(fallo), false); return; }
-        EtiquetaTexto = string.Empty;
-        Refrescar(); OnPropertyChanged(nameof(EtiquetasExistentes)); OnPropertyChanged(nameof(HayEtiquetasExistentes));
-        Avisar(TextosBanco.EtiquetaAnadida(t, e.Count), true);
+        var ids = e.Select(x => x.Id).ToList();
+        Escribir(() => Banco.Etiquetar(ids, [t], []), fallo =>
+        {
+            if (fallo is not null) { Avisar(TextosBanco.FalloAlGuardar(fallo), false); return; }
+            EtiquetaTexto = string.Empty;
+            Refrescar(); OnPropertyChanged(nameof(EtiquetasExistentes)); OnPropertyChanged(nameof(HayEtiquetasExistentes));
+            Avisar(TextosBanco.EtiquetaAnadida(t, e.Count), true);
+        });
     }
 
     [RelayCommand]
@@ -433,11 +514,15 @@ public sealed partial class BancoViewModel : HerramientaViewModel
         var e = Elegidas; var t = BancoPokemon.LimpiarEtiqueta(EtiquetaTexto);
         if (e.Count == 0) { Avisar(TextosBanco.ElegirAntes, false); return; }
         if (t.Length == 0) { Avisar(TextosBanco.EscribeEtiqueta, false); return; }
-        if (Banco.Etiquetar(e.Select(x => x.Id), [], [t]) is { } fallo) { Avisar(TextosBanco.FalloAlGuardar(fallo), false); return; }
-        EtiquetaTexto = string.Empty;
-        if (_filtro.Etiqueta.Length > 0 && !Banco.Etiquetas().Any(x => string.Equals(x.Etiqueta, _filtro.Etiqueta, StringComparison.CurrentCultureIgnoreCase))) _filtro = _filtro with { Etiqueta = string.Empty };
-        Refrescar(); OnPropertyChanged(nameof(EtiquetasExistentes)); OnPropertyChanged(nameof(HayEtiquetasExistentes));
-        Avisar(TextosBanco.EtiquetaQuitada(t, e.Count), true);
+        var ids = e.Select(x => x.Id).ToList();
+        Escribir(() => Banco.Etiquetar(ids, [], [t]), fallo =>
+        {
+            if (fallo is not null) { Avisar(TextosBanco.FalloAlGuardar(fallo), false); return; }
+            EtiquetaTexto = string.Empty;
+            if (_filtro.Etiqueta.Length > 0 && !Banco.Etiquetas().Any(x => string.Equals(x.Etiqueta, _filtro.Etiqueta, StringComparison.CurrentCultureIgnoreCase))) _filtro = _filtro with { Etiqueta = string.Empty };
+            Refrescar(); OnPropertyChanged(nameof(EtiquetasExistentes)); OnPropertyChanged(nameof(HayEtiquetasExistentes));
+            Avisar(TextosBanco.EtiquetaQuitada(t, e.Count), true);
+        });
     }
 
     // ---------------------------------------------------------------------------------------------------------------- papelera
@@ -447,9 +532,13 @@ public sealed partial class BancoViewModel : HerramientaViewModel
     {
         var e = Elegidas;
         if (e.Count == 0) { Avisar(TextosBanco.ElegirAntes, false); return; }
-        if (Banco.AlaPapelera(e.Select(x => x.Id)) is { } fallo) { Avisar(TextosBanco.FalloAlGuardar(fallo), false); return; }
-        _marcadas.Clear(); Refrescar();
-        Avisar(TextosBanco.EnviadosAPapelera(e.Count), true);
+        var ids = e.Select(x => x.Id).ToList();
+        Escribir(() => Banco.AlaPapelera(ids), fallo =>
+        {
+            if (fallo is not null) { Avisar(TextosBanco.FalloAlGuardar(fallo), false); return; }
+            _marcadas.Clear(); Refrescar();
+            Avisar(TextosBanco.EnviadosAPapelera(e.Count), true);
+        });
     }
 
     [RelayCommand]
@@ -457,9 +546,13 @@ public sealed partial class BancoViewModel : HerramientaViewModel
     {
         var e = Elegidas;
         if (e.Count == 0) { Avisar(TextosBanco.ElegirAntes, false); return; }
-        if (Banco.Restaurar(e.Select(x => x.Id)) is { } fallo) { Avisar(TextosBanco.FalloAlGuardar(fallo), false); return; }
-        _marcadas.Clear(); Refrescar();
-        Avisar(TextosBanco.Restaurados(e.Count), true);
+        var ids = e.Select(x => x.Id).ToList();
+        Escribir(() => Banco.Restaurar(ids), fallo =>
+        {
+            if (fallo is not null) { Avisar(TextosBanco.FalloAlGuardar(fallo), false); return; }
+            _marcadas.Clear(); Refrescar();
+            Avisar(TextosBanco.Restaurados(e.Count), true);
+        });
     }
 
     [RelayCommand]
@@ -481,10 +574,13 @@ public sealed partial class BancoViewModel : HerramientaViewModel
     /// <summary>Borra para siempre sin preguntar (la hoja de confirmación ya preguntó).</summary>
     public void BorrarConfirmado(IReadOnlyList<string> ids)
     {
-        var (borrados, fallos, error) = Banco.EliminarDefinitivamente(ids);
-        _marcadas.Clear(); Refrescar();
-        if (error is not null) { Avisar(TextosBanco.FalloAlGuardar(error), false); return; }
-        Avisar(fallos == 0 ? TextosBanco.BorradosParaSiempre(borrados) : TextosBanco.BorradosConFallos(borrados, fallos), fallos == 0);
+        Escribir(() => Banco.EliminarDefinitivamente(ids), r =>
+        {
+            var (borrados, fallos, error) = r;
+            _marcadas.Clear(); Refrescar();
+            if (error is not null) { Avisar(TextosBanco.FalloAlGuardar(error), false); return; }
+            Avisar(fallos == 0 ? TextosBanco.BorradosParaSiempre(borrados) : TextosBanco.BorradosConFallos(borrados, fallos), fallos == 0);
+        });
     }
 
     // ---------------------------------------------------------------------------------------------------------------- utilidades

@@ -83,8 +83,10 @@ public sealed partial class ShellViewModel : ObservableObject, IAnfitrionCajas, 
         MenuPartida =
         [
             EntradaMenu.Localizada("Menu.Archivo.Abrir.Titulo", "Menu.Archivo.Abrir.Descripcion", "FolderOpen", "F10", servicios?.Abridor is null ? null : AbrirArchivoCommand),
+            EntradaMenu.Localizada("Inicio.Emuladores", "Inicio.EmuladoresAyuda", "Smartphone", "F10", servicios?.Abridor is null ? null : AbrirEmuladoresCommand),
             EntradaMenu.Localizada("Menu.Archivo.Guardar.Titulo", "Menu.Archivo.Guardar.Descripcion", "Save", "F2", HaySesion ? GuardarCommand : null),
             EntradaMenu.Localizada("Menu.Archivo.Exportar.Titulo", "Menu.Archivo.Exportar.Descripcion", "FileDown", "F2", HaySesion ? ExportarCopiaCommand : null),
+            EntradaMenu.Localizada("ExportarPara.Menu", "ExportarPara.MenuAyuda", "FileDown", "F2", HaySesion && servicios is not null && FormatosExportacion.Aplica(sesion!.Guardado) ? ExportarParaCommand : null),
             EntradaMenu.Localizada("Menu.Archivo.CopiaCarpeta.Titulo", "Menu.Archivo.CopiaCarpeta.Descripcion", "FolderOpen", "F2", HaySesion && servicios is not null ? GuardarEnCarpetaCommand : null),
             EntradaMenu.Localizada("Menu.Archivo.Carpeta.Titulo", "Menu.Archivo.Carpeta.Descripcion", "HardDrive", "F2", servicios is null ? null : ElegirCarpetaCommand),
         ];
@@ -117,8 +119,21 @@ public sealed partial class ShellViewModel : ObservableObject, IAnfitrionCajas, 
     public IAjustesPokekeep AlmacenDeAjustes
     {
         get => _almacenDeAjustes;
-        set { _almacenDeAjustes = value; value.Cambiado += AplicarAjustesDeSprites; AplicarAjustesDeSprites(); }
+        set
+        {
+            // El almacén vive todo el proceso y se crea una Shell por partida: el manejador guarda solo una referencia DÉBIL a la Shell (con un
+            // método de instancia, cada partida abierta quedaba retenida con su SaveFile hasta cerrar la app; auditoría A-02).
+            if (_suscripcionSprites is not null) _almacenDeAjustes.Cambiado -= _suscripcionSprites;
+            _almacenDeAjustes = value;
+            var debil = new WeakReference<ShellViewModel>(this);
+            Action? manejador = null;
+            manejador = () => { if (debil.TryGetTarget(out var shell)) shell.AplicarAjustesDeSprites(); else value.Cambiado -= manejador; };
+            _suscripcionSprites = manejador;
+            value.Cambiado += manejador;
+            AplicarAjustesDeSprites();
+        }
     }
+    private Action? _suscripcionSprites;
     private IAjustesPokekeep _almacenDeAjustes = new AjustesEnMemoria();
     private void AplicarAjustesDeSprites()
     {
@@ -269,6 +284,18 @@ public sealed partial class ShellViewModel : ObservableObject, IAnfitrionCajas, 
             Informar(r.Mensaje, "ok", "CircleCheck", Cajas.PuedeDeshacer ? IdiomaInterfaz.T("SubeditorHoja.Deshacer") : null, Cajas.PuedeDeshacer ? Cajas.DeshacerCommand : null);
         }, _acciones, AbrirHoja, () => Portapapeles, () => Documentos) { MostrarResumenDeAcciones = () => AlmacenDeAjustes.Actual.ShowSummary, AjustesDePkhex = () => AjustesPkhex.Actual, Compartir = () => Compartidor };
         Editando = true;
+    }
+
+    /// <summary>
+    /// O-06 (auditoría de dic-2026): un editor de usar y tirar sobre una COPIA del primer Pokémon de la caja, para que la vista lo monte una vez en un hueco
+    /// tras enseñar las cajas y la primera apertura de verdad cueste como las siguientes. Sin avisos, sin aplicar y sin tocar la sesión; null si no hay
+    /// partida, si el editor ya está abierto o si la caja está vacía.
+    /// </summary>
+    public EditorViewModel? EditorParaPrecalentar()
+    {
+        if (Sesion is null || Cajas is null || Editando) return null;
+        var casilla = Cajas.CasillasCaja.Concat(Cajas.CasillasEquipo).FirstOrDefault(c => c.Ocupada && c.Ref is not null);
+        return casilla is null ? null : new EditorViewModel(Sesion, casilla.Entidad!, casilla.Ref!);
     }
 
     // ---- IAnfitrionCajas: lo que la pestana Pokemon pide a la raiz ----
@@ -428,6 +455,7 @@ public sealed partial class ShellViewModel : ObservableObject, IAnfitrionCajas, 
         if (ViendoRegistros) { RegistrosVm = null; ViendoRegistros = false; return true; }
         // El asistente puede consumir Atrás para volver a un paso suyo (cerrar «Elegir Pokémon…», volver de la vista previa de eventos).
         if (Pantalla is AsistenteMasivoViewModel asistente && asistente.Atras()) return true;
+        if (Pantalla is IConAtrasPropio propia && propia.Atras()) return true;   // una pantalla con un nivel propio (el detalle de un lugar) vuelve a él antes de cerrarse
         if (Pantalla is not null) { CerrarPantalla(); return true; }
         if (Destino == Destino.Partida && PartidaVm.Atras()) return true;
         if (Destino != Destino.Pokemon) { Destino = Destino.Pokemon; return true; }
@@ -615,6 +643,25 @@ public sealed partial class ShellViewModel : ObservableObject, IAnfitrionCajas, 
         Informar(inf.Mensaje, inf.Resultado == ResultadoGuardado.Verificado ? "ok" : inf.Resultado == ResultadoGuardado.SinComprobar ? "aviso" : "error", inf.Resultado == ResultadoGuardado.Verificado ? "CircleCheck" : "CircleAlert");
     });
 
+    /// <summary>I-19: la hoja con los formatos; cada uno exporta con el selector de siempre y avisa igual que «Exportar copia».</summary>
+    [RelayCommand]
+    private void ExportarPara()
+    {
+        if (Sesion is null || !FormatosExportacion.Aplica(Sesion.Guardado)) return;
+        AbrirHoja(new MenuHojaViewModel(IdiomaInterfaz.T("ExportarPara.Titulo"), [new SeccionHoja(IdiomaInterfaz.T("ExportarPara.Introduccion"),
+        [new(IdiomaInterfaz.T("ExportarPara.Sav"), IdiomaInterfaz.T("ExportarPara.SavAyuda"), "FileDown", () => ExportarEnFormato(FormatoExportacion.SavLimpio)),
+         new(IdiomaInterfaz.T("ExportarPara.Srm"), IdiomaInterfaz.T("ExportarPara.SrmAyuda"), "FileDown", () => ExportarEnFormato(FormatoExportacion.RetroArch)),
+         new(IdiomaInterfaz.T("ExportarPara.Original"), IdiomaInterfaz.T("ExportarPara.OriginalAyuda"), "Download", () => ExportarEnFormato(FormatoExportacion.Original))])]));
+    }
+
+    private void ExportarEnFormato(FormatoExportacion formato) => _ = ConAvisoDeBorradores(IdiomaInterfaz.T("Editor.Exportar"), async () =>
+    {
+        if (Sesion is null || _servicios is null) return;
+        var inf = await _servicios.ExportarCopiaAsync(Sesion, formato, CancellationToken.None);
+        if (inf is null) return;
+        Informar(inf.Mensaje, inf.Resultado == ResultadoGuardado.Verificado ? "ok" : inf.Resultado == ResultadoGuardado.SinComprobar ? "aviso" : "error", inf.Resultado == ResultadoGuardado.Verificado ? "CircleCheck" : "CircleAlert");
+    });
+
     [RelayCommand]
     private Task ElegirCarpeta() => Proteger(async () =>
     {
@@ -689,7 +736,7 @@ public sealed partial class ShellViewModel : ObservableObject, IAnfitrionCajas, 
     {
         if (_masivas is not ICompletarJuego completar) return;
         if (Sesion is null) { Informar(IdiomaInterfaz.T("Shell.AbrePartidaCompletarJuego"), "aviso", "CircleAlert"); return; }
-        Pantalla = new CompletarJuegoViewModel(completar, Sesion, AlmacenDeAjustes, CerrarPantalla, (t, c, g) => Informar(t, c, g), () => Portapapeles, () => Documentos);
+        Pantalla = new CompletarJuegoViewModel(completar, Sesion, AlmacenDeAjustes, CerrarPantalla, (t, c, g) => Informar(t, c, g), () => Portapapeles, () => Documentos, LeerBancoParaCompletar, TraerDelBancoACompletar);
     }
 
     string? IAnfitrionCajas.MotivoCompletarJuego => _masivas is not ICompletarJuego completar

@@ -20,6 +20,7 @@ public partial class PokekeepApp : Application
         AvaloniaXamlLoader.Load(this);
         Localizacion.IdiomaInterfaz.InstalarRecursos();
         Design.BarraAlBorde.Registrar();
+        Design.RegionesVivas.Registrar();   // A-04: Avalonia en Android no anuncia las regiones vivas
     }
 
     public override void OnFrameworkInitializationCompleted()

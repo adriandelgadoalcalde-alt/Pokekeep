@@ -6,7 +6,7 @@ using AutoLegalidad.Ui.Operation;
 namespace AutoLegalidad.Ui.Controls;
 
 /// <summary>Ventana NO modal «Ver cambios»: qué se tocó (antes/después/motivo, incluidos los rasgos relajados) y el informe de la validación independiente.</summary>
-public sealed class ChangesForm : Form
+public sealed class ChangesForm : AutoLegalidad.Ui.Controls.FormularioPokekeep
 {
     private readonly Label _title = new() { Dock = DockStyle.Top, Height = 22, Font = new Font(SystemFonts.MessageBoxFont ?? SystemFonts.DefaultFont, FontStyle.Bold), Padding = new Padding(6, 4, 6, 0) };
     private readonly Label _sub = new() { Dock = DockStyle.Top, Height = 20, Padding = new Padding(6, 0, 6, 0) };
@@ -28,7 +28,7 @@ public sealed class ChangesForm : Form
         _list.Columns.Add("Después", 140);
         _list.Columns.Add("Motivo", 260);
         Resize += (_, _) => FitColumns();
-        var bottom = new Panel { Dock = DockStyle.Bottom, Height = 38 };
+        var bottom = new Panel { Dock = DockStyle.Bottom, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowOnly, Height = 38 };
         _close.Location = new Point(bottom.Width - _close.Width - 12, 6);
         bottom.Controls.Add(_close);
         bottom.Resize += (_, _) => _close.Location = new Point(bottom.Width - _close.Width - 12, 6);

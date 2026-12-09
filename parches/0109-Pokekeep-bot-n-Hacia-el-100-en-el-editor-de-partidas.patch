@@ -1,8 +1,8 @@
-From 4b6a6174c0a0ea34e57366aa9e7b7b49883d5bbc Mon Sep 17 00:00:00 2001
+From 4fe461212c66ccefcaaac310f6eac10221430b46 Mon Sep 17 00:00:00 2001
 From: Pokekeep <pokekeep@invalid>
 Date: Thu, 3 Dec 2026 14:37:43 +0100
-Subject: [PATCH] =?UTF-8?q?Pokekeep:=20bot=C3=B3n=20=C2=ABHacia=20el=20100?=
- =?UTF-8?q?=20%=C2=BB=20en=20el=20editor=20de=20partidas=20(1.2.0)?=
+Subject: [PATCH 17/20] =?UTF-8?q?Pokekeep:=20bot=C3=B3n=20=C2=ABHacia=20el?=
+ =?UTF-8?q?=20100=20%=C2=BB=20en=20el=20editor=20de=20partidas=20(1.2.0)?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -13,7 +13,7 @@ Content-Transfer-Encoding: 8bit
  2 files changed, 27 insertions(+)
 
 diff --git a/PKHeX.WinForms/Controls/SAV Editor/SAVEditor.cs b/PKHeX.WinForms/Controls/SAV Editor/SAVEditor.cs
-index 124a138a7..e70965dea 100644
+index e62a01222..328551b14 100644
 --- a/PKHeX.WinForms/Controls/SAV Editor/SAVEditor.cs	
 +++ b/PKHeX.WinForms/Controls/SAV Editor/SAVEditor.cs	
 @@ -72,6 +72,8 @@ public SAVEditor()
@@ -25,7 +25,7 @@ index 124a138a7..e70965dea 100644
  
          L_SlotOccupied = [L_DC1, L_DC2];
          TB_SlotEXP = [TB_Daycare1XP, TB_Daycare2XP];
-@@ -663,6 +665,22 @@ private void B_PokekeepDesafios_Click(object? sender, EventArgs e)
+@@ -664,6 +666,22 @@ private void B_PokekeepDesafios_Click(object? sender, EventArgs e)
          if (PokekeepDesafios.CrearFormulario(SAV) is { } form)
              OpenDialog(form);
      }
@@ -48,8 +48,8 @@ index 124a138a7..e70965dea 100644
      private void B_OpenTrainerInfo_Click(object sender, EventArgs e) => OpenDialog(GetTrainerEditor(SAV));
      private void B_OpenOPowers_Click(object sender, EventArgs e) => OpenDialog(new SAV_OPower((ISaveBlock6Main)SAV));
      private void B_OpenHoneyTreeEditor_Click(object sender, EventArgs e) => OpenDialog(new SAV_HoneyTree((SAV4Sinnoh)SAV));
-@@ -1380,6 +1398,8 @@ private void ToggleViewSubEditors(SaveFile sav)
-         B_OpenPokeathlon.Visible = sav is SAV4HGSS;
+@@ -1381,6 +1399,8 @@ private void ToggleViewSubEditors(SaveFile sav)
+         B_OpenPokeathlon.Visible = B_OpenSafariZone.Visible = sav is SAV4HGSS;
          B_PokekeepDesafios.Visible = PokekeepDesafios.Disponible(sav); // Pokekeep (R-013)
          B_PokekeepDesafios.Text = PokekeepDesafios.TextoBoton;
 +        B_PokekeepCien.Visible = PokekeepDesafios.DisponibleCien(sav);

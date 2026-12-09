@@ -43,6 +43,9 @@ internal static class Entrenador8
                     P.Texto("ot", IdiomaInterfaz.T("Form.NombreEntrenador"), c => S(c).OT, (c, v) => { if (S(c).OT != v) S(c).OT = v; }, maxFn: c => 12),
                     .. IdsP.Campos(sav),
                     P.Entero("dinero", IdiomaInterfaz.T("Form.Dinero"), c => S(c).Money, (c, v) => S(c).Money = (uint)v, 0, sav.MaxMoney, ayuda: IdiomaInterfaz.F("Form.Maximo", sav.MaxMoney)),
+                    // PKHeX 26.12.02 (SAV_Trainer8.B_UnlockBattleTeams): quita el candado de los equipos de combate inscritos en un combate en línea.
+                    P.Accion("equipos", Texto("SAV_Trainer8.B_UnlockBattleTeams"), c => S(c).TeamIndexes.UnlockAllTeams(), motivo: c => S(c).TeamIndexes.IsAnyTeamLocked() ? null : IdiomaInterfaz.T("Form.EquiposSinCandado"),
+                        textoBoton: IdiomaInterfaz.T("Form.Desbloquear"), ayuda: IdiomaInterfaz.T("Form.EquiposAyuda")),
                     P.Entero("vatios", T("L_Watt", IdiomaInterfaz.T("Form.Trainer8.Vatios")), c => S(c).MyStatus.Watt, (c, v) =>
                     {
                         S(c).MyStatus.Watt = (uint)v;

@@ -10,6 +10,7 @@
     <BaseIntermediateOutputPath>obj-android\</BaseIntermediateOutputPath>
     <BaseOutputPath>bin-android\</BaseOutputPath>
     <DefaultItemExcludes>$(DefaultItemExcludes);obj/**;bin/**</DefaultItemExcludes>
-    <NuGetLockFilePath>obj-android\packages.lock.json</NuGetLockFilePath>
+    <!-- Salvo en el APK de producto, donde android\Directory.Build.props ya fija el bloqueo versionado (auditoría R-03). -->
+    <NuGetLockFilePath Condition="'$(NuGetLockFilePath)' == ''">obj-android\packages.lock.json</NuGetLockFilePath>
   </PropertyGroup>
 </Project>

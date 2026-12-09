@@ -42,11 +42,17 @@
         "dependencies": {
           "AutoLegalidad.Contracts": "[1.0.0, )",
           "Microsoft.Data.Sqlite": "[10.0.12, 10.0.12]",
-          "PKHeX.Core": "[26.10.18, )"
+          "PKHeX.Core": "[26.12.2, )"
         }
       },
       "autolegalidad.contracts": {
         "type": "Project"
+      },
+      "autolegalidad.reglas": {
+        "type": "Project",
+        "dependencies": {
+          "PKHeX.Core": "[26.12.2, )"
+        }
       },
       "pkhex.core": {
         "type": "Project"
@@ -61,13 +67,6 @@
           "SQLitePCLRaw.bundle_e_sqlite3": "2.1.12",
           "SQLitePCLRaw.core": "2.1.12"
         }
-      }
-    },
-    "net10.0/android-x64": {
-      "SQLitePCLRaw.lib.e_sqlite3": {
-        "type": "Transitive",
-        "resolved": "2.1.12",
-        "contentHash": "fWi8Dbknuhgg72fWinIdjXVaqO1hHL4YBBwVLnr7e1c9TAZwJ0QE38j9syW1hwx6HaqEVTwI+O07WPdZn8Rp0w=="
       }
     }
   }

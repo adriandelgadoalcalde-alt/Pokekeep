@@ -135,7 +135,7 @@ public static class ModeloRegalosDb
     /// cualquier otra escritura en las cajas de la app (<c>SlotEditor</c> escribe con la importación desactivada): así «Deshacer» deja la partida byte a byte como estaba. En PKHeX, sin Deshacer para esta
     /// acción, la Pokédex se marca si el ajuste global lo dice.
     /// </summary>
-    public static EntityImportSettings AjustesImportacion { get; } = new(EntityImportOption.UseDefault, EntityImportOption.Disable, EntityImportOption.Disable);
+    public static EntityImportSettings AjustesImportacion { get; } = default(EntityImportSettings).Without(EntityImportFlags.Dex | EntityImportFlags.Records);
 
     /// <summary>
     /// <c>Menu_Import_Click</c>: <c>SaveFile.LoadBoxes(resultados, …)</c> desde <paramref name="caja"/>, vaciando antes las cajas desde ella si <paramref name="vaciar"/> (la pregunta <c>MsgSaveBoxImportClear</c>) y sin

@@ -56,15 +56,21 @@ public sealed partial class AlmacenDocumentosAndroid(Context contexto) : IAlmace
     /// </summary>
     public Func<CancellationToken, Task<string?>>? SugerirInicial { get; set; }
 
-    public async Task<DocumentoRef?> ElegirParaAbrirAsync(CancellationToken cancelar)
+    public Task<DocumentoRef?> ElegirParaAbrirAsync(CancellationToken cancelar) => ElegirParaAbrirAsync(null, cancelar);
+
+    /// <summary>I-01: con <paramref name="inicial"/> (la carpeta de un emulador o la última partida abierta desde él), el selector se abre ahí; sin ella, en la sugerencia de PKHeX.</summary>
+    public async Task<DocumentoRef?> ElegirParaAbrirAsync(string? inicial, CancellationToken cancelar)
     {
         var intencion = new Intent(Intent.ActionOpenDocument).AddCategory(Intent.CategoryOpenable).SetType("*/*")
             .AddFlags(ActivityFlags.GrantReadUriPermission | ActivityFlags.GrantWriteUriPermission | ActivityFlags.GrantPersistableUriPermission);
-        if (SugerirInicial is not null && (int)global::Android.OS.Build.VERSION.SdkInt >= 26)
+        if ((int)global::Android.OS.Build.VERSION.SdkInt >= 26)
         {
-            string? sugerida = null;
-            try { sugerida = await SugerirInicial(cancelar).ConfigureAwait(false); }
-            catch (Exception ex) when (ex is IOException or InvalidOperationException or UnauthorizedAccessException) { }
+            var sugerida = inicial;
+            if (sugerida is null && SugerirInicial is not null)
+            {
+                try { sugerida = await SugerirInicial(cancelar).ConfigureAwait(false); }
+                catch (Exception ex) when (ex is IOException or InvalidOperationException or UnauthorizedAccessException) { }
+            }
             if (sugerida is not null && sugerida.StartsWith("content://", StringComparison.Ordinal)) intencion.PutExtra(DocumentsContract.ExtraInitialUri, global::Android.Net.Uri.Parse(sugerida));
         }
         var (resultado, datos) = await PuenteActividad.LanzarAsync(intencion).ConfigureAwait(false);

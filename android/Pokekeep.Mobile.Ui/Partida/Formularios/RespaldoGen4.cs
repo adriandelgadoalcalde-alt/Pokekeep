@@ -34,6 +34,9 @@ internal static class RespaldoGen4
         ["SAV_Pokeathlon4.Tab_General"] = "General",
         ["SAV_Pokeathlon4.L_Gender"] = "Género",
 
+        // Zona Safari de HGSS (PK-SAV-215): las coordenadas X, Y y Z y «General» se escriben igual en castellano y en inglés.
+        ["SAV_Safari4.DGV_DGV_X"] = "X", ["SAV_Safari4.DGV_DGV_Y"] = "Y", ["SAV_Safari4.DGV_DGV_Z"] = "Z", ["SAV_Safari4.Tab_General"] = "General",
+
         // Insignias (R-013): en el juego son «insignias» y lang_es.txt las llama «Medallas» (el nombre del PKHeX en castellano); la app usa el del juego en la pestaña. En inglés no cambia.
         ["SAV_Pokeathlon4.Tab_Medals"] = "Insignias",
     };

@@ -10,7 +10,7 @@ namespace AutoLegalidad.Ui.Desafios;
 /// Maison de Gen 6, Árbol Batalla de Gen 7, Torre de Espada y Escudo y Royale de Z-A. Lectura, escritura (una casilla por campo) y «Máximo» / «Ir al jefe». Trabaja sobre una copia de la partida y la vuelca con
 /// «Guardar», como los demás editores de PKHeX (<see cref="SaveFile.CopyChangesFrom"/>).
 /// </summary>
-public sealed class FormDesafios : Form
+public sealed class FormDesafios : AutoLegalidad.Ui.Controls.FormularioPokekeep
 {
     private readonly SaveFile _origen;
     private readonly SaveFile _sav;

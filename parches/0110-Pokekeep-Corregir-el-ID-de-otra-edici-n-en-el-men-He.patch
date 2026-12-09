@@ -1,9 +1,9 @@
-From 812b8ff80567c67906b1d32cbcb663d83e5d887b Mon Sep 17 00:00:00 2001
+From 15bbcd597c2d4f8324d42327b71424298774437a Mon Sep 17 00:00:00 2001
 From: Pokekeep <pokekeep@invalid>
 Date: Sat, 5 Dec 2026 01:29:30 +0100
-Subject: [PATCH] =?UTF-8?q?Pokekeep:=20=C2=ABCorregir=20el=20ID=20de=20otr?=
- =?UTF-8?q?a=20edici=C3=B3n=E2=80=A6=C2=BB=20en=20el=20men=C3=BA=20Herrami?=
- =?UTF-8?q?entas=20(1.3.2)?=
+Subject: [PATCH 18/20] =?UTF-8?q?Pokekeep:=20=C2=ABCorregir=20el=20ID=20de?=
+ =?UTF-8?q?=20otra=20edici=C3=B3n=E2=80=A6=C2=BB=20en=20el=20men=C3=BA=20H?=
+ =?UTF-8?q?erramientas=20(1.3.2)?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -66,10 +66,10 @@ index 4b645e932..acc1498cb 100644
      public static Availability BulkEditAvailability() => App?.Bulk.GetEditAvailability() ?? Availability.No("Pokekeep no está disponible.");
  
 diff --git a/PKHeX.WinForms/Resources/text/lang_en.txt b/PKHeX.WinForms/Resources/text/lang_en.txt
-index d7c51f888..ee18e0409 100644
+index dfaf652e6..125fe6468 100644
 --- a/PKHeX.WinForms/Resources/text/lang_en.txt
 +++ b/PKHeX.WinForms/Resources/text/lang_en.txt
-@@ -3413,6 +3413,7 @@ Main.mnuPokekeepOptimize=Optimize stats
+@@ -3488,6 +3488,7 @@ Main.mnuPokekeepOptimize=Optimize stats
  Main.Tab_Libreria=Library
  Main.Menu_PokekeepCompletar=Complete the game...
  Main.Menu_PokekeepEdicionMasiva=Bulk edit...
@@ -78,10 +78,10 @@ index d7c51f888..ee18e0409 100644
  LivingDexForms.OnePerSpecies=One per species (recommended)
  LivingDexForms.AllStorable=All storable forms
 diff --git a/PKHeX.WinForms/Resources/text/lang_es-419.txt b/PKHeX.WinForms/Resources/text/lang_es-419.txt
-index ab96950e9..215821b95 100644
+index d464a3b6a..52c12c97e 100644
 --- a/PKHeX.WinForms/Resources/text/lang_es-419.txt
 +++ b/PKHeX.WinForms/Resources/text/lang_es-419.txt
-@@ -3413,6 +3413,7 @@ Main.mnuPokekeepOptimize=Optimizar stats
+@@ -3488,6 +3488,7 @@ Main.mnuPokekeepOptimize=Optimizar stats
  Main.Tab_Libreria=Librería
  Main.Menu_PokekeepCompletar=Completar el juego…
  Main.Menu_PokekeepEdicionMasiva=Edición masiva…
@@ -90,10 +90,10 @@ index ab96950e9..215821b95 100644
  LivingDexForms.OnePerSpecies=Una por especie (recomendado)
  LivingDexForms.AllStorable=Todas las formas almacenables
 diff --git a/PKHeX.WinForms/Resources/text/lang_es.txt b/PKHeX.WinForms/Resources/text/lang_es.txt
-index b0400127c..56613b350 100644
+index 26fda9cb7..a02d51ab8 100644
 --- a/PKHeX.WinForms/Resources/text/lang_es.txt
 +++ b/PKHeX.WinForms/Resources/text/lang_es.txt
-@@ -3413,6 +3413,7 @@ Main.mnuPokekeepOptimize=Optimizar stats
+@@ -3488,6 +3488,7 @@ Main.mnuPokekeepOptimize=Optimizar stats
  Main.Tab_Libreria=Librería
  Main.Menu_PokekeepCompletar=Completar el juego…
  Main.Menu_PokekeepEdicionMasiva=Edición masiva…

@@ -31,6 +31,9 @@ public sealed class AndroidEngineGateway(IMotorLanzador lanzador, OpcionesGatewa
 {
     private readonly OpcionesGateway _op = opciones ?? new();
     private readonly SemaphoreSlim _una = new(1, 1);
+    // Quién tiene el motor y desde cuándo (1.4.0, ronda 2 del emulador): si otra petición tiene que esperar, el registro dice a quién.
+    private volatile string _duenno = "";
+    private long _duennoDesde;
     // Cada pendiente guarda la conexión a la que se envió: el hilo lector de una conexión muerta solo puede cerrar SUS pendientes, nunca los de la conexión nueva (C10).
     private readonly ConcurrentDictionary<string, (Conexion Con, TaskCompletionSource<byte[]> Tcs)> _pendientes = new();
     private Conexion? _con;
@@ -94,6 +97,7 @@ public sealed class AndroidEngineGateway(IMotorLanzador lanzador, OpcionesGatewa
         Interlocked.Increment(ref _arranques);
         var nombre = $"pokekeep-motor-{Environment.ProcessId}-{Interlocked.Increment(ref _contadorNombres)}-{Environment.TickCount64 % 100000}";
         var generacion = Generacion;
+        registro?.Invoke($"arrancando el motor ({nombre}) para «{_duenno}»");
         var flujo = await lanzador.ConectarAsync(nombre, generacion, cancelar).ConfigureAwait(false);
         (byte Tipo, byte[] Carga)? primero;
         try { primero = await Task.Run(() => Marcos.Leer(flujo), cancelar).ConfigureAwait(false); }
@@ -173,7 +177,8 @@ public sealed class AndroidEngineGateway(IMotorLanzador lanzador, OpcionesGatewa
     public async Task<WorkerManifest?> GetManifestAsync(CancellationToken cancelar)
     {
         if (UnavailableReason is not null) return null;
-        await _una.WaitAsync(cancelar).ConfigureAwait(false);
+        try { await CogerAsync("manifiesto", cancelar).ConfigureAwait(false); }
+        catch (OperationCanceledException) { registro?.Invoke($"manifiesto no disponible: el motor siguió ocupado con «{_duenno}»"); throw; }
         try
         {
             var con = await AsegurarAsync(cancelar).ConfigureAwait(false);
@@ -181,7 +186,7 @@ public sealed class AndroidEngineGateway(IMotorLanzador lanzador, OpcionesGatewa
             _pendientes[Clave("manifiesto")] = (con, tcs);
             Marcos.Escribir(con.Flujo, TipoMarco.PedirManifiesto, []);
             var terminada = await Task.WhenAny(tcs.Task, Task.Delay(_op.EsperaManifiesto, cancelar)).ConfigureAwait(false);
-            if (terminada != tcs.Task) { _pendientes.TryRemove("manifiesto", out _); return null; }
+            if (terminada != tcs.Task) { _pendientes.TryRemove("manifiesto", out _); registro?.Invoke($"manifiesto no disponible: el motor no lo devolvió en {_op.EsperaManifiesto.TotalSeconds:0} s"); return null; }
             var json = await tcs.Task.ConfigureAwait(false);
             if (ExtraerId(json, "error") is not null) return null;
             return Json.Deserialize<WorkerManifest>(json);
@@ -196,11 +201,24 @@ public sealed class AndroidEngineGateway(IMotorLanzador lanzador, OpcionesGatewa
 
     private static string Clave(string c) => c;
 
+    /// <summary>Coge el motor para <paramref name="para"/>. Si está ocupado, lo anota (quién lo tiene y desde hace cuánto) antes de esperar.</summary>
+    private async Task CogerAsync(string para, CancellationToken cancelar)
+    {
+        if (!_una.Wait(0))
+        {
+            var desde = Interlocked.Read(ref _duennoDesde);
+            registro?.Invoke($"{para}: el motor está ocupado con «{_duenno}» desde hace {(Environment.TickCount64 - desde) / 1000} s; se espera");
+            await _una.WaitAsync(cancelar).ConfigureAwait(false);
+        }
+        _duenno = para;
+        Interlocked.Exchange(ref _duennoDesde, Environment.TickCount64);
+    }
+
     public async Task<LegalizeResponse> LegalizeAsync(LegalizeRequest solicitud, CancellationToken cancelar)
     {
         var reloj = Stopwatch.StartNew();
         if (UnavailableReason is { } porque) return Fallo(solicitud, ResponseStatus.InternalError, porque, porque, reloj);
-        try { await _una.WaitAsync(cancelar).ConfigureAwait(false); }
+        try { await CogerAsync("solicitud " + solicitud.RequestId, cancelar).ConfigureAwait(false); }
         catch (OperationCanceledException) { return Fallo(solicitud, ResponseStatus.Cancelled, "Operación cancelada.", null, reloj); }
         try
         {
@@ -227,7 +245,10 @@ public sealed class AndroidEngineGateway(IMotorLanzador lanzador, OpcionesGatewa
             var plazo = (solicitud.DeadlineUtc ?? DateTimeOffset.UtcNow.AddSeconds(solicitud.Action == LegalizeAction.Optimize ? 300 : 60)) - DateTimeOffset.UtcNow;
             var limite = (plazo < TimeSpan.Zero ? TimeSpan.Zero : plazo) + _op.HardStopGrace + _op.MargenSobrePlazo;
             using var temporizador = new CancellationTokenSource(limite);
-            var espera = Task.Delay(Timeout.Infinite, CancellationTokenSource.CreateLinkedTokenSource(cancelar, temporizador.Token).Token);
+            // Auditoría T-06: el token enlazado se libera al salir; sin el using, cada solicitud dejaba un registro vivo en «cancelar», que en una masiva
+            // dura toda la operación (mil filas, mil registros).
+            using var enlazado = CancellationTokenSource.CreateLinkedTokenSource(cancelar, temporizador.Token);
+            var espera = Task.Delay(Timeout.Infinite, enlazado.Token);
             var ganadora = await Task.WhenAny(tcs.Task, espera).ConfigureAwait(false);
             byte[]? bytes = null;
             if (ganadora == tcs.Task)

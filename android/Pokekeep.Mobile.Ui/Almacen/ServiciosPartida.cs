@@ -129,6 +129,9 @@ public interface IServiciosPartida
     Task<Sesion?> AbrirRecienteAsync(RecienteRef reciente, CancellationToken cancelar);
     Task<InformeGuardado> GuardarAsync(Sesion sesion, CancellationToken cancelar);
     Task<InformeGuardado?> ExportarCopiaAsync(Sesion sesion, CancellationToken cancelar);
+    /// <summary>I-19: «Exportar para otro emulador». Quien no lo implementa solo admite el formato original.</summary>
+    Task<InformeGuardado?> ExportarCopiaAsync(Sesion sesion, FormatoExportacion formato, CancellationToken cancelar)
+        => formato == FormatoExportacion.Original ? ExportarCopiaAsync(sesion, cancelar) : throw new NotSupportedException();
     /// <summary>Copia de recuperacion tras una operacion aplicada (nunca exporta).</summary>
     void Recuperacion(Sesion sesion);
     IReadOnlyList<RecienteRef> Recientes();
@@ -260,6 +263,7 @@ public sealed class ServiciosPartida(IAlmacenDocumentos almacen, GestorSesiones 
     public Task<InformeGuardado> GuardarAsync(Sesion sesion, CancellationToken cancelar) => gestor.GuardarAsync(sesion, cancelar);
     public Task<bool> AutorizarOriginalAsync(Sesion sesion, CancellationToken cancelar) => gestor.AutorizarOriginalAsync(sesion, cancelar);
     public Task<InformeGuardado?> ExportarCopiaAsync(Sesion sesion, CancellationToken cancelar) => gestor.ExportarCopiaAsync(sesion, cancelar);
+    public Task<InformeGuardado?> ExportarCopiaAsync(Sesion sesion, FormatoExportacion formato, CancellationToken cancelar) => gestor.ExportarCopiaAsync(sesion, formato, cancelar);
     public void Recuperacion(Sesion sesion) { try { gestor.GuardarRecuperacion(sesion); } catch (IOException) { } }
     public IReadOnlyList<RecienteRef> Recientes() => recientes.Leer();
     public IReadOnlyList<SesionRecuperable> Recuperables() => gestor.Recuperables();

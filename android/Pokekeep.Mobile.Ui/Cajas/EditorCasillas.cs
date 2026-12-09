@@ -185,11 +185,20 @@ public sealed class EditorCasillas
     }
 
     /// <summary>«Colocar aqui»: escribe <paramref name="pk"/> en la casilla (un Deshacer).</summary>
-    public InformeOperacion Colocar(ISlotInfo destino, PKM pk)
+    public InformeOperacion Colocar(ISlotInfo destino, PKM pk) => Colocar(destino, pk, literal: false);
+
+    /// <summary>
+    /// «Colocar literalmente» (<c>mnuSetVerbatim</c> de PKHeX 26.12.02, ajuste <c>Display.SlotVerbatimAlwaysVisible</c>): escribe los bytes tal cual, con <see cref="EntityImportSettings.Verbatim"/>: sin adaptar el Pokémon a la partida,
+    /// sin acondicionar la ranura, sin recalcular la suma de comprobación y sin registrarlo en la Pokédex. Pasa por el historial como cualquier escritura: Deshacer deja la partida byte a byte.
+    /// </summary>
+    public InformeOperacion ColocarLiteral(ISlotInfo destino, PKM pk) => Colocar(destino, pk, literal: true);
+
+    private InformeOperacion Colocar(ISlotInfo destino, PKM pk, bool literal)
     {
         if (Bloqueo(destino, pk) is { } motivo) return InformeOperacion.Falla(TipoResultado.Bloqueada, motivo);
-        var r = Historial.Set(destino, pk.Clone(), SlotTouchType.Swap);   // PKHeX 26.10.18: con el tipo Set por defecto importaria al guardado y Deshacer no devolveria la partida byte a byte (igual que AutoLegalidad.Ui.SlotWrites.Exact; esta capa no referencia el nucleo)
-        return r == SlotTouchResult.Success ? Terminar(TipoCambio.Escritura, [destino], InformeOperacion.Ok(IdiomaInterfaz.T("EditorCasillas.PokemonColocado"))) : InformeOperacion.Falla(TipoResultado.Fallo, MessageStrings.MsgSaveSlotBadData);
+        var ajustes = literal ? EntityImportSettings.Verbatim : EscrituraCasillas.SinImportar;
+        var r = Historial.Set(destino, pk.Clone(), ajustes, SlotTouchType.Swap);   // PKHeX 26.10.18: con el tipo Set por defecto importaria al guardado y Deshacer no devolveria la partida byte a byte (igual que AutoLegalidad.Ui.SlotWrites.Exact; esta capa no referencia el nucleo)
+        return r == SlotTouchResult.Success ? Terminar(TipoCambio.Escritura, [destino], InformeOperacion.Ok(IdiomaInterfaz.T(literal ? "EditorCasillas.PokemonColocadoLiteral" : "EditorCasillas.PokemonColocado"))) : InformeOperacion.Falla(TipoResultado.Fallo, MessageStrings.MsgSaveSlotBadData);
     }
 
     /// <summary>Borra la casilla. Un equipo no puede quedarse vacio ni solo con huevos; una casilla bloqueada no se toca.</summary>
@@ -224,7 +233,7 @@ public sealed class EditorCasillas
         if (validas.Count == 0) return InformeOperacion.Falla(omitidas > 0 ? TipoResultado.Bloqueada : TipoResultado.SinCambios, omitidas > 0 ? MessageStrings.MsgSaveSlotLocked : IdiomaInterfaz.T("EditorCasillas.NadaBorrar"));
         // El equipo se reescribe entero en cada paso: se borra de mayor a menor indice para que los huecos no muevan los que faltan.
         var ordenadas = validas.OrderByDescending(v => v is SlotInfoParty ? v.Slot : -1).ToList();
-        var ok = Historial.Batch(ordenadas, lista => { foreach (var s in lista) s.WriteTo(Guardado, Guardado.BlankPKM, EntityImportSettings.None); });
+        var ok = Historial.Batch(ordenadas, lista => { foreach (var s in lista) s.WriteTo(Guardado, Guardado.BlankPKM, EntityImportSettings.Verbatim); });
         if (!ok) return InformeOperacion.Falla(TipoResultado.Fallo, MessageStrings.MsgSaveSlotLocked);
         return Terminar(TipoCambio.Escritura, ordenadas, InformeOperacion.Ok(validas.Count == 1 ? IdiomaInterfaz.T("EditorCasillas.PokemonBorradoPuedesDeshacerlo") : IdiomaInterfaz.F("EditorCasillas.PokemonBorradosPuedesDeshacerlo", validas.Count), validas.Count, omitidas));
     }
@@ -261,10 +270,10 @@ public sealed class EditorCasillas
         var copia = pk.Clone();
         var ok = Historial.Batch(modo == ModoMover.Copiar ? [destino] : [origen, destino], _ =>
         {
-            destino.WriteTo(Guardado, copia, EntityImportSettings.None);
+            destino.WriteTo(Guardado, copia, EscrituraCasillas.SinImportar);
             if (modo == ModoMover.Copiar) return;
-            if (intercambia) origen.WriteTo(Guardado, otro.Clone(), EntityImportSettings.None);
-            else origen.WriteTo(Guardado, Guardado.BlankPKM, EntityImportSettings.None);
+            if (intercambia) origen.WriteTo(Guardado, otro.Clone(), EscrituraCasillas.SinImportar);
+            else origen.WriteTo(Guardado, Guardado.BlankPKM, EntityImportSettings.Verbatim);
         });
         if (!ok) return InformeOperacion.Falla(TipoResultado.Bloqueada, MessageStrings.MsgSaveSlotLocked);
         var texto = modo switch
@@ -319,10 +328,10 @@ public sealed class EditorCasillas
         var afectadas = copiar ? huecos : [.. items.Select(x => x.Info), .. huecos];
         var ok = Historial.Batch(afectadas, _ =>
         {
-            for (var i = 0; i < items.Count; i++) huecos[i].WriteTo(sav, items[i].Pk.Clone(), EntityImportSettings.None);
+            for (var i = 0; i < items.Count; i++) huecos[i].WriteTo(sav, items[i].Pk.Clone(), EscrituraCasillas.SinImportar);
             if (copiar) return;
             // Primero los de mayor indice de equipo, para que el equipo no se recoloque bajo los pies.
-            foreach (var x in items.OrderByDescending(v => v.Info is SlotInfoParty ? v.Info.Slot : -1)) x.Info.WriteTo(sav, sav.BlankPKM, EntityImportSettings.None);
+            foreach (var x in items.OrderByDescending(v => v.Info is SlotInfoParty ? v.Info.Slot : -1)) x.Info.WriteTo(sav, sav.BlankPKM, EntityImportSettings.Verbatim);
         });
         if (!ok) return InformeOperacion.Falla(TipoResultado.Bloqueada, MessageStrings.MsgSaveSlotLocked);
         return Terminar(TipoCambio.Escritura, afectadas, InformeOperacion.Ok(IdiomaInterfaz.F(copiar ? "EditorCasillas.CopiadosDeshacer" : "EditorCasillas.MovidosDeshacer", items.Count), items.Count));
@@ -338,7 +347,7 @@ public sealed class EditorCasillas
         var libres = todas.Where(s => !sav.IsBoxSlotOverwriteProtected(caja, s.Slot) && s.CanWriteTo(sav)).ToList();
         var omitidas = todas.Count - libres.Count;
         if (libres.Count == 0) return InformeOperacion.Falla(TipoResultado.Bloqueada, MessageStrings.MsgSaveSlotLocked);
-        var ok = Historial.Batch(libres, lista => { foreach (var s in lista) s.WriteTo(sav, pk.Clone(), EntityImportSettings.None); });
+        var ok = Historial.Batch(libres, lista => { foreach (var s in lista) s.WriteTo(sav, pk.Clone(), EscrituraCasillas.SinImportar); });
         if (!ok) return InformeOperacion.Falla(TipoResultado.Bloqueada, MessageStrings.MsgSaveSlotLocked);
         var msg = omitidas > 0 ? string.Format(MessageStrings.MsgSaveBoxImportSkippedLocked, omitidas) : IdiomaInterfaz.T("EditorCasillas.PokemonClonadoTodaCaja");
         return Terminar(TipoCambio.Escritura, libres, InformeOperacion.Ok(msg + IdiomaInterfaz.T("EditorCasillas.PuedesDeshacerlo"), libres.Count, omitidas));

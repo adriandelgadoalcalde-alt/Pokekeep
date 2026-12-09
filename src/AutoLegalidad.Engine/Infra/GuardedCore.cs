@@ -11,14 +11,22 @@ namespace AutoLegalidad.Engine.Infra;
 public static class GuardedCore
 {
     private static int _abandoned;
+    private static int _alive;
 
-    /// <summary>Hilos abandonados en este proceso (diagnostico y pruebas).</summary>
+    /// <summary>Hilos abandonados en este proceso desde el ultimo <see cref="Reset"/> (diagnostico y pruebas).</summary>
     public static int Abandoned => Volatile.Read(ref _abandoned);
+
+    /// <summary>Hilos abandonados que SIGUEN girando (los que acaban terminando dejan de contar). El motor de Android, que vive entre solicitudes, recicla su proceso si al responder queda alguno (auditoria T-01).</summary>
+    public static int AbandonedAlive => Volatile.Read(ref _alive);
 
     /// <summary>Tras tantos abandonos el proceso deja de intentar generacion por criterios (cada hilo abandonado gasta un nucleo).</summary>
     public const int MaxAbandoned = 3;
 
-    public static bool Exhausted => Abandoned >= MaxAbandoned;
+    /// <summary>
+    /// Agotado cuando hay <see cref="MaxAbandoned"/> abandonos desde el ultimo Reset Y otros tantos hilos todavia vivos. Antes bastaba el total: en el motor de Android, que vive entre
+    /// solicitudes, tres plazos vencidos en una operacion larga dejaban sin generar por criterios todas las solicitudes siguientes aunque esos hilos ya hubieran terminado (auditoria T-01).
+    /// </summary>
+    public static bool Exhausted => Math.Min(Abandoned, AbandonedAlive) >= MaxAbandoned;
 
     /// <summary>
     /// Pone a cero el contador de abandonos. El Worker del producto corre UN PROCESO POR SOLICITUD (ADR 0011), asi que cada solicitud empieza con el contador a cero; los bancos y las pruebas
@@ -40,8 +48,9 @@ public static class GuardedCore
             return true;
         }
         Interlocked.Increment(ref _abandoned);
-        // Si el hilo termina algun dia con una excepcion, se observa para que no tumbe el proceso.
-        _ = task.ContinueWith(t => _ = t.Exception, TaskContinuationOptions.OnlyOnFaulted);
+        Interlocked.Increment(ref _alive);
+        // Cuando el hilo termina (si termina) deja de contar como vivo; si fue con una excepcion, se observa para que no tumbe el proceso.
+        _ = task.ContinueWith(t => { Interlocked.Decrement(ref _alive); _ = t.Exception; }, CancellationToken.None, TaskContinuationOptions.ExecuteSynchronously, TaskScheduler.Default);
         return false;
     }
 }

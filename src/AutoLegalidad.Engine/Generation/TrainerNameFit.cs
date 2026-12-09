@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pokekeep contributors
+using AutoLegalidad.Reglas;
 using AutoLegalidad.Engine.Context;
 using PKHeX.Core;
 
@@ -88,7 +89,7 @@ public static class TrainerNameFit
         var other = OtherCartridge.Id32(dest.Trainer.ID32, candidate.Version);
         var storesSid = candidate.Format > 3 && !(candidate.VC && candidate.Format >= 7);
         if (candidate.TID16 == dest.Trainer.TID16 && (!storesSid || candidate.SID16 == dest.Trainer.SID16)) return true;
-        return candidate.ID32 == other && OtherCartridge.Applies(candidate.Version, candidate.Version.Generation, dest);
+        return candidate.ID32 == other && OtherCartridgeDestination.Applies(candidate.Version, candidate.Version.Generation, dest);
     }
 
     /// <summary>Atajo con el destino: usa el nombre y el idioma de la partida.</summary>

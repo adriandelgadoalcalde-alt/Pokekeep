@@ -17,6 +17,9 @@ public interface IAlmacenDocumentos
     /// <summary>Selector del sistema para abrir un guardado (<c>ACTION_OPEN_DOCUMENT</c>, con permiso persistente). Null si el usuario cancela.</summary>
     Task<DocumentoRef?> ElegirParaAbrirAsync(CancellationToken cancelar);
 
+    /// <summary>I-01: el mismo selector, abierto en <paramref name="inicial"/> si se da (una pista: el sistema puede ignorarla). Sin pista, como el de arriba.</summary>
+    Task<DocumentoRef?> ElegirParaAbrirAsync(string? inicial, CancellationToken cancelar) => ElegirParaAbrirAsync(cancelar);
+
     /// <summary>Pide elegir el original con escritura, sugiriendo su URI. Todavía NO persiste el permiso.</summary>
     Task<DocumentoRef?> ElegirOriginalAsync(DocumentoRef original, CancellationToken cancelar) => Task.FromResult<DocumentoRef?>(null);
 

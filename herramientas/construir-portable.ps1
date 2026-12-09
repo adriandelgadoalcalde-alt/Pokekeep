@@ -14,7 +14,7 @@
   La BD, la cache y el ZIP son artefactos de release (ADR 0005 y 0104): estan en .gitignore y NO se suben al repo, solo a la release.
 #>
 param(
-    [string]$Version = '1.3.3',
+    [string]$Version = '1.4.0',
     [string]$Salida,
     [string]$BD,
     [string]$Soluciones,
@@ -97,6 +97,8 @@ foreach ($n in 'PKHeX.exe', 'pokekeep-worker.exe', 'AutoLegalidad.Engine.dll', '
 Get-ChildItem $Salida -Recurse -File -Include '*.pdb', '*.xml' | Where-Object { $_.Name -notlike '*.deps.json' } | Remove-Item
 # ADR 0040: el registro de fallos del usuario (registros\) nunca viaja en el paquete.
 if (Test-Path (Join-Path $Salida 'registros')) { cmd /c "rmdir /s /q `"$(Join-Path $Salida 'registros')`"" }
+# 1.4.0: el banco de Pokemon del usuario (banco\ junto a PKHeX.exe) tampoco viaja nunca en el paquete.
+if (Test-Path (Join-Path $Salida 'banco')) { cmd /c "rmdir /s /q `"$(Join-Path $Salida 'banco')`"" }
 
 if ($ParaRegistro) { Write-Host "Carpeta de registro lista: $Salida" -ForegroundColor Green; return }
 
@@ -151,10 +153,10 @@ $rama = (& $git -C $RepoRaiz rev-parse --abbrev-ref HEAD).Trim()
 $fuenteDir = Join-Path $Salida 'Fuente'
 New-Item -ItemType Directory -Force $fuenteDir | Out-Null
 $old = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
-& $git -C $RepoRaiz archive --format=zip -o (Join-Path $fuenteDir 'Pokekeep-fuente.zip') HEAD -- . ':(exclude)docs' ':(exclude)bitacora.md' ':(exclude)CLAUDE.md' ':(exclude)HECHO-raids.txt' ':(exclude)HECHO-transfer.txt' ':(exclude)herramientas/auditar-privacidad.ps1' ':(exclude)herramientas/auditar-rutas-portable.py' ':(exclude)herramientas/sanear-logs.ps1' ':(exclude)tests/AutoLegalidad.CatalogTests/PrivacidadTests.cs'
+& $git -C $RepoRaiz archive --format=zip -o (Join-Path $fuenteDir 'Pokekeep-fuente.zip') HEAD -- . ':(exclude)docs' ':(exclude)bitacora.md' ':(exclude)bitacora' ':(exclude)CLAUDE.md' ':(exclude)HECHO-raids.txt' ':(exclude)HECHO-transfer.txt' ':(exclude)herramientas/auditar-privacidad.ps1' ':(exclude)herramientas/auditar-rutas-portable.py' ':(exclude)herramientas/sanear-logs.ps1' ':(exclude)tests/AutoLegalidad.CatalogTests/PrivacidadTests.cs'
 $archiveCode = $LASTEXITCODE; $ErrorActionPreference = $old
 if ($archiveCode -ne 0) { throw 'git archive fallo.' }
-$srcText = (Get-Content (Join-Path $plantilla 'FUENTE-CORRESPONDIENTE.txt') -Raw -Encoding UTF8).Replace('{{COMMIT}}', $commit).Replace('{{RAMA}}', $rama).Replace('{{VERSION}}', $Version).Replace('{{CORE}}', '26.10.18 (bfe89c74a3f5265805e364b79bc04ad38ebbc5ea)')
+$srcText = (Get-Content (Join-Path $plantilla 'FUENTE-CORRESPONDIENTE.txt') -Raw -Encoding UTF8).Replace('{{COMMIT}}', $commit).Replace('{{RAMA}}', $rama).Replace('{{VERSION}}', $Version).Replace('{{CORE}}', '26.12.02 (2a98ea6c4effad00c8db8100ebc4505e0fa2ae34)')
 [IO.File]::WriteAllText((Join-Path $fuenteDir 'LEEME-FUENTE.txt'), $srcText, $Bom)
 
 $leeme = (Get-Content (Join-Path $plantilla 'LEEME.txt') -Raw -Encoding UTF8).Replace('{{VERSION}}', $Version)
@@ -180,7 +182,7 @@ $manifest = [ordered]@{
     producto = 'PKHeX-Pokekeep'
     version = $Version
     generado = (Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ')
-    pareja = [ordered]@{ pkhex = '26.10.18'; pkhexCommit = 'bfe89c74a3f5265805e364b79bc04ad38ebbc5ea'; alm = '26.10.18'; almCommit = 'b13c011bb0c4c3d475ca7f0a30b880f5b24dbed7'; motor = (Select-String -Path (Join-Path $RepoRaiz 'src\AutoLegalidad.Engine\PinnedVersions.cs') -Pattern 'EngineVersion = "([^"]+)"').Matches[0].Groups[1].Value }
+    pareja = [ordered]@{ pkhex = '26.12.02'; pkhexCommit = '2a98ea6c4effad00c8db8100ebc4505e0fa2ae34'; alm = '26.12.02'; almCommit = 'd60c2d9a51e5045361113018d01ad9c23a8500dc'; motor = (Select-String -Path (Join-Path $RepoRaiz 'src\AutoLegalidad.Engine\PinnedVersions.cs') -Pattern 'EngineVersion = "([^"]+)"').Matches[0].Groups[1].Value }
     core = [ordered]@{ archivo = 'PKHeX.Core.dll'; sha256 = $coreHash }
     archivos = $entries
 }
@@ -194,7 +196,7 @@ Write-Host ("Paquete: {0} ficheros, {1:N1} MB, PKHeX.Core.dll {2}" -f $files.Cou
 if ($Zip) {
     $zipPath = Join-Path $RepoRaiz "distribucion\PKHeX-Pokekeep-$Version.zip"
     if (Test-Path $zipPath) { Remove-Item $zipPath }
-    Run 'ZIP (7-Zip)' { Push-Location (Split-Path $Salida); & $siete a -tzip -mx=6 -mmt=on '-xr!registros' $zipPath (Split-Path $Salida -Leaf) | Out-Null; Pop-Location }
+    Run 'ZIP (7-Zip)' { Push-Location (Split-Path $Salida); & $siete a -tzip -mx=6 -mmt=on '-xr!registros' '-xr!banco' $zipPath (Split-Path $Salida -Leaf) | Out-Null; Pop-Location }
     $zh = (Get-FileHash $zipPath -Algorithm SHA256).Hash
     [IO.File]::WriteAllText("$zipPath.sha256", "$zh *$(Split-Path $zipPath -Leaf)`n", $Utf8)
     Write-Host ("ZIP: {0} ({1:N1} MB) SHA-256 {2}" -f $zipPath, ((Get-Item $zipPath).Length / 1MB), $zh) -ForegroundColor Green
