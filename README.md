@@ -150,5 +150,8 @@ Pokekeep is designed and developed by IncrediBad on top of PKHeX, by Kurt “kws
 
 The code is released under the GNU GPL v3.0 or later (`LICENSE`), the same license as PKHeX.
 
+The published APK also carries image and sound packs taken from the games (previews, box icons, cries). They are not code and are not in
+this repository; the app builds and runs without them, using PKHeX's sprites.
+
 Pokémon and its names, images and sounds belong to Nintendo, Creatures Inc. and GAME FREAK inc. Pokekeep is not official and is not
 affiliated with them. It includes no ROMs, keys or saves.

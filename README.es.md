@@ -155,5 +155,8 @@ Pokekeep lo diseña y desarrolla IncrediBad sobre PKHeX, de Kurt «kwsch» y col
 
 El código se publica bajo la GNU GPL v3.0 o posterior (`LICENSE`), la misma licencia que PKHeX.
 
+El APK publicado lleva además paquetes de imágenes y sonidos sacados de los juegos (vistas previas, iconos de caja, gritos). No son código
+y no están en este repositorio; la app compila y funciona sin ellos, con los sprites de PKHeX.
+
 Pokémon, sus nombres, imágenes y sonidos son de Nintendo, Creatures Inc. y GAME FREAK inc. Pokekeep no es oficial ni está
 afiliado a ellos. No incluye ROMs, claves ni partidas.
