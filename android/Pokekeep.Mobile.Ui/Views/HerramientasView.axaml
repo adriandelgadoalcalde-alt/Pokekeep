@@ -19,14 +19,14 @@
           <DataTemplate x:DataType="h:GrupoHerramientas">
             <StackPanel Spacing="6" Margin="0,6,0,0">
               <TextBlock Classes="etiqueta" Text="{Binding Nombre}" />
-              <Border Classes="tarjeta" Padding="8,4">
+              <Border Classes="tarjeta lista">
                 <ItemsControl ItemsSource="{Binding Entradas}">
                   <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="h:EntradaHerramienta">
                       <Panel>
                         <Button Classes="fila" IsVisible="{Binding Disponible}" Command="{Binding Abrir}" AutomationProperties.Name="{Binding Titulo}" AutomationProperties.HelpText="{Binding Linea}">
                           <Grid ColumnDefinitions="Auto,*,Auto" MinHeight="64">
-                            <Border Width="40" Height="40" CornerRadius="12" Background="{DynamicResource SeleccionSuave}" Margin="8,0,12,0">
+                            <Border Classes="icono-fila" Width="40" Height="40" Margin="8,0,12,0">
                               <d:Icono Glifo="{Binding Glifo}" Width="22" Height="22" Foreground="{DynamicResource Dorado}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                             </Border>
                             <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="1" Margin="0,6">
@@ -37,7 +37,7 @@
                           </Grid>
                         </Button>
                         <Grid IsVisible="{Binding NoDisponible}" ColumnDefinitions="Auto,*" MinHeight="64" Margin="0,2" AutomationProperties.Name="{Binding Titulo}" AutomationProperties.HelpText="{Binding Linea}">
-                          <Border Width="40" Height="40" CornerRadius="12" Background="{DynamicResource SeleccionSuave}" Margin="8,0,12,0" Opacity="0.6">
+                          <Border Classes="icono-fila" Width="40" Height="40" Margin="8,0,12,0" Opacity="0.6">
                             <d:Icono Glifo="{Binding Glifo}" Width="22" Height="22" Foreground="{DynamicResource TextoSecundario}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                           </Border>
                           <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="1" Margin="0,6,8,6">

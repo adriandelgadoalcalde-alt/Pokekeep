@@ -56,19 +56,17 @@
         <!-- Un objeto -->
         <DataTemplate x:DataType="vm:FilaObjetoVm">
           <Border Classes="tarjeta" Padding="10,6" d:GestosVista.PulsacionLarga="{Binding AbrirAccionesCommand}">
+            <Panel>
+            <!-- Como la Librería (S24 de Adrian, 9-dic-2026: «en mochila sigue siendo pequeño»): el resalte de «Cambiar objeto» cubre la tarjeta entera;
+                 la cantidad, la papelera y las marcas van encima y reciben su propio toque. -->
+            <Button Classes="fila" Margin="-9,-5" CornerRadius="19" Command="{Binding CambiarCommand}" IsVisible="{Binding PuedeCambiarObjeto}" AutomationProperties.Name="{Binding CambiarAccesible}" AutomationProperties.HelpText="{DynamicResource Loc.Mochila.CambiarAyuda}" />
             <StackPanel Spacing="4">
               <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="8" MinHeight="56">
-                <Panel Width="36" Height="36" VerticalAlignment="Center">
+                <Panel Width="36" Height="36" VerticalAlignment="Center" IsHitTestVisible="False">
                   <d:IconoObjetoImagen Source="{Binding Imagen}" StretchDirection="DownOnly" HorizontalAlignment="Center" VerticalAlignment="Center" AutomationProperties.AccessibilityView="Raw" />
                   <d:Icono Glifo="Package" Width="26" Height="26" Foreground="{DynamicResource TextoSecundario}" IsVisible="{Binding MostrarGlifo}" />
                 </Panel>
-                <Button Grid.Column="1" Classes="fila" Command="{Binding CambiarCommand}" IsVisible="{Binding PuedeCambiarObjeto}" HorizontalContentAlignment="Left" MinHeight="48" AutomationProperties.Name="{Binding CambiarAccesible}" AutomationProperties.HelpText="{DynamicResource Loc.Mochila.CambiarAyuda}">
-                  <StackPanel VerticalAlignment="Center">
-                    <d:TextoAjustado Text="{Binding Nombre}" TamanoPreferido="{DynamicResource TamCuerpo}" FraccionMinima="0.7" FontWeight="Medium" TextWrapping="NoWrap" />
-                    <TextBlock Classes="sec" Text="{Binding TextoMaximo}" TextWrapping="NoWrap" />
-                  </StackPanel>
-                </Button>
-                <StackPanel Grid.Column="1" VerticalAlignment="Center" IsVisible="{Binding ObjetoFijo}" AutomationProperties.Name="{Binding Nombre}">
+                <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,2" TextElement.FontWeight="Medium" IsHitTestVisible="False" AutomationProperties.Name="{Binding Nombre}">
                   <d:TextoAjustado Text="{Binding Nombre}" TamanoPreferido="{DynamicResource TamCuerpo}" FraccionMinima="0.7" FontWeight="Medium" TextWrapping="NoWrap" />
                   <TextBlock Classes="sec" Text="{Binding TextoMaximo}" TextWrapping="NoWrap" />
                 </StackPanel>
@@ -88,6 +86,7 @@
                 <ToggleButton Classes="chip" IsChecked="{Binding Libre, Mode=TwoWay}" IsVisible="{Binding TieneLibre}" MinHeight="48" Margin="0,0,8,0" AutomationProperties.Name="{DynamicResource Loc.Mochila.Libre}"><TextBlock Text="{DynamicResource Loc.Mochila.Libre}" /></ToggleButton>
               </WrapPanel>
             </StackPanel>
+            </Panel>
           </Border>
         </DataTemplate>
 

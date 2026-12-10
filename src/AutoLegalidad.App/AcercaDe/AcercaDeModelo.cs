@@ -43,6 +43,12 @@ public static class AcercaDeModelo
 
     /// <summary>De la más reciente a la más antigua. Resumido de <c>bitacora.md</c>; cada versión con su fecha real de publicación.</summary>
     public static IReadOnlyList<NovedadVersion> Novedades => [
+        new("1.4.1", FechaVisible("10-dic-2026"), AppIdioma.T("Arreglos de Android: Mis archivos de Samsung y el resalte al pulsar.", "Android fixes: Samsung My Files and the press highlight."),
+        [
+            AppIdioma.T("«Mis archivos» de Samsung ya ofrece Pokekeep al tocar una partida .sav o main.", "Samsung’s My Files now offers Pokekeep when you tap a .sav or main save."),
+            AppIdioma.T("Al pulsar una tarjeta se resalta entera en toda la app, las filas no saltan y los chips que se activan cambian de color mientras se pulsan.", "Pressing a card highlights all of it across the app, rows no longer jump and toggle chips change color while pressed."),
+            AppIdioma.T("Arreglado: tras actualizar, la app podía abrirse con un error sobre la última partida recibida desde otra app.", "Fixed: after an update, the app could open with an error about the last save received from another app."),
+        ]),
         new("1.4.0", FechaVisible("8-dic-2026"), AppIdioma.T("Herramientas nuevas, APK ligera y un arranque más rápido.", "New tools, a lite APK and a faster start."),
         [
             AppIdioma.T("Pokémon por lugar, incursiones variocolor de Escarlata y Púrpura, localizador de Feebas, cajas en el banco, órdenes de caja propios y «Completar el juego» que mira el banco.", "Pokémon by location, Scarlet and Violet shiny raids, a Feebas finder, boxes in the bank, your own box sorts and “Complete the game” that uses your bank."),

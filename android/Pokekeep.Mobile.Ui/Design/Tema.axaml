@@ -838,6 +838,10 @@
   <Style Selector="Button.chip:focus-visible /template/ Border#PART_Chip, Button.filtro:focus-visible /template/ Border#PART_Chip"><Setter Property="BorderBrush" Value="{DynamicResource Dorado}" /><Setter Property="BorderThickness" Value="2" /></Style>
   <Style Selector="Button.chip TextBlock, Button.filtro TextBlock"><Setter Property="FontWeight" Value="Medium" /><Setter Property="FontSize" Value="{DynamicResource TamPequeno}" /><Setter Property="Foreground" Value="{DynamicResource Texto}" /></Style>
   <Style Selector="ToggleButton.chip:checked /template/ Border#PART_Chip"><Setter Property="Background" Value="{DynamicResource SeleccionSuave}" /><Setter Property="BorderBrush" Value="{DynamicResource Dorado}" /></Style>
+  <!-- S24 (9-dic-2026, Mochila): pulsar un chip interruptor («Favorito», «Nuevo») no cambiaba su color, solo lo encogia. Pulsado y apagado se tiñe
+       como los chips de accion; pulsado y marcado vuelve a la superficie, anunciando que al soltar se desmarca. -->
+  <Style Selector="ToggleButton.chip:pressed /template/ Border#PART_Chip"><Setter Property="Background" Value="{DynamicResource SeleccionSuave}" /></Style>
+  <Style Selector="ToggleButton.chip:checked:pressed /template/ Border#PART_Chip"><Setter Property="Background" Value="{DynamicResource Superficie}" /></Style>
   <!-- El tema Fluent pinta de azul de acento el ContentPresenter de un ToggleButton marcado/pulsado: aqui el fondo lo pone el Border#PART_Chip -->
   <Style Selector="ToggleButton.chip:checked /template/ ContentPresenter#PART_ContentPresenter, ToggleButton.chip:pointerover /template/ ContentPresenter#PART_ContentPresenter, ToggleButton.chip:pressed /template/ ContentPresenter#PART_ContentPresenter, ToggleButton.chip:checked:pointerover /template/ ContentPresenter#PART_ContentPresenter, ToggleButton.chip:checked:pressed /template/ ContentPresenter#PART_ContentPresenter">
     <Setter Property="Background" Value="Transparent" />
@@ -870,10 +874,19 @@
     <Setter Property="Padding" Value="0" />
     <Setter Property="HorizontalAlignment" Value="Stretch" />
     <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <!-- S24 de Adrian (9-dic-2026): superpuesta a una tarjeta (Librería), con el Center de Fluent el resalte era una franja de 52 dp descolocada en una tarjeta de 140; estirada, cubre todo su alto. -->
+    <Setter Property="VerticalAlignment" Value="Stretch" />
+    <Setter Property="CornerRadius" Value="{StaticResource RadioCasilla}" />
     <Setter Property="Margin" Value="0,2" />
   </Style>
   <!-- Uso real 1, punto 6: UN solo resalte, el de la fila, y solo mientras el dedo la pulsa (en tactil no hay «hover»: pointerover se quedaba pegado tras soltar). -->
   <Style Selector="Button.fila:pressed /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="{DynamicResource SeleccionSuave}" /></Style>
+  <!-- S24 de Adrian (9-dic-2026): el Button de Fluent se encoge a scale(0.98) al pulsar; en una fila ancha el contenido saltaba unos píxeles hacia
+       dentro («desfasado»). El resalte ya dice que se pulsa: la fila no se mueve. -->
+  <Style Selector="Button.fila:pressed, ToggleButton.fila:pressed"><Setter Property="RenderTransform" Value="none" /></Style>
+  <!-- Recuadro del icono de una fila de menú. Pulsada la fila, el resalte es SeleccionSuave como el recuadro y este desaparecía: pasa a Superficie. -->
+  <Style Selector="Border.icono-fila"><Setter Property="Background" Value="{DynamicResource SeleccionSuave}" /><Setter Property="CornerRadius" Value="12" /></Style>
+  <Style Selector="Button.fila:pressed Border.icono-fila, ToggleButton.fila:pressed Border.icono-fila"><Setter Property="Background" Value="{DynamicResource Superficie}" /></Style>
   <Style Selector="Button.fila:pointerover /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="Transparent" /></Style>
   <!-- Los estados por defecto del tema Fluent del ListBoxItem (azul de lado a lado al pasar, pulsar o seleccionar) no se usan en NINGUNA lista de la app: el resalte es el de la fila (Button.fila) o el propio contenido. -->
   <Style Selector="ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter, ListBoxItem:pressed /template/ ContentPresenter#PART_ContentPresenter, ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter, ListBoxItem:selected:pointerover /template/ ContentPresenter#PART_ContentPresenter, ListBoxItem:selected:pressed /template/ ContentPresenter#PART_ContentPresenter, ListBoxItem:selected:focus /template/ ContentPresenter#PART_ContentPresenter, ListBoxItem:selected:focus:pointerover /template/ ContentPresenter#PART_ContentPresenter">
@@ -892,6 +905,17 @@
   <Style Selector="ToggleButton.fila:pointerover /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="Transparent" /></Style>
   <Style Selector="ToggleButton.fila:pressed /template/ ContentPresenter#PART_ContentPresenter, ToggleButton.fila:checked:pressed /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="{DynamicResource SeleccionSuave}" /></Style>
   <Style Selector="ToggleButton.fila:checked d|Icono"><Setter Property="Foreground" Value="{DynamicResource Dorado}" /></Style>
+  <!-- Tarjeta-lista (filas dentro de una tarjeta). Adrian en su S24 (9-dic-2026): «que coincida con la librería». Con varias filas cada una se
+       resalta por separado (como en «Más»), pero si la lista tiene UNA sola fila, su resalte era una caja metida dentro de la tarjeta: entonces
+       la fila llena la tarjeta (margen = -relleno, radio = el de la tarjeta menos el borde) y su contenido se queda donde estaba. -->
+  <Style Selector="Border.tarjeta.lista"><Setter Property="Padding" Value="8,4" /></Style>
+  <Style Selector="Border.tarjeta.lista ToggleButton.fila"><Setter Property="Margin" Value="0,2" /></Style>
+  <Style Selector="Border.tarjeta.lista ItemsControl > ContentPresenter:nth-child(1):nth-last-child(1) :is(Button).fila">
+    <Setter Property="Margin" Value="-8,-4" />
+    <Setter Property="Padding" Value="8,6" />
+    <Setter Property="CornerRadius" Value="19" />
+  </Style>
+  <Style Selector="Border.tarjeta.lista ItemsControl > ContentPresenter:nth-child(1):nth-last-child(1) ToggleButton.fila"><Setter Property="Padding" Value="14,6" /></Style>
 
   <!-- Deslizador (barra de experiencia): dorado de la marca, no el azul del tema -->
   <Style Selector="Slider"><Setter Property="Theme" Value="{StaticResource DeslizadorMovil}" /></Style>

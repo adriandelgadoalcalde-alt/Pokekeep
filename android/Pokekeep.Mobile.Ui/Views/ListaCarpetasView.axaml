@@ -64,13 +64,13 @@
 
       <!-- Carpetas -->
       <StackPanel Spacing="10" IsVisible="{Binding VerCarpetas}">
-        <Border Classes="tarjeta" Padding="8,4">
+        <Border Classes="tarjeta lista">
           <ItemsControl ItemsSource="{Binding Carpetas}">
             <ItemsControl.ItemTemplate>
               <DataTemplate x:DataType="g:CarpetaListada">
                 <Button Classes="fila" Command="{Binding $parent[UserControl].((l:ListaCarpetasViewModel)DataContext).MenuCarpetaCommand}" CommandParameter="{Binding}" d:GestosVista.PulsacionLarga="{Binding $parent[UserControl].((l:ListaCarpetasViewModel)DataContext).MenuCarpetaCommand}" d:GestosVista.ParametroPulsacionLarga="{Binding}" AutomationProperties.Name="{Binding Nombre}" AutomationProperties.HelpText="{Binding Detalle}">
                   <Grid ColumnDefinitions="Auto,*,Auto" MinHeight="64">
-                    <Border Width="40" Height="40" CornerRadius="12" Background="{DynamicResource SeleccionSuave}" Margin="8,0,12,0">
+                    <Border Classes="icono-fila" Width="40" Height="40" Margin="8,0,12,0">
                       <d:Icono Glifo="FolderOpen" Width="22" Height="22" Foreground="{DynamicResource Dorado}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </Border>
                     <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="1" Margin="0,6">

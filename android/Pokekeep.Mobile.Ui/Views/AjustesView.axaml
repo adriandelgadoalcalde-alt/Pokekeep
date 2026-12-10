@@ -111,7 +111,7 @@
       <StackPanel Spacing="6" Margin="0,6,0,0" IsVisible="{Binding MostrarGruposPkhex}">
         <TextBlock Classes="etiqueta" Text="{DynamicResource Loc.Ajustes.Pkhex}" />
         <Border Classes="insignia aviso" Padding="12,8" IsVisible="{Binding HayAvisoPkhex}"><TextBlock Text="{Binding AvisoPkhex}" TextWrapping="Wrap" /></Border>
-        <Border Classes="tarjeta" Padding="8,4">
+        <Border Classes="tarjeta lista">
           <ItemsControl ItemsSource="{Binding GruposPkhex}">
             <ItemsControl.ItemTemplate>
               <DataTemplate x:DataType="vm:EntradaGrupoPkhex">

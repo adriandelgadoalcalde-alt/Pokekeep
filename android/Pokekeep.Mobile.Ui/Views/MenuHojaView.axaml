@@ -37,14 +37,14 @@
           <DataTemplate x:DataType="vm:SeccionHoja">
             <StackPanel Spacing="6">
               <TextBlock Classes="etiqueta" Text="{Binding Titulo}" IsVisible="{Binding TieneTitulo}" Margin="8,0" AutomationProperties.HeadingLevel="2" />
-              <Border Classes="tarjeta" Padding="8,4">
+              <Border Classes="tarjeta lista">
                 <ItemsControl ItemsSource="{Binding Entradas}">
                   <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="vm:EntradaHoja">
                       <Button Classes="fila" Command="{Binding $parent[UserControl].((vm:MenuHojaViewModel)DataContext).ElegirCommand}" CommandParameter="{Binding}" IsEnabled="{Binding Accionable}" MinHeight="56"
                               AutomationProperties.Name="{Binding Accesible}">
                         <Grid ColumnDefinitions="Auto,*,Auto" MinHeight="56">
-                          <Border Classes="icono-fila" Classes.juego="{Binding HayJuego}" CornerRadius="12" Background="{DynamicResource SeleccionSuave}" Margin="4,0,12,0" VerticalAlignment="Center">
+                          <Border Classes="icono-fila" Classes.juego="{Binding HayJuego}" Margin="4,0,12,0" VerticalAlignment="Center">
                             <Panel>
                               <d:Icono Glifo="{Binding Glifo}" IsVisible="{Binding !HayJuego}" Width="22" Height="22" Foreground="{DynamicResource Dorado}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                               <d:LogoPartida Juego="{Binding Juego}" Caratula="True" IsVisible="{Binding HayJuego}" ColorRespaldo="{DynamicResource Dorado}" AutomationProperties.AccessibilityView="Raw" />

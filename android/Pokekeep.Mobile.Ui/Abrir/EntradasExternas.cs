@@ -39,4 +39,12 @@ public static class EntradasExternas
     public static bool TryTomarAtajo(out string id) => Atajos.TryDequeue(out id!);
 
     public static int Pendientes => Cola.Count + Atajos.Count;
+
+    /// <summary>
+    /// Un «Abrir con» que Android vuelve a entregar al recrear la tarea (S24, 9-dic-2026): tras actualizar la app, la tarea conserva como intent base el
+    /// de la otra app, pero el permiso temporal ya no existe. Es la misma URI que la última recibida y ya no se puede leer: se ignora en vez de enseñar
+    /// «No se puede abrir este archivo». Con permiso (el proceso murió sin actualizar) o con otra URI, se sigue entregando.
+    /// </summary>
+    public static bool EsReenvioCaducado(string uri, string? ultimaRecibida, bool puedeLeer)
+        => !puedeLeer && string.Equals(uri, ultimaRecibida, StringComparison.Ordinal);
 }

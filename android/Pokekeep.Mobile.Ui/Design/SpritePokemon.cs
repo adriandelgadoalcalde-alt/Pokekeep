@@ -8,6 +8,7 @@ using Avalonia.Controls.Documents;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Rendering;
+using Avalonia.VisualTree;
 using PKHeX.Core;
 using Pokekeep.Sprites;
 
@@ -88,6 +89,9 @@ public sealed class SpritePokemon : Control
     public Rect UltimoDestino { get; private set; }
     /// <summary>X53: juego del icono de caja que se dibujo la ultima vez (con <see cref="JuegoIcono"/> o por el camino de lista), o null si fue un sprite de PKHeX. Lo miden las pruebas de escala.</summary>
     public string? JuegoIconoDibujado { get; private set; }
+
+    /// <summary>Si el último pintado puso la baldosa X53d bajo el icono (solo fuera de una casilla con marco).</summary>
+    public bool BaldosaDibujada { get; private set; }
     /// <summary>Ultimo recuadro de la imagen (en sus pixeles) que se dibujo en <see cref="UltimoDestino"/>: con la regla comun X48 es la parte visible del sprite (o la imagen entera si no hay recuadro); las pruebas de escala lo miden.</summary>
     public Rect UltimoOrigen { get; private set; }
     /// <summary>Pixeles del bitmap por pixel del sprite en el ultimo dibujo (1 normal, 4 con el suavizado de la caja).</summary>
@@ -237,6 +241,8 @@ public sealed class SpritePokemon : Control
     /// Baldosa de fondo (X53d) para los iconos recortados por el lienzo en los sitios SIN casilla con marco: el mismo radio, tono y borde que la casilla ocupada de la caja en el tema vigente
     /// (<c>RadioCasilla</c>, <c>Fondo</c> y <c>BordeCasilla</c>), a todo el hueco del control.
     /// </summary>
+    private bool DentroDeCasilla() => this.GetVisualParent() is Border { } b && b.Classes.Contains("casilla");
+
     private void DibujarBaldosa(DrawingContext c, Rect area)
     {
         var tema = ActualThemeVariant;
@@ -277,6 +283,7 @@ public sealed class SpritePokemon : Control
 
     public override void Render(DrawingContext context)
     {
+        BaldosaDibujada = false;
         var area = new Rect(Bounds.Size);
         if (area.Width <= 0 || area.Height <= 0) return;
         if (Fondo is { } fondo) context.DrawImage(fondo, new Rect(fondo.Size), area);
@@ -326,7 +333,8 @@ public sealed class SpritePokemon : Control
             {
                 var visible = Sprites.Recuadro(icono.Imagen);
                 var liso = !SpritesDeJuego.EsPixelArt(icono.Juego);
-                if (Sprites.IconoRecortado(icono.Juego)) DibujarBaldosa(context, area);   // sin casilla con marco, el corte recto del lienzo queda contenido en una baldosa
+                BaldosaDibujada = Sprites.IconoRecortado(icono.Juego) && !DentroDeCasilla();
+                if (BaldosaDibujada) DibujarBaldosa(context, area);   // sin casilla con marco, el corte recto del lienzo queda contenido en una baldosa; dentro de una, sería un segundo marco
                 UltimoOrigen = visible; UltimoPorPixel = 1; JuegoIconoDibujado = icono.Juego;
                 UltimoDestino = UnSoloPokemon ? Dibujar(context, Sprites.Bitmap(icono.Imagen), visible, area, liso, unSolo: true)
                     : DibujarComun(context, Sprites.Bitmap(icono.Imagen), visible, 1, area, false, Sprites.ReferenciaIcono(icono.Juego), liso, estricto: !liso);

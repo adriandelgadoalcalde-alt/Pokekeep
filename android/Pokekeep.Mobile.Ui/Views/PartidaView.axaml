@@ -20,10 +20,11 @@
         </DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
         <!-- 1.3.0: el progreso hacia el 100 % a la vista (abre «Hacia el 100 %») y el buscador «¿Dónde se edita…?» -->
         <!-- 1.3.1: la tarjeta lleva el mismo relleno que las de Archivo (8,4) y el margen va DENTRO del botón; con Padding 14 en la tarjeta el resalte al pulsar
-             era una caja pegada al texto, mucho menor que la tarjeta (lo vio Adrian en su S24). -->
-        <Border Name="TarjetaCien" Classes="tarjeta" Padding="8,4" IsVisible="{Binding HayCien}">
+             era una caja pegada al texto, mucho menor que la tarjeta (lo vio Adrian en su S24). 9-dic-2026: seguía 8 dp por dentro; el botón llena
+             ahora la tarjeta, que va sin relleno (con margen negativo se salía de su contenedor: KeepQA, 10-dic-2026), y su contenido se queda donde estaba. -->
+        <Border Name="TarjetaCien" Classes="tarjeta" Padding="0" IsVisible="{Binding HayCien}">
           <StackPanel>
-            <Button Name="BotonCien" Classes="fila" HorizontalContentAlignment="Stretch" Padding="0" Command="{Binding AbrirCienCommand}" AutomationProperties.Name="{Binding AccesibleCien}" AutomationProperties.HelpText="{DynamicResource Loc.Cien.Portada.Ayuda}">
+            <Button Name="BotonCien" Classes="fila" HorizontalContentAlignment="Stretch" Margin="0" Padding="8,6" CornerRadius="19" Command="{Binding AbrirCienCommand}" AutomationProperties.Name="{Binding AccesibleCien}" AutomationProperties.HelpText="{DynamicResource Loc.Cien.Portada.Ayuda}">
               <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12" Margin="8,10" MinHeight="64">
                 <d:Icono Glifo="Star" Width="24" Height="24" Foreground="{DynamicResource Dorado}" VerticalAlignment="Center" />
                 <StackPanel Grid.Column="1" Spacing="6" VerticalAlignment="Center">
@@ -73,14 +74,14 @@
         <!-- Archivo -->
         <StackPanel Spacing="6">
           <TextBlock Classes="etiqueta" Text="{DynamicResource Loc.Partida.Vista.Archivo}" Margin="8,0" AutomationProperties.HeadingLevel="2" />
-          <Border Classes="tarjeta" Padding="8,4">
+          <Border Classes="tarjeta lista">
             <ItemsControl ItemsSource="{Binding AccionesArchivo}">
               <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="vm:EntradaMenu">
                   <Panel>
                     <Button Classes="fila" IsVisible="{Binding Accionable}" Command="{Binding Comando}" AutomationProperties.Name="{Binding Titulo}" AutomationProperties.HelpText="{Binding Descripcion}">
                       <Grid ColumnDefinitions="Auto,*,Auto" MinHeight="64">
-                        <Border Width="40" Height="40" CornerRadius="12" Background="{DynamicResource SeleccionSuave}" Margin="8,0,12,0">
+                        <Border Classes="icono-fila" Width="40" Height="40" Margin="8,0,12,0">
                           <d:Icono Glifo="{Binding Glifo}" Width="22" Height="22" Foreground="{DynamicResource Dorado}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Border>
                         <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="1">
@@ -109,14 +110,14 @@
         <!-- Editores -->
         <StackPanel Spacing="6" IsVisible="{Binding HaySesion}">
           <TextBlock Classes="etiqueta" Text="{DynamicResource Loc.Partida.Vista.Editar}" Margin="8,0" AutomationProperties.HeadingLevel="2" />
-          <Border Classes="tarjeta" Padding="8,4">
+          <Border Classes="tarjeta lista">
             <ItemsControl ItemsSource="{Binding Editores}">
               <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="vm:EntradaEditorVm">
                   <Panel>
                     <Button Classes="fila" IsVisible="{Binding Aplica}" Command="{Binding Comando}" CommandParameter="{Binding Id}" AutomationProperties.Name="{Binding Titulo}" AutomationProperties.HelpText="{Binding Descripcion}">
                       <Grid ColumnDefinitions="Auto,*,Auto" MinHeight="64">
-                        <Border Width="40" Height="40" CornerRadius="12" Background="{DynamicResource SeleccionSuave}" Margin="8,0,12,0">
+                        <Border Classes="icono-fila" Width="40" Height="40" Margin="8,0,12,0">
                           <d:Icono Glifo="{Binding Glifo}" Width="22" Height="22" Foreground="{DynamicResource Dorado}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Border>
                         <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="1">
@@ -146,14 +147,14 @@
         <!-- Especificos del juego: solo los del formato abierto -->
         <StackPanel Spacing="6" IsVisible="{Binding HayEspecificos}">
           <TextBlock Classes="etiqueta" Text="{DynamicResource Loc.Partida.Vista.Especificos}" Margin="8,0" AutomationProperties.HeadingLevel="2" />
-          <Border Classes="tarjeta" Padding="8,4">
+          <Border Classes="tarjeta lista">
             <ItemsControl ItemsSource="{Binding Especificos}">
               <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="vm:EntradaEditorVm">
                   <Panel>
                     <Button Classes="fila" IsVisible="{Binding Aplica}" Command="{Binding Comando}" CommandParameter="{Binding Id}" AutomationProperties.Name="{Binding Titulo}" AutomationProperties.HelpText="{Binding Descripcion}">
                       <Grid ColumnDefinitions="Auto,*,Auto" MinHeight="64">
-                        <Border Width="40" Height="40" CornerRadius="12" Background="{DynamicResource SeleccionSuave}" Margin="8,0,12,0">
+                        <Border Classes="icono-fila" Width="40" Height="40" Margin="8,0,12,0">
                           <d:Icono Glifo="{Binding Glifo}" Width="22" Height="22" Foreground="{DynamicResource Dorado}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Border>
                         <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="1">

@@ -13,7 +13,7 @@
       </Button>
     </d:EtiquetaYValor>
     <Border Classes="tarjeta" Padding="14,10" IsVisible="{Binding SinFilas}"><TextBlock Classes="sec" Text="{DynamicResource Loc.Selector.SinResultados}" TextWrapping="Wrap" /></Border>
-    <Border Classes="tarjeta" Padding="8,4" IsVisible="{Binding HayFilas}">
+    <Border Classes="tarjeta lista" IsVisible="{Binding HayFilas}">
       <ItemsControl ItemsSource="{Binding Filas}">
         <ItemsControl.ItemTemplate>
           <DataTemplate x:DataType="h:FilaTabla">

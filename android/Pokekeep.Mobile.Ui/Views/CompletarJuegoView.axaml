@@ -128,9 +128,11 @@
           <ItemsControl.ItemTemplate>
             <DataTemplate x:DataType="vm:FilaNoSeGeneraVm">
               <Border Classes="tarjeta" Padding="12,8" Margin="0,0,0,6">
-                <StackPanel Spacing="4">
-                  <Button Classes="fila" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" MinHeight="48" Padding="0" Command="{Binding AlternarCommand}" AutomationProperties.Name="{Binding Accesible}" AutomationProperties.HelpText="{DynamicResource Loc.CompletarJuego.DespliegaMotivoCompleto}">
-                    <d:EtiquetaYValor Separacion="8">
+                <Panel>
+                <!-- Como la Librería (S24 de Adrian, 9-dic-2026): el resalte cubre la tarjeta entera, no solo la cabecera. -->
+                <Button Classes="fila" Margin="-11,-7" CornerRadius="19" MinHeight="48" Command="{Binding AlternarCommand}" AutomationProperties.Name="{Binding Accesible}" AutomationProperties.HelpText="{DynamicResource Loc.CompletarJuego.DespliegaMotivoCompleto}" />
+                <StackPanel Spacing="4" IsHitTestVisible="False">
+                    <d:EtiquetaYValor Separacion="8" MinHeight="48" Margin="0,2" TextElement.FontWeight="Medium">
                       <StackPanel Spacing="2" VerticalAlignment="Center">
                         <TextBlock Text="{Binding Nombre}" FontWeight="Medium" TextWrapping="Wrap" />
                         <TextBlock Classes="sec" Text="{Binding Motivo}" TextWrapping="Wrap" />
@@ -139,9 +141,9 @@
                         <TextBlock Text="{Binding Etiqueta}" TextWrapping="Wrap" TextAlignment="Center" />
                       </Border>
                     </d:EtiquetaYValor>
-                  </Button>
                   <TextBlock Classes="sec" Text="{Binding Detalle}" TextWrapping="Wrap" IsVisible="{Binding Abierta}" />
                 </StackPanel>
+                </Panel>
               </Border>
             </DataTemplate>
           </ItemsControl.ItemTemplate>

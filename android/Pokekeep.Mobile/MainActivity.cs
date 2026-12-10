@@ -46,6 +46,12 @@ namespace Pokekeep.Mobile;
     ConfigurationChanges = ConfigChanges.Orientation | ConfigChanges.ScreenSize | ConfigChanges.SmallestScreenSize | ConfigChanges.ScreenLayout | ConfigChanges.UiMode | ConfigChanges.FontScale | ConfigChanges.Density | ConfigChanges.KeyboardHidden | ConfigChanges.Keyboard)]
 [IntentFilter(new[] { Intent.ActionView }, Categories = new[] { Intent.CategoryDefault }, DataScheme = "content", DataMimeTypes = new[] { "application/octet-stream", "application/zip", "application/x-zip-compressed", "application/x-binary" })]
 [IntentFilter(new[] { Intent.ActionSend }, Categories = new[] { Intent.CategoryDefault }, DataMimeTypes = new[] { "application/octet-stream", "application/zip", "application/x-zip-compressed", "application/x-binary" })]
+// «Mis archivos» de Samsung (S24 de Adrian, 9-dic-2026): no conoce .sav ni «main» y los abre con tipo VACÍO («»,
+// no nulo) y la URI de MediaStore, que no lleva el nombre (content://media/external/file/<id>). Medido con cmd package query-activities:
+// un tipo vacío no casa con un filtro sin tipo ni con uno de tipos concretos; solo con «*/*» (IntentFilter.findMimeType acepta cualquier
+// tipo cuando el filtro tiene el comodín). Por eso «*/*», pero acotado al host «media» y a las rutas de archivos de MediaStore.
+[IntentFilter(new[] { Intent.ActionView }, Categories = new[] { Intent.CategoryDefault }, DataScheme = "content", DataHost = "media", DataMimeType = "*/*",
+    DataPathPrefixes = new[] { "/external/file/", "/external_primary/file/" })]
 [IntentFilter(new[] { Intent.ActionView }, Categories = new[] { Intent.CategoryDefault }, DataScheme = "content", DataHost = "*", DataMimeType = "*/*",
     DataPathPatterns = new[] {
         @".*\\.sav", @".*\\..*\\.sav", @".*\\..*\\..*\\.sav", @".*\\.dsv", @".*\\..*\\.dsv", @".*\\..*\\..*\\.dsv", @".*\\.gci", @".*\\..*\\.gci", @".*\\..*\\..*\\.gci", @".*\\.raw",
@@ -175,9 +181,24 @@ public class MainActivity : AvaloniaMainActivity
         }
         else return;
         if (uri is null || uri.Scheme != "content") return;   // solo content:// (sin permiso de almacenamiento, nunca rutas file://)
+        // S24, 9-dic-2026: al actualizar la app, Android recrea la tarea con el «Abrir con» de la otra app (su intent base), ya sin su permiso temporal
+        // y sin estado guardado. Ese reenvio caducado se ignora; cualquier otro archivo se recuerda como el ultimo recibido.
+        var texto = uri.ToString()!;
+        var marca = System.IO.Path.Combine(FilesDir!.AbsolutePath, "ultima-entrada-externa.txt");
+        string? anterior = null;
+        try { if (System.IO.File.Exists(marca)) anterior = System.IO.File.ReadAllText(marca); } catch (System.IO.IOException) { }
+        if (EntradasExternas.EsReenvioCaducado(texto, anterior, SePuedeLeer(uri))) { Intent = new Intent(Intent.ActionMain); return; }
+        try { System.IO.File.WriteAllText(marca, texto); } catch (System.IO.IOException) { }
         var documento = new AlmacenDocumentosAndroid(this).DeIntent(uri, intent.Flags);
         Intent = new Intent(Intent.ActionMain);   // el mismo Intent no se vuelve a atender al recrear la actividad
         EntradasExternas.Recibir(new EntradaExterna(documento, origen));
+    }
+
+    /// <summary>Si el documento se puede abrir para leer ahora mismo: lo que cuenta, venga el permiso de donde venga (concesion del intent o proveedor abierto).</summary>
+    private bool SePuedeLeer(global::Android.Net.Uri uri)
+    {
+        try { using var fd = ContentResolver?.OpenFileDescriptor(uri, "r"); return fd is not null; }
+        catch (Exception ex) when (ex is Java.Lang.SecurityException or Java.IO.FileNotFoundException or Java.Lang.IllegalArgumentException) { return false; }
     }
 
     public override void OnConfigurationChanged(global::Android.Content.Res.Configuration newConfig)

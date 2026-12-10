@@ -52,11 +52,11 @@
             <Button Name="BotonTodasCajas" Classes="secundario" HorizontalAlignment="Stretch" Command="{Binding TodasLasCajasCommand}" AutomationProperties.Name="{Binding Textos.Todas}" AutomationProperties.HelpText="{DynamicResource Loc.EdicionMasiva.MarcaTodasCajas}"><TextBlock Text="{Binding Textos.Todas}" TextAlignment="Center" /></Button>
             <Button Name="BotonNingunaCaja" Classes="secundario" HorizontalAlignment="Stretch" Command="{Binding NingunaCajaCommand}" AutomationProperties.Name="{Binding Textos.Ninguna}" AutomationProperties.HelpText="{DynamicResource Loc.EdicionMasiva.DesmarcaTodasCajas}"><TextBlock Text="{Binding Textos.Ninguna}" TextAlignment="Center" /></Button>
           </d:RejillaSinPartir>
-          <Border Classes="tarjeta" Padding="8,4">
+          <Border Classes="tarjeta lista">
             <ItemsControl Name="ListaCajas" ItemsSource="{Binding CajasLista}">
               <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="vm:CajaOpcionVm">
-                  <ToggleButton Classes="fila" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" MinHeight="48" Margin="0,2" IsChecked="{Binding Marcada}" AutomationProperties.Name="{Binding Accesible}">
+                  <ToggleButton Classes="fila" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" MinHeight="48" IsChecked="{Binding Marcada}" AutomationProperties.Name="{Binding Accesible}">
                     <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
                       <d:Icono Glifo="Check" Width="18" Height="18" IsVisible="{Binding Marcada}" VerticalAlignment="Center" />
                       <d:Icono Glifo="Square" Width="18" Height="18" IsVisible="{Binding !Marcada}" VerticalAlignment="Center" />
@@ -123,11 +123,11 @@
           <Button Name="BotonMarcarTodos" Classes="secundario" HorizontalAlignment="Stretch" Command="{Binding MarcarTodosCandidatosCommand}" AutomationProperties.Name="{Binding Textos.MarcarTodos}"><TextBlock Text="{Binding Textos.MarcarTodos}" TextAlignment="Center" /></Button>
           <Button Name="BotonDesmarcarTodos" Classes="secundario" HorizontalAlignment="Stretch" Command="{Binding DesmarcarTodosCandidatosCommand}" AutomationProperties.Name="{Binding Textos.DesmarcarTodos}"><TextBlock Text="{Binding Textos.DesmarcarTodos}" TextAlignment="Center" /></Button>
         </d:RejillaSinPartir>
-        <Border Classes="tarjeta" Padding="8,4">
+        <Border Classes="tarjeta lista">
           <ItemsControl Name="ListaCandidatos" ItemsSource="{Binding CandidatosVisibles}">
             <ItemsControl.ItemTemplate>
               <DataTemplate x:DataType="vm:CandidatoVm">
-                <ToggleButton Classes="fila" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" MinHeight="48" Margin="0,2" IsChecked="{Binding Marcado}" AutomationProperties.Name="{Binding Accesible}">
+                <ToggleButton Classes="fila" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" MinHeight="48" IsChecked="{Binding Marcado}" AutomationProperties.Name="{Binding Accesible}">
                   <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
                     <d:Icono Glifo="Check" Width="18" Height="18" IsVisible="{Binding Marcado}" VerticalAlignment="Center" />
                     <d:Icono Glifo="Square" Width="18" Height="18" IsVisible="{Binding !Marcado}" VerticalAlignment="Center" />
@@ -182,28 +182,30 @@
           <ItemsControl.ItemTemplate>
             <DataTemplate x:DataType="vm:FilaEventoVm">
               <Border Classes="tarjeta" Padding="12,8" Margin="0,0,0,6" Opacity="{Binding Opacidad}" AutomationProperties.Name="{Binding Accesible}">
+                <Panel>
+                <!-- Como la Librería (S24 de Adrian, 9-dic-2026): el resalte cubre la tarjeta entera, no solo la cabecera. -->
+                <Button Classes="fila" Margin="-11,-7" CornerRadius="19" MinHeight="48" Command="{Binding AlternarCommand}" AutomationProperties.Name="{Binding Accesible}" AutomationProperties.HelpText="{DynamicResource Loc.EdicionMasiva.DespliegaTarjeta}" />
                 <StackPanel Spacing="6">
                   <d:EtiquetaYValor Separacion="8">
-                    <Button Classes="fila" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" MinHeight="48" Padding="0" Command="{Binding AlternarCommand}" AutomationProperties.Name="{Binding Accesible}" AutomationProperties.HelpText="{DynamicResource Loc.EdicionMasiva.DespliegaTarjeta}">
-                      <StackPanel Spacing="2" VerticalAlignment="Center">
+                      <StackPanel Spacing="2" VerticalAlignment="Center" MinHeight="48" Margin="0,2" TextElement.FontWeight="Medium" IsHitTestVisible="False">
                         <TextBlock Text="{Binding Titulo}" FontWeight="Medium" TextWrapping="Wrap" />
                         <TextBlock Classes="sec" Text="{Binding Subtitulo}" TextWrapping="Wrap" />
                         <TextBlock Text="{Binding Propuesta}" TextWrapping="Wrap" IsVisible="{Binding HayPropuesta}" />
                       </StackPanel>
-                    </Button>
                     <ToggleButton Classes="chip" MinWidth="64" MinHeight="48" VerticalAlignment="Top" IsChecked="{Binding Incluida}" IsVisible="{Binding Marcable}" AutomationProperties.Name="{Binding Titulo}" AutomationProperties.HelpText="{DynamicResource Loc.EdicionMasiva.MarcadoCambiaVersionEvento}">
                       <d:Icono Glifo="Check" Width="18" Height="18" IsVisible="{Binding Incluida}" />
                     </ToggleButton>
                   </d:EtiquetaYValor>
-                  <Border Classes="insignia" Classes.aviso="{Binding EsAviso}" Classes.error="{Binding EsError}" Padding="8,3" HorizontalAlignment="Left">
+                  <Border Classes="insignia" Classes.aviso="{Binding EsAviso}" Classes.error="{Binding EsError}" Padding="8,3" HorizontalAlignment="Left" IsHitTestVisible="False">
                     <TextBlock Text="{Binding Estado}" TextWrapping="Wrap" />
                   </Border>
-                  <ItemsControl ItemsSource="{Binding Detalle}" IsVisible="{Binding Abierta}">
+                  <ItemsControl ItemsSource="{Binding Detalle}" IsVisible="{Binding Abierta}" IsHitTestVisible="False">
                     <ItemsControl.ItemTemplate>
                       <DataTemplate x:DataType="x:String"><TextBlock Classes="sec" Text="{Binding}" TextWrapping="Wrap" Margin="0,1" /></DataTemplate>
                     </ItemsControl.ItemTemplate>
                   </ItemsControl>
                 </StackPanel>
+                </Panel>
               </Border>
             </DataTemplate>
           </ItemsControl.ItemTemplate>

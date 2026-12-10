@@ -14,7 +14,7 @@
   La BD, la cache y el ZIP son artefactos de release (ADR 0005 y 0104): estan en .gitignore y NO se suben al repo, solo a la release.
 #>
 param(
-    [string]$Version = '1.4.0',
+    [string]$Version = '1.4.1',
     [string]$Salida,
     [string]$BD,
     [string]$Soluciones,
@@ -63,6 +63,9 @@ if (-not $SinReconstruir -and (Test-Path $tmp)) { cmd /c "rmdir /s /q `"$tmp`"" 
 New-Item -ItemType Directory -Force $tmp | Out-Null
 $wf = Join-Path $tmp 'winforms'; $wk = Join-Path $tmp 'worker'; $cliDir = Join-Path $tmp 'catalogo'
 if (-not $SinReconstruir) {
+    # 10-dic-2026 (1.4.1): las suites de escritorio compilan la misma copia con simbolos. MSBuild no cuenta DebugType entre las entradas de la compilacion,
+    # asi que daba por buenas esas DLL y las metia en el paquete con la ruta de su .pdb (la 1.4.0 salio asi; la auditoria del ZIP lo caza). Se parte de cero.
+    Get-ChildItem -LiteralPath $copia -Directory | ForEach-Object { Join-Path $_.FullName 'obj\Release' } | Where-Object { Test-Path -LiteralPath $_ } | ForEach-Object { Remove-Item -LiteralPath $_ -Recurse -Force }
     Run 'publicar PKHeX.WinForms (autocontenido)' { & $Dotnet publish (Join-Path $copia 'PKHeX.WinForms\PKHeX.WinForms.csproj') @comunes -o $wf }
     Run 'publicar el Worker (autocontenido)' { & $Dotnet publish (Join-Path $RepoRaiz 'src\AutoLegalidad.Worker\AutoLegalidad.Worker.csproj') @comunes -o $wk }
     if (-not $ParaRegistro) { Run 'publicar el constructor del catalogo (mismo Core)' { & $Dotnet publish (Join-Path $RepoRaiz 'src\AutoLegalidad.Catalog.Cli\AutoLegalidad.Catalog.Cli.csproj') @comunes -o $cliDir } }

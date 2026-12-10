@@ -77,7 +77,7 @@
           <DataTemplate x:DataType="vm:FilaLibreria">
             <Border Classes="tarjeta" Padding="10" AutomationProperties.Name="{Binding Accesible}">
               <Grid ColumnDefinitions="Auto,*,Auto">
-                <Button Grid.ColumnSpan="2" Classes="fila" Padding="0" HorizontalContentAlignment="Stretch" Command="{Binding $parent[ListBox].((vm:LibreriaViewModel)DataContext).AbrirFichaCommand}" CommandParameter="{Binding}"
+                <Button Grid.ColumnSpan="3" Classes="fila" Padding="0" Margin="-9" CornerRadius="19" HorizontalContentAlignment="Stretch" Command="{Binding $parent[ListBox].((vm:LibreriaViewModel)DataContext).AbrirFichaCommand}" CommandParameter="{Binding}"
                         d:GestosVista.PulsacionLarga="{Binding $parent[ListBox].((vm:LibreriaViewModel)DataContext).AbrirAccionesCommand}" d:GestosVista.ParametroPulsacionLarga="{Binding}"
                         AutomationProperties.Name="{Binding Accesible}" AutomationProperties.HelpText="{DynamicResource Loc.Libreria.Vista.10}" Background="Transparent" />
                 <Border Width="64" Height="64" Classes="casilla ocupada" Margin="0,0,12,0" Classes.atenuada="{Binding Atenuada}" IsHitTestVisible="False">

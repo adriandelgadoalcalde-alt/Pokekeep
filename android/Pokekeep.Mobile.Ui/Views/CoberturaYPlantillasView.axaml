@@ -32,7 +32,7 @@
 
       <!-- Qué equipo mirar: el de la partida o una plantilla -->
       <TextBlock Classes="etiqueta" Text="{x:Static e:TextosEquipo.EtiquetaFuente}" />
-      <Border Classes="tarjeta" Padding="8,4">
+      <Border Classes="tarjeta lista">
         <StackPanel>
           <ItemsControl ItemsSource="{Binding Fuentes}">
             <ItemsControl.ItemTemplate>
